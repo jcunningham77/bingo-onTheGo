@@ -42,6 +42,7 @@ fun BrandingTopBar(navigationIcon: @Composable (() -> Unit) = {}) {
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
+// TODO handle empty avatar for iOS
 fun BrandingTopBarWithAvatar(
     avatarUrl: String?,
     onClick: () -> Unit = {},

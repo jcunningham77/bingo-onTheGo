@@ -55,6 +55,7 @@ import kotlin.time.Instant
 @Composable
 fun MyCardsScreen(myCardsViewModel: MyCardsViewModel = LocalAppComponent.current.myCardsViewModel) {
     // TODO handle 401 from API (signout)
+    // TODO handle legit empty response from back-end (empty state)
     val myCardsResult by myCardsViewModel.myCards().collectAsState(
         initial = Result.success(emptyList()),
     )
