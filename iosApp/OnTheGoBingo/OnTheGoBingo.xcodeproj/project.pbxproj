@@ -300,6 +300,7 @@
 				CODE_SIGN_ENTITLEMENTS = OnTheGoBingo/OnTheGoBingo.entitlements;
 				CODE_SIGN_STYLE = Automatic;
 				CURRENT_PROJECT_VERSION = 1;
+				DEVELOPMENT_TEAM = 6DQ84DL6A4;
 				ENABLE_PREVIEWS = YES;
 				"FRAMEWORK_SEARCH_PATHS[arch=*]" = "$(SRCROOT)/../../composeApp/build/bin/iosSimulatorArm64/debugFramework";
 				GENERATE_INFOPLIST_FILE = YES;
@@ -338,6 +339,7 @@
 				CODE_SIGN_ENTITLEMENTS = OnTheGoBingo/OnTheGoBingo.entitlements;
 				CODE_SIGN_STYLE = Automatic;
 				CURRENT_PROJECT_VERSION = 1;
+				DEVELOPMENT_TEAM = 6DQ84DL6A4;
 				ENABLE_PREVIEWS = YES;
 				"FRAMEWORK_SEARCH_PATHS[arch=*]" = "$(SRCROOT)/../../composeApp/build/bin/iosArm64/releaseFramework";
 				GENERATE_INFOPLIST_FILE = YES;
