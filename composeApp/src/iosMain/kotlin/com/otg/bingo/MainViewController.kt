@@ -17,9 +17,8 @@ import kotlinx.coroutines.launch
 import platform.Foundation.NSLog
 import platform.UIKit.UIViewController
 
-fun MainViewController(onSignInRequested: () -> Unit): UIViewController {
-
-    return ComposeUIViewController {
+fun MainViewController(onSignInRequested: () -> Unit): UIViewController =
+    ComposeUIViewController {
         val authState by IosApp.authState.collectAsState()
         when (authState) {
             IosAuthState.Loading -> {
@@ -38,10 +37,7 @@ fun MainViewController(onSignInRequested: () -> Unit): UIViewController {
                 }
             }
         }
-
-
     }
-}
 
 fun initializeSession() {
     CoroutineScope(Dispatchers.Default).launch {
@@ -52,16 +48,16 @@ fun initializeSession() {
             NSLog("initializeSession failed: $e")
             IosApp.authState.value = IosAuthState.SignedOut
         }
-
     }
 }
 
 fun signInWithApple(idToken: String) {
     CoroutineScope(Dispatchers.Default).launch {
         try {
-            val result = IosApp.appComponent.authRepository.signIn(
-                OAuthData(token = idToken, provider = OauthProvider.APPLE)
-            )
+            val result =
+                IosApp.appComponent.authRepository.signIn(
+                    OAuthData(token = idToken, provider = OauthProvider.APPLE),
+                )
             IosApp.authState.value = if (result.isSuccess) IosAuthState.SignedIn else IosAuthState.SignedOut
         } catch (e: Exception) {
             NSLog("signInWithApple failed: $e")
@@ -73,4 +69,3 @@ fun signInWithApple(idToken: String) {
 fun signInWithAppleFailed() {
     IosApp.authState.value = IosAuthState.SignedOut
 }
-

@@ -22,22 +22,28 @@ actual fun charlesUrl(): Url? {
     }
 }
 
-actual fun isReachable(url: Url, timeoutMs: Int): Boolean {
-    return runCatching {
-        val executor = java.util.concurrent.Executors.newSingleThreadExecutor()
-        val future = executor.submit<Boolean> {
-            Socket().use { socket ->
-                socket.connect(InetSocketAddress(url.host, url.port), timeoutMs)
-                true
+actual fun isReachable(
+    url: Url,
+    timeoutMs: Int,
+): Boolean =
+    runCatching {
+        val executor =
+            java.util.concurrent.Executors
+                .newSingleThreadExecutor()
+        val future =
+            executor.submit<Boolean> {
+                Socket().use { socket ->
+                    socket.connect(InetSocketAddress(url.host, url.port), timeoutMs)
+                    true
+                }
             }
-        }
-        future.get(timeoutMs.toLong(), java.util.concurrent.TimeUnit.MILLISECONDS)
+        future
+            .get(timeoutMs.toLong(), java.util.concurrent.TimeUnit.MILLISECONDS)
             .also { executor.shutdown() }
-        }.getOrElse {
+    }.getOrElse {
         loggi("charles proxy unreachable: $it")
-            false
-        }
-}
+        false
+    }
 
 private inline fun <A, B, R> safeLet(
     a: A?,

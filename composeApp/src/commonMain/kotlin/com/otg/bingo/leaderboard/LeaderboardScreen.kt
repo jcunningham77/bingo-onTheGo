@@ -14,7 +14,6 @@ import com.otg.bingo.views.toUIState
 
 @Composable
 fun LeaderboardScreen(leaderboardViewModel: LeaderboardViewModel = LocalAppComponent.current.leaderboardViewModel) {
-
     val leaderBoardCardsResult by leaderboardViewModel.leaderBoardCards().collectAsState(
         initial = Result.success(emptyList()),
     )
@@ -22,7 +21,6 @@ fun LeaderboardScreen(leaderboardViewModel: LeaderboardViewModel = LocalAppCompo
     val uiState = leaderBoardCardsResult.toUIState()
 
     loggi("MyCardsScreen: myCardsResult = $leaderBoardCardsResult")
-
 
     Box(modifier = Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
         ThemedText(

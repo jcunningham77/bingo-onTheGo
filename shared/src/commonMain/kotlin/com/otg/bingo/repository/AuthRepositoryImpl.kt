@@ -72,7 +72,7 @@ class AuthRepositoryImpl(
                 return Result.failure(Exception("error signing into Supabase ${response.status}"))
             }
         }.onFailure { throwable ->
-            loggi("error signInWithOauthToken, exception: ${throwable}, message: ${throwable.message}")
+            loggi("error signInWithOauthToken, exception: $throwable, message: ${throwable.message}")
         }
     }
 

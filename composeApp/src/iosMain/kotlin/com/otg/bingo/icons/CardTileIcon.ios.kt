@@ -27,5 +27,3 @@ actual fun CardIcon.toPainter(): Painter =
         CardIcon.PRIZE_BOOTH -> painterResource(Res.drawable.prize_booth)
         CardIcon.RING_TOSS -> painterResource(Res.drawable.ring_toss)
     }
-
-

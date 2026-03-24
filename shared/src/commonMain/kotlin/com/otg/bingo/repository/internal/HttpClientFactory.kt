@@ -14,7 +14,8 @@ object HttpClientFactory {
     fun build(tokenStore: AuthTokenStore): HttpClient {
         client =
             HttpClient {
-                charlesUrl()?.takeIf { isReachable(it) }
+                charlesUrl()
+                    ?.takeIf { isReachable(it) }
                     ?.let {
                         loggi("charles proxy is reachable, configuring: $it")
                         engine { proxy = ProxyBuilder.http(it) }
@@ -33,9 +34,11 @@ object HttpClientFactory {
             }
         return client
     }
-
-
 }
 
 expect fun charlesUrl(): Url?
-expect fun isReachable(url: Url, timeoutMs: Int = 1000): Boolean
+
+expect fun isReachable(
+    url: Url,
+    timeoutMs: Int = 1000,
+): Boolean
