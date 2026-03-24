@@ -1,6 +1,9 @@
 package com.otg.bingo.navigation
 
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.SideEffect
+import com.otg.bingo.IosApp
+import com.otg.bingo.IosAuthState
 
 @Composable
 actual fun SystemBackHandler(
@@ -12,5 +15,7 @@ actual fun SystemBackHandler(
 
 @Composable
 actual fun NavigateToSignIn() {
-    // TODO implement iOS specific logic
+    SideEffect {
+        IosApp.authState.value = IosAuthState.SignedOut
+    }
 }
