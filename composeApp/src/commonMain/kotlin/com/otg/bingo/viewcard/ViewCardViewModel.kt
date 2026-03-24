@@ -19,18 +19,9 @@ class ViewCardViewModel(
             is ViewCardMode.Create ->
                 repository.getCardTiles(mode.gameThemeId) // existing method
 
-            is ViewCardMode.ViewOwn,
-            is ViewCardMode.ViewOther,
-            -> {
-                val cardId =
-                    when (mode) {
-                        is ViewCardMode.ViewOwn -> mode.cardId
-                        is ViewCardMode.ViewOther -> mode.cardId
-                        else -> error("unreachable")
-                    }
-//                repository.getCard(cardId)                   // new method needed
-                Result.success(emptyList())
-            }
+            is ViewCardMode.ViewOwn -> repository.getCardTilesForSavedGame(mode.cardId)
+
+            is ViewCardMode.ViewOther -> repository.getCardTilesForSavedGame(mode.cardId)
         }
 
     suspend fun playCard(gameThemeId: Int) {

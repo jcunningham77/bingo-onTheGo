@@ -46,6 +46,21 @@ class BingoRepositoryImpl(
         }
     }
 
+    override suspend fun getCardTilesForSavedGame(savedGameId: Int): Result<List<CardTile>> {
+        val savedGameResponse =
+            httpClient.get("${SUPABASE_HOST}/rest/v1/SavedGames?select=id,created_at,GameTheme(*)&id=eq.$savedGameId")
+
+        if (!savedGameResponse.isSuccess()) {
+            return Result.failure(Exception("GET saved game failed"))
+        }
+
+        val myCard =
+            savedGameResponse.body<List<MyCard>>().firstOrNull()
+                ?: return Result.failure(Exception("Card not found"))
+
+        return getCardTiles(myCard.gameTheme.id)
+    }
+
     override suspend fun playCard(gameThemeId: Int): Result<Unit> {
         val savedGameResponse =
             httpClient.post(urlString = "${SUPABASE_HOST}/rest/v1/SavedGames") {

@@ -7,6 +7,7 @@ import androidx.compose.animation.fadeOut
 import androidx.compose.animation.scaleIn
 import androidx.compose.animation.togetherWith
 import androidx.compose.foundation.border
+import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
@@ -37,6 +38,8 @@ import androidx.compose.ui.unit.dp
 import coil3.compose.AsyncImage
 import com.otg.bingo.di.LocalAppComponent
 import com.otg.bingo.model.MyCard
+import com.otg.bingo.viewcard.ViewCardDialog
+import com.otg.bingo.viewcard.ViewCardMode
 import com.otg.bingo.util.loggi
 import com.otg.bingo.views.ThemedText
 import com.otg.bingo.views.UiState
@@ -59,6 +62,15 @@ fun MyCardsScreen(myCardsViewModel: MyCardsViewModel = LocalAppComponent.current
     val myCardsResult by myCardsViewModel.myCards().collectAsState(
         initial = Result.success(emptyList()),
     )
+
+    var viewingCardId by remember { mutableStateOf<Int?>(null) }
+
+    viewingCardId?.let { cardId ->
+        ViewCardDialog(
+            mode = ViewCardMode.ViewOwn(cardId),
+            onClose = { viewingCardId = null },
+        )
+    }
 
     val uiState = myCardsResult.toUIState()
 
@@ -91,7 +103,8 @@ fun MyCardsScreen(myCardsViewModel: MyCardsViewModel = LocalAppComponent.current
                 Box(Modifier.fillMaxSize()) {
                     LazyColumn(modifier = Modifier.fillMaxSize()) {
                         items(state.items) { savedCard ->
-                            SavedCardItem(savedCard as MyCard)
+                            val card = savedCard as MyCard
+                            SavedCardItem(card, onClick = { viewingCardId = card.id })
                         }
                     }
                 }
@@ -100,11 +113,12 @@ fun MyCardsScreen(myCardsViewModel: MyCardsViewModel = LocalAppComponent.current
 }
 
 @Composable
-fun SavedCardItem(myCard: MyCard) {
+fun SavedCardItem(myCard: MyCard, onClick: () -> Unit) {
     Row(
         modifier =
             Modifier
                 .fillMaxWidth()
+                .clickable { onClick() }
                 .drawBehind {
                     drawLine(
                         color = Color.LightGray.copy(alpha = 0.4f),

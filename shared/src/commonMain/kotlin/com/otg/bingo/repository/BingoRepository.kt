@@ -13,6 +13,8 @@ interface BingoRepository {
 
     suspend fun playCard(gameThemeId: Int): Result<Unit>
 
+    suspend fun getCardTilesForSavedGame(savedGameId: Int): Result<List<CardTile>>
+
     fun myCards(): Flow<Result<List<MyCard>>>
 
     fun leaderboard(): Flow<Result<List<LeaderboardCard>>>
