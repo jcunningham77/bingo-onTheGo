@@ -21,13 +21,14 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import com.otg.bingo.auth.SettingsScreen
 import com.otg.bingo.cards.MyCardsScreen
-import com.otg.bingo.createcard.cards.CreateCardScreen
 import com.otg.bingo.createcard.gamethemes.GameThemeScreen
 import com.otg.bingo.di.LocalAppComponent
 import com.otg.bingo.leaderboard.LeaderboardScreen
 import com.otg.bingo.nav.Screen
 import com.otg.bingo.navigation.BrandingTopBarWithAvatar
 import com.otg.bingo.navigation.NavigateToSignIn
+import com.otg.bingo.viewcard.ViewCardDialog
+import com.otg.bingo.viewcard.ViewCardMode
 import com.otg.bingo.views.ThemedText
 
 @Composable
@@ -52,8 +53,16 @@ fun AppScaffold(viewModel: AppScaffoldViewModel = LocalAppComponent.current.appS
             onSignedOut = { signedOut = true },
         )
     } else if (createCardGameThemeId != null) {
-        CreateCardScreen(
-            gameThemeId = createCardGameThemeId!!,
+//        CreateCardScreen(
+//            gameThemeId = createCardGameThemeId!!,
+//            onClose = { createCardGameThemeId = null },
+//            onCreateCardSuccess = {
+//                currentScreen = Screen.MyCards
+//            },
+//        )
+
+        ViewCardDialog(
+            ViewCardMode.Create(createCardGameThemeId!!),
             onClose = { createCardGameThemeId = null },
             onCreateCardSuccess = {
                 currentScreen = Screen.MyCards

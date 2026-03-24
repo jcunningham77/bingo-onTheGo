@@ -3,7 +3,6 @@ package com.otg.bingo.di
 import com.otg.bingo.AppScaffoldViewModel
 import com.otg.bingo.auth.SettingsViewModel
 import com.otg.bingo.cards.MyCardsViewModel
-import com.otg.bingo.createcard.cards.CreateCardViewModel
 import com.otg.bingo.createcard.gamethemes.GameThemesViewModel
 import com.otg.bingo.leaderboard.LeaderboardViewModel
 import com.otg.bingo.repository.AuthRepository
@@ -15,6 +14,7 @@ import com.otg.bingo.repository.internal.AuthTokenStoreImpl
 import com.otg.bingo.repository.internal.HttpClientFactory
 import com.otg.bingo.repository.internal.UserProfileStore
 import com.otg.bingo.repository.internal.UserProfileStoreImpl
+import com.otg.bingo.viewcard.ViewCardViewModel
 import io.ktor.client.HttpClient
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
@@ -37,7 +37,7 @@ class AppComponentImpl : AppComponent {
     override val bingoRepository: BingoRepository by lazy { BingoRepositoryImpl(httpClient, authRepository) }
 
     override val appScaffoldViewModel: AppScaffoldViewModel by lazy { AppScaffoldViewModel(authRepository) }
-    override val createCardViewModel: CreateCardViewModel by lazy { CreateCardViewModel(bingoRepository) }
+    override val viewCardViewModel: ViewCardViewModel by lazy { ViewCardViewModel(bingoRepository) }
     override val myCardsViewModel: MyCardsViewModel by lazy { MyCardsViewModel(bingoRepository) }
     override val leaderboardViewModel: LeaderboardViewModel by lazy { LeaderboardViewModel(bingoRepository) }
     override val gameThemesViewModel: GameThemesViewModel by lazy { GameThemesViewModel(bingoRepository) }

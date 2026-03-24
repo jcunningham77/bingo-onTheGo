@@ -1,4 +1,4 @@
-package com.otg.bingo.createcard.cards
+package com.otg.bingo.viewcard
 
 import androidx.compose.animation.AnimatedContent
 import androidx.compose.animation.core.tween
@@ -12,20 +12,16 @@ import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.aspectRatio
-import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.wrapContentSize
 import androidx.compose.foundation.lazy.grid.GridCells
 import androidx.compose.foundation.lazy.grid.LazyVerticalGrid
 import androidx.compose.foundation.lazy.grid.items
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.automirrored.filled.ArrowBack
 import androidx.compose.material3.Button
 import androidx.compose.material3.Icon
-import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.Scaffold
-import androidx.compose.material3.SnackbarHost
 import androidx.compose.material3.SnackbarHostState
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -36,58 +32,42 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
-import androidx.compose.ui.ExperimentalComposeUiApi
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
 import com.otg.bingo.di.LocalAppComponent
 import com.otg.bingo.icons.toIcon
 import com.otg.bingo.icons.toPainter
 import com.otg.bingo.model.CardTile
-import com.otg.bingo.navigation.BrandingTopBar
 import com.otg.bingo.navigation.SystemBackHandler
+import com.otg.bingo.util.loggi
 import com.otg.bingo.views.ThemedText
 import com.otg.bingo.views.UiState
 import com.otg.bingo.views.toUIState
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withTimeoutOrNull
 
-@OptIn(ExperimentalComposeUiApi::class)
 @Composable
-fun CreateCardScreen(
-    gameThemeId: Int,
+fun ViewCardContent(
+    mode: ViewCardMode,
     onClose: () -> Unit,
-    onCreateCardSuccess: () -> Unit,
-    createCardViewModel: CreateCardViewModel = LocalAppComponent.current.createCardViewModel,
+    onCreateCardSuccess: () -> Unit = {},
+    snackbarHostState: SnackbarHostState = remember { SnackbarHostState() },
+    viewCardViewModel: ViewCardViewModel = LocalAppComponent.current.viewCardViewModel,
 ) {
-    val snackbarHostState = remember { SnackbarHostState() }
     val playCardScope = rememberCoroutineScope()
 
+    // TODO should be in Dialog?
     SystemBackHandler(onBack = onClose)
 
-    Scaffold(
-        modifier =
-            Modifier
-                .fillMaxSize(),
-        topBar = {
-            BrandingTopBar {
-                IconButton(onClick = onClose) {
-                    Icon(
-                        imageVector = Icons.AutoMirrored.Filled.ArrowBack,
-                        contentDescription = "Back",
-                    )
-                }
-            }
-        },
-        snackbarHost = { SnackbarHost(hostState = snackbarHostState) },
-    ) { paddingValues ->
-
+    Box(modifier = Modifier.wrapContentSize()) {
         // region events
-        LaunchedEffect(createCardViewModel) {
-            createCardViewModel.events.collect { event ->
+        LaunchedEffect(viewCardViewModel) {
+            viewCardViewModel.events.collect { event ->
                 when (event) {
-                    is CreateCardViewModel.CreateCardUiEvent.ShowSuccessMessage -> {
+                    is ViewCardViewModel.ViewCardUiEvent.CreateCardSuccessMessage -> {
                         launch {
                             withTimeoutOrNull(1000) {
+                                loggi("showing success snackbar")
                                 snackbarHostState.showSnackbar(event.message)
                             }
                             onCreateCardSuccess()
@@ -95,7 +75,7 @@ fun CreateCardScreen(
                         }
                     }
 
-                    is CreateCardViewModel.CreateCardUiEvent.ShowErrorMessage ->
+                    is ViewCardViewModel.ViewCardUiEvent.ErrorMessage ->
                         snackbarHostState.showSnackbar(event.message)
                 }
             }
@@ -106,7 +86,7 @@ fun CreateCardScreen(
         var cardTilesResult by remember { mutableStateOf<Result<List<CardTile>>>(Result.success(emptyList())) }
 
         LaunchedEffect(Unit) {
-            cardTilesResult = createCardViewModel.cardTiles(gameThemeId)
+            cardTilesResult = viewCardViewModel.loadTiles(mode)
         }
 
         val uiState: UiState = cardTilesResult.toUIState()
@@ -120,7 +100,7 @@ fun CreateCardScreen(
         ) { state ->
             when (state) {
                 UiState.Loading ->
-                    Box(Modifier.fillMaxSize().padding(paddingValues)) {
+                    Box(Modifier.padding(32.dp)) {
                         ThemedText(
                             modifier = Modifier.align(Alignment.Center),
                             text = "Loading...",
@@ -128,21 +108,22 @@ fun CreateCardScreen(
                     }
 
                 UiState.Error ->
-                    Box(Modifier.fillMaxSize().padding(paddingValues)) {
+                    Box(Modifier.padding(32.dp)) {
                         ThemedText(
                             "Error loading data...",
                         )
                     }
 
                 is UiState.Content ->
-                    Box(Modifier.fillMaxSize().padding(paddingValues)) {
-                        Column(modifier = Modifier.fillMaxSize()) {
-                            CardTileGrid(state.items.filterIsInstance<CardTile>())
+
+                    Column(modifier = Modifier.wrapContentSize()) {
+                        CardTileGrid(state.items.filterIsInstance<CardTile>())
+                        if (mode is ViewCardMode.Create) {
                             Button(
                                 modifier = Modifier.align(Alignment.CenterHorizontally),
                                 onClick = {
                                     playCardScope.launch {
-                                        createCardViewModel.playCard(gameThemeId)
+                                        viewCardViewModel.playCard(mode.gameThemeId)
                                     }
                                 },
                             ) {
@@ -161,6 +142,7 @@ fun CardTileGrid(
     modifier: Modifier = Modifier,
 ) {
     LazyVerticalGrid(
+        modifier = Modifier.height(320.dp),
         columns = GridCells.Fixed(3),
         contentPadding = PaddingValues(16.dp),
         horizontalArrangement = Arrangement.spacedBy(12.dp),
