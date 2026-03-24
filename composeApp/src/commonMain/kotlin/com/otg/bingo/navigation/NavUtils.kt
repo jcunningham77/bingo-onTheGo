@@ -16,6 +16,7 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.unit.dp
+import com.otg.bingo.icons.defaultAvatarPainter
 import com.otg.bingo.util.loggi
 import onthegobingo.composeapp.generated.resources.Res
 import onthegobingo.composeapp.generated.resources.bingo_otg_banner
@@ -48,18 +49,11 @@ fun BrandingTopBarWithAvatar(
     onClick: () -> Unit = {},
 ) {
     loggi("BrandingTopBar: avatarUrl $avatarUrl, onClick = $onClick")
-    avatarUrl?.let {
-        CenterAlignedTopAppBar(
-            modifier = Modifier.padding(top = 5.dp, start = 15.dp),
-            title = { BrandBanner() },
-            navigationIcon = { Avatar(avatarUrl, onClick) },
-        )
-    } ?: run {
-        CenterAlignedTopAppBar(
-            modifier = Modifier.padding(top = 5.dp),
-            title = { BrandBanner() },
-        )
-    }
+    CenterAlignedTopAppBar(
+        modifier = Modifier.padding(top = 5.dp, start = 15.dp),
+        title = { BrandBanner() },
+        navigationIcon = { Avatar(avatarUrl, onClick) },
+    )
 }
 
 @Composable
@@ -84,6 +78,7 @@ fun Avatar(
                     .border(1.dp, Color.Black, RoundedCornerShape(16.dp))
                     .clip(CircleShape),
             model = avatarUrl,
+            fallback = defaultAvatarPainter(),
             contentDescription = "User avatar",
         )
     }

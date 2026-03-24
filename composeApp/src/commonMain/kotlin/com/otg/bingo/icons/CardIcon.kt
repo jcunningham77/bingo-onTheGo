@@ -32,3 +32,4 @@ fun CardTile.toIcon(): CardIcon =
         "prize booth" -> CardIcon.PRIZE_BOOTH
         else -> CardIcon.BALLOON_DART
     }
+
