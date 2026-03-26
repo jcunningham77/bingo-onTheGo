@@ -6,7 +6,9 @@ import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
 import androidx.compose.animation.scaleIn
 import androidx.compose.animation.togetherWith
+import androidx.compose.foundation.background
 import androidx.compose.foundation.border
+import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -18,7 +20,7 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.wrapContentSize
 import androidx.compose.foundation.lazy.grid.GridCells
 import androidx.compose.foundation.lazy.grid.LazyVerticalGrid
-import androidx.compose.foundation.lazy.grid.items
+import androidx.compose.foundation.lazy.grid.itemsIndexed
 import androidx.compose.material3.Button
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
@@ -83,6 +85,7 @@ fun ViewCardContent(
         // endregion events
 
         // region state
+        var selectedIndices by remember { mutableStateOf(emptySet<Int>()) }
         var cardTilesResult by remember { mutableStateOf<Result<List<CardTile>>>(Result.success(emptyList())) }
 
         LaunchedEffect(Unit) {
@@ -117,7 +120,14 @@ fun ViewCardContent(
                 is UiState.Content ->
 
                     Column(modifier = Modifier.wrapContentSize()) {
-                        CardTileGrid(state.items.filterIsInstance<CardTile>())
+                        CardTileGrid(
+                            tiles = state.items.filterIsInstance<CardTile>(),
+                            selectedIndices = selectedIndices,
+                            onTileClick = { index ->
+                                selectedIndices =
+                                    if (index in selectedIndices) selectedIndices - index else selectedIndices + index
+                            },
+                        )
                         if (mode is ViewCardMode.Create) {
                             Button(
                                 modifier = Modifier.align(Alignment.CenterHorizontally),
@@ -140,6 +150,8 @@ fun ViewCardContent(
 fun CardTileGrid(
     tiles: List<CardTile>,
     modifier: Modifier = Modifier,
+    selectedIndices: Set<Int> = emptySet(),
+    onTileClick: (index: Int) -> Unit = {},
 ) {
     LazyVerticalGrid(
         modifier = Modifier.height(320.dp),
@@ -148,35 +160,50 @@ fun CardTileGrid(
         horizontalArrangement = Arrangement.spacedBy(12.dp),
         verticalArrangement = Arrangement.spacedBy(12.dp),
     ) {
-        items(tiles.take(9)) { tile ->
-            CardTileItem(tile = tile)
+        itemsIndexed(tiles.take(9)) { index, tile ->
+            CardTileItem(
+                tile = tile,
+                isSelected = index in selectedIndices,
+                onClick = { onTileClick(index) },
+            )
         }
     }
 }
 
 @Composable
-fun CardTileItem(tile: CardTile) {
+fun CardTileItem(
+    tile: CardTile,
+    isSelected: Boolean = false,
+    onClick: () -> Unit = {},
+) {
+    val backgroundColor =
+        if (isSelected) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.surface
+    val contentColor =
+        if (isSelected) MaterialTheme.colorScheme.onPrimary else MaterialTheme.colorScheme.onSurface
+
     Column(
         modifier =
             Modifier
-                .aspectRatio(1f) // Makes it square
+                .aspectRatio(1f)
+                .background(backgroundColor, MaterialTheme.shapes.medium)
                 .border(
                     width = 1.dp,
                     color = MaterialTheme.colorScheme.outline,
                     shape = MaterialTheme.shapes.medium,
-                ),
+                ).clickable { onClick() },
         verticalArrangement = Arrangement.Center,
         horizontalAlignment = Alignment.CenterHorizontally,
         content = {
             Icon(
                 modifier = Modifier.size(50.dp),
                 painter = tile.toIcon().toPainter(),
-                contentDescription = "Ferris Wheel",
-                tint = MaterialTheme.colorScheme.onSurface,
+                contentDescription = tile.tileName,
+                tint = contentColor,
             )
             Text(
                 text = tile.tileName,
                 style = MaterialTheme.typography.labelMedium,
+                color = contentColor,
                 modifier = Modifier.padding(top = 8.dp),
             )
         },
