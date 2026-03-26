@@ -1,0 +1,6 @@
+<svg viewBox="0 0 24 24" fill="currentColor" xmlns="http://www.w3.org/2000/svg">
+  <ellipse cx="12" cy="12" rx="6" ry="4"/>
+  <polygon points="6,12 1,9 1,15"/>
+  <polygon points="18,12 23,9 23,15"/>
+  <path d="M7,10 L17,9 L17,11 L7,14 Z" fill="white"/>
+</svg>
