@@ -1,0 +1,17 @@
+# Copy the relevant lines below into local.properties (which is gitignored).
+# local.properties is never committed — keep secrets out of version control.
+# CI populates local.properties automatically from GitHub Secrets.
+
+# Android SDK path (filled in automatically by Android Studio)
+# sdk.dir=/path/to/Android/sdk
+
+# ── Supabase ──────────────────────────────────────────────────────────────────
+supabase.url=https://your-project-ref.supabase.co
+supabase.anon.key=your-supabase-anon-key
+
+# ── Google OAuth ──────────────────────────────────────────────────────────────
+google.web.client.id=your-google-web-client-id.apps.googleusercontent.com
+
+# ── Charles Proxy (optional, for local network debugging) ─────────────────────
+charles.host=
+charles.port=8888

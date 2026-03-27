@@ -35,7 +35,7 @@ import com.otg.bingo.util.loggi
 import kotlinx.coroutines.launch
 
 class MainActivity : ComponentActivity() {
-    private val webClientId: String = "783933800390-hd9crn8jsrdpv8jcsqhike595qhhp22u.apps.googleusercontent.com"
+    private val webClientId: String = BuildConfig.GOOGLE_WEB_CLIENT_ID
 
     private val googleIdToken by lazy { GoogleIdTokenAndroid(this, webClientId) }
 
