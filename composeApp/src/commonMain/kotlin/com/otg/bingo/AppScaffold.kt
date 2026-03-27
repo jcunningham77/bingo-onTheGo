@@ -27,6 +27,7 @@ import com.otg.bingo.leaderboard.LeaderboardScreen
 import com.otg.bingo.nav.Screen
 import com.otg.bingo.navigation.BrandingTopBarWithAvatar
 import com.otg.bingo.navigation.NavigateToSignIn
+import com.otg.bingo.util.loggi
 import com.otg.bingo.viewcard.ViewCardDialog
 import com.otg.bingo.viewcard.ViewCardMode
 import com.otg.bingo.views.ThemedText
@@ -53,14 +54,6 @@ fun AppScaffold(viewModel: AppScaffoldViewModel = LocalAppComponent.current.appS
             onSignedOut = { signedOut = true },
         )
     } else if (createCardGameThemeId != null) {
-//        CreateCardScreen(
-//            gameThemeId = createCardGameThemeId!!,
-//            onClose = { createCardGameThemeId = null },
-//            onCreateCardSuccess = {
-//                currentScreen = Screen.MyCards
-//            },
-//        )
-
         ViewCardDialog(
             ViewCardMode.Create(createCardGameThemeId!!),
             onClose = { createCardGameThemeId = null },
@@ -113,6 +106,7 @@ fun AppScaffold(viewModel: AppScaffoldViewModel = LocalAppComponent.current.appS
             },
         ) { paddingValues ->
             // FIXME top padding seems too large on Android 14
+            loggi("Composing AppScaffold Box, currentScreen = $currentScreen")
             Box(
                 modifier =
                     Modifier
