@@ -43,7 +43,7 @@ Plain Kotlin classes (not AndroidX `ViewModel`). Created as lazy singletons in `
 
 ### Networking & Backend
 
-- **Supabase** (PostgreSQL + Auth) is the backend, accessed directly via Ktor HTTP client with raw REST calls to `https://qwldabjzqgwyxihictth.supabase.co`.
+- **Supabase** (PostgreSQL + Auth) is the backend, accessed directly via Ktor HTTP client with raw REST calls. The URL and anon key are injected at build time via `Secrets` (see `local.properties.example` / `Secrets.xcconfig.example`).
 - `SupabaseAuthPlugin` is a Ktor client plugin that automatically injects the API key and Bearer token on every Supabase request.
 - `HttpClientFactory` is platform-specific (`androidMain` uses OkHttp, `iosMain` uses Darwin engine).
 - Auth tokens are persisted in `AuthTokenStore` (backed by platform-specific `SecureSettings` — Android Keystore / iOS Keychain).

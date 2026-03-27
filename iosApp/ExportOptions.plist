@@ -5,7 +5,7 @@
     <key>method</key>
     <string>app-store</string>
     <key>teamID</key>
-    <string>6DQ84DL6A4</string>
+    <string>$(DEVELOPMENT_TEAM)</string>
     <key>uploadBitcode</key>
     <false/>
     <key>compileBitcode</key>

@@ -1,3 +1,8 @@
+// Secrets are loaded from Secrets.xcconfig (gitignored).
+// Copy Secrets.xcconfig.example → Secrets.xcconfig and fill in your values.
+// CI generates Secrets.xcconfig automatically from GitHub Secrets.
+#include? "Secrets.xcconfig"
+
 TEAM_ID=
 
 PRODUCT_NAME=OnTheGoBingo
