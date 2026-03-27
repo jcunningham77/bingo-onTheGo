@@ -1,0 +1,5 @@
+<svg viewBox="0 0 24 24" fill="currentColor" xmlns="http://www.w3.org/2000/svg">
+  <ellipse cx="12" cy="7" rx="5" ry="4"/>
+  <ellipse cx="12" cy="7" rx="3.5" ry="2.5" fill="white"/>
+  <rect x="11" y="11" width="2" height="11"/>
+</svg>
