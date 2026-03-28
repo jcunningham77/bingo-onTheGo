@@ -54,6 +54,7 @@ fun ViewCardContent(
     onClose: () -> Unit,
     onCreateCardSuccess: () -> Unit = {},
     snackbarHostState: SnackbarHostState = remember { SnackbarHostState() },
+    modifier: Modifier = Modifier,
     viewCardViewModel: ViewCardViewModel = LocalAppComponent.current.viewCardViewModel,
 ) {
     val playCardScope = rememberCoroutineScope()
@@ -61,7 +62,7 @@ fun ViewCardContent(
     // TODO should be in Dialog?
     SystemBackHandler(onBack = onClose)
 
-    Box(modifier = Modifier.wrapContentSize()) {
+    Box(modifier = modifier.wrapContentSize()) {
         // region events
         LaunchedEffect(viewCardViewModel) {
             viewCardViewModel.events.collect { event ->

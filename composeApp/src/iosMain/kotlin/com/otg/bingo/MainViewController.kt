@@ -3,21 +3,21 @@ package com.otg.bingo
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.material3.CircularProgressIndicator
-import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.window.ComposeUIViewController
-import com.otg.bingo.repository.internal.OAuthData
-import com.otg.bingo.repository.internal.OauthProvider
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
 import platform.Foundation.NSLog
 import platform.UIKit.UIViewController
 
-fun MainViewController(onSignInRequested: () -> Unit): UIViewController =
+fun MainViewController(
+    onAppleSignInRequested: () -> Unit,
+    onFacebookSignInRequested: () -> Unit,
+): UIViewController =
     ComposeUIViewController {
         val authState by IosApp.authState.collectAsState()
         when (authState) {
@@ -28,14 +28,12 @@ fun MainViewController(onSignInRequested: () -> Unit): UIViewController =
             }
 
             IosAuthState.SignedIn -> App(IosApp.appComponent)
-            IosAuthState.SignedOut -> {
-                LaunchedEffect(Unit) {
-                    onSignInRequested()
-                }
-                Box(Modifier.fillMaxSize()) {
-                    CircularProgressIndicator(Modifier.align(Alignment.Center))
-                }
-            }
+
+            IosAuthState.SignedOut ->
+                IosSignInScreen(
+                    onAppleSignInRequested = onAppleSignInRequested,
+                    onFacebookSignInRequested = onFacebookSignInRequested,
+                )
         }
     }
 
@@ -56,7 +54,10 @@ fun signInWithApple(idToken: String) {
         try {
             val result =
                 IosApp.appComponent.authRepository.signIn(
-                    OAuthData(token = idToken, provider = OauthProvider.APPLE),
+                    com.otg.bingo.repository.internal.OAuthData(
+                        token = idToken,
+                        provider = com.otg.bingo.repository.internal.OauthProvider.APPLE,
+                    ),
                 )
             IosApp.authState.value = if (result.isSuccess) IosAuthState.SignedIn else IosAuthState.SignedOut
         } catch (e: Exception) {
@@ -68,4 +69,25 @@ fun signInWithApple(idToken: String) {
 
 fun signInWithAppleFailed() {
     IosApp.authState.value = IosAuthState.SignedOut
+}
+
+fun signInWithFacebookOAuthCallback(
+    accessToken: String,
+    refreshToken: String?,
+    expiresIn: Long,
+) {
+    CoroutineScope(Dispatchers.Default).launch {
+        try {
+            val result =
+                IosApp.appComponent.authRepository.signInWithOAuthCallback(
+                    accessToken = accessToken,
+                    refreshToken = refreshToken,
+                    expiresIn = expiresIn,
+                )
+            IosApp.authState.value = if (result.isSuccess) IosAuthState.SignedIn else IosAuthState.SignedOut
+        } catch (e: Exception) {
+            NSLog("signInWithFacebookOAuthCallback failed: $e")
+            IosApp.authState.value = IosAuthState.SignedOut
+        }
+    }
 }

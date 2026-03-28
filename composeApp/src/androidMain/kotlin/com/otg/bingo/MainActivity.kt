@@ -1,5 +1,7 @@
 package com.otg.bingo
 
+import android.content.Intent
+import android.net.Uri
 import android.os.Bundle
 import android.os.Handler
 import android.os.Looper
@@ -8,9 +10,13 @@ import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
 import androidx.activity.result.contract.ActivityResultContracts
+import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
+import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.material3.Button
@@ -18,6 +24,7 @@ import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.Icon
 import androidx.compose.material3.Scaffold
+import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -27,6 +34,7 @@ import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.unit.dp
 import androidx.core.splashscreen.SplashScreen.Companion.installSplashScreen
 import androidx.lifecycle.lifecycleScope
+import com.otg.bingo.auth.FacebookOAuthAndroid
 import com.otg.bingo.auth.GoogleIdTokenAndroid
 import com.otg.bingo.navigation.BrandingTopBar
 import com.otg.bingo.repository.internal.OAuthData
@@ -38,33 +46,20 @@ class MainActivity : ComponentActivity() {
     private val webClientId: String = BuildConfig.GOOGLE_WEB_CLIENT_ID
 
     private val googleIdToken by lazy { GoogleIdTokenAndroid(this, webClientId) }
+    private val facebookOAuth by lazy { FacebookOAuthAndroid(this) }
 
     private val oneTapLauncher =
         registerForActivityResult(ActivityResultContracts.StartIntentSenderForResult()) { result ->
             val googleOAuthResult = googleIdToken.extractOauthAccountData(result.data)
             val idToken = googleOAuthResult.idToken ?: return@registerForActivityResult
             loggi(" onTapLauncher - received googleOAuthResult from sign in: $googleOAuthResult")
-            setContent {
-                Scaffold(
-                    modifier = Modifier.fillMaxSize(),
-                ) { paddingValues ->
-                    Box(
-                        Modifier
-                            .fillMaxSize()
-                            .padding(paddingValues),
-                    ) {
-                        CircularProgressIndicator(Modifier.align(Alignment.Center))
-                    }
-                }
-            }
+            showLoading()
             lifecycleScope.launch {
                 try {
                     val authRepository = (application as AndroidApp).appComponent.authRepository
                     val authResult = authRepository.signIn(OAuthData(idToken, OauthProvider.GOOGLE))
                     if (authResult.isSuccess) {
-                        setContent {
-                            App((application as AndroidApp).appComponent)
-                        }
+                        setContent { App((application as AndroidApp).appComponent) }
                     } else {
                         Toast.makeText(
                             this@MainActivity,
@@ -95,11 +90,65 @@ class MainActivity : ComponentActivity() {
         lifecycleScope.launch {
             if ((application as AndroidApp).appComponent.authRepository.tryRestoreSession()) {
                 loggi(" tryRestoreSession worked, forwarding to app.kt")
-                setContent {
-                    App((application as AndroidApp).appComponent)
-                }
+                setContent { App((application as AndroidApp).appComponent) }
             } else {
                 showSignInScreen()
+            }
+        }
+    }
+
+    override fun onNewIntent(intent: Intent) {
+        super.onNewIntent(intent)
+        val uri = intent.data ?: return
+        if (uri.scheme == "com.otg.bingo" && uri.host == "oauth") {
+            handleOAuthCallback(uri)
+        }
+    }
+
+    private fun handleOAuthCallback(uri: Uri) {
+        val fragment = uri.fragment ?: run {
+            loggi("OAuth callback missing fragment")
+            showSignInScreen()
+            return
+        }
+        val params = fragment.split("&").mapNotNull {
+            val parts = it.split("=", limit = 2)
+            if (parts.size == 2) parts[0] to parts[1] else null
+        }.toMap()
+
+        val accessToken = params["access_token"] ?: run {
+            loggi("OAuth callback missing access_token")
+            showSignInScreen()
+            return
+        }
+        val refreshToken = params["refresh_token"]
+        val expiresIn = params["expires_in"]?.toLongOrNull() ?: 3600L
+
+        loggi("OAuth callback received, exchanging tokens")
+        showLoading()
+        lifecycleScope.launch {
+            val result =
+                (application as AndroidApp).appComponent.authRepository
+                    .signInWithOAuthCallback(accessToken, refreshToken, expiresIn)
+            if (result.isSuccess) {
+                setContent { App((application as AndroidApp).appComponent) }
+            } else {
+                loggi("signInWithOAuthCallback failed: ${result.exceptionOrNull()}")
+                showSignInScreen()
+            }
+        }
+    }
+
+    private fun showLoading() {
+        setContent {
+            Scaffold(modifier = Modifier.fillMaxSize()) { paddingValues ->
+                Box(
+                    Modifier
+                        .fillMaxSize()
+                        .padding(paddingValues),
+                ) {
+                    CircularProgressIndicator(Modifier.align(Alignment.Center))
+                }
             }
         }
     }
@@ -108,15 +157,15 @@ class MainActivity : ComponentActivity() {
         setContent {
             Scaffold(
                 modifier = Modifier.fillMaxSize(),
-                topBar = {
-                    BrandingTopBar()
-                },
+                topBar = { BrandingTopBar() },
             ) { paddingValues ->
-                Box(
+                Column(
                     modifier =
                         Modifier
                             .fillMaxSize()
                             .padding(paddingValues),
+                    verticalArrangement = Arrangement.Center,
+                    horizontalAlignment = Alignment.CenterHorizontally,
                 ) {
                     GoogleSignInButton(
                         onClick = {
@@ -125,10 +174,12 @@ class MainActivity : ComponentActivity() {
                                 onError = { error -> loggi(" google sign in error: $error") },
                             )
                         },
-                        modifier =
-                            Modifier
-                                .align(Alignment.Center)
-                                .size(width = 175.dp, height = 40.dp),
+                        modifier = Modifier.size(width = 175.dp, height = 40.dp),
+                    )
+                    Spacer(Modifier.height(16.dp))
+                    FacebookSignInButton(
+                        onClick = { facebookOAuth.beginSignIn() },
+                        modifier = Modifier.size(width = 175.dp, height = 40.dp),
                     )
                 }
             }
@@ -157,6 +208,25 @@ class MainActivity : ComponentActivity() {
                 contentDescription = "Google",
                 tint = Color.Unspecified,
             )
+        }
+    }
+
+    @Composable
+    private fun FacebookSignInButton(
+        onClick: () -> Unit,
+        modifier: Modifier = Modifier,
+    ) {
+        Button(
+            onClick = onClick,
+            modifier = modifier,
+            colors =
+                ButtonDefaults.buttonColors(
+                    containerColor = Color(0xFF1877F2),
+                    contentColor = Color.White,
+                ),
+            shape = RectangleShape,
+        ) {
+            Text("Continue with Facebook")
         }
     }
 }

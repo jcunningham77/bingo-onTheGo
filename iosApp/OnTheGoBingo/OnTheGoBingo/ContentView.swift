@@ -20,16 +20,22 @@ struct ComposeView: UIViewControllerRepresentable {
         MainViewControllerKt.initializeSession()
 
         let window = UIApplication.shared.connectedScenes
-                    .compactMap { $0 as? UIWindowScene }
-                    .flatMap { $0.windows }
-                    .first { $0.isKeyWindow }
+            .compactMap { $0 as? UIWindowScene }
+            .flatMap { $0.windows }
+            .first { $0.isKeyWindow }
 
-        let appleSignInHandler = AppleSignInHandler(presentationAnchor: window ?? UIWindow())
+        let anchor = window ?? UIWindow()
+        let appleSignInHandler = AppleSignInHandler(presentationAnchor: anchor)
+        let facebookSignInHandler = FacebookSignInHandler(presentationAnchor: anchor)
 
-
-        return MainViewControllerKt.MainViewController(onSignInRequested: {
-                    appleSignInHandler.startSignIn()
-                })
+        return MainViewControllerKt.MainViewController(
+            onAppleSignInRequested: {
+                appleSignInHandler.startSignIn()
+            },
+            onFacebookSignInRequested: {
+                facebookSignInHandler.startSignIn()
+            }
+        )
     }
 
     func updateUIViewController(_ uiViewController: UIViewController, context: Context) {

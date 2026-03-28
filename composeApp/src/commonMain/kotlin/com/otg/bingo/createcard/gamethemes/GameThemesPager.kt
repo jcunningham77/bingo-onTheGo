@@ -69,7 +69,7 @@ fun GameThemesPager(
         },
         label = "loading-to-content",
     ) { state ->
-
+        loggi("Composing AnimatedContent, state = $state")
         when (state) {
             UiState.Loading -> {
                 Box(modifier = Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {

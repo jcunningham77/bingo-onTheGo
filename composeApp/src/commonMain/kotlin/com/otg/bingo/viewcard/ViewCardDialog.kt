@@ -5,6 +5,10 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.width
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.Close
+import androidx.compose.material3.Icon
+import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.SnackbarHost
 import androidx.compose.material3.SnackbarHostState
@@ -44,7 +48,19 @@ fun ViewCardDialog(
                         .align(Alignment.Center),
                 shape = MaterialTheme.shapes.large,
             ) {
-                ViewCardContent(mode, onClose, onCreateCardSuccess, snackbarHostState = snackbarHostState)
+                Box(modifier = Modifier.fillMaxSize()) {
+                    ViewCardContent(mode, onClose, onCreateCardSuccess, snackbarHostState = snackbarHostState, modifier = Modifier.padding(top = 48.dp))
+                    IconButton(
+                        onClick = onClose,
+                        modifier = Modifier.align(Alignment.TopEnd),
+                    ) {
+                        Icon(
+                            imageVector = Icons.Filled.Close,
+                            contentDescription = "Close",
+                        )
+                    }
+                }
+
             }
 
             SnackbarHost(
