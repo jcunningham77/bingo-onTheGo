@@ -65,6 +65,8 @@ android {
 
     val charlesHost = (findProperty("charles.host") as String?)?.trim().orEmpty()
     val charlesPort = (findProperty("charles.port") as String?)?.toIntOrNull() ?: 0
+    val supabaseUrl = (findProperty("supabase.url") as String?)?.trim().orEmpty()
+    val supabaseAnonKey = (findProperty("supabase.anon.key") as String?)?.trim().orEmpty()
 
     defaultConfig {
         minSdk =
@@ -73,5 +75,7 @@ android {
                 .toInt()
         buildConfigField("String", "CHARLES_HOST", "\"$charlesHost\"")
         buildConfigField("int", "CHARLES_PORT", "$charlesPort")
+        buildConfigField("String", "SUPABASE_URL", "\"$supabaseUrl\"")
+        buildConfigField("String", "SUPABASE_ANON_KEY", "\"$supabaseAnonKey\"")
     }
 }

@@ -14,6 +14,20 @@ jobs:
       - name: Checkout code
         uses: actions/checkout@v4
 
+      - name: Inject secrets into local.properties
+        run: |
+          echo "supabase.url=${{ secrets.SUPABASE_URL }}" >> local.properties
+          echo "supabase.anon.key=${{ secrets.SUPABASE_ANON_KEY }}" >> local.properties
+          echo "google.web.client.id=${{ secrets.GOOGLE_WEB_CLIENT_ID }}" >> local.properties
+
+      - name: Inject iOS secrets into Secrets.xcconfig
+        run: |
+          cat > iosApp/Configuration/Secrets.xcconfig << 'EOF'
+          SUPABASE_URL=$(echo "${{ secrets.SUPABASE_URL }}" | sed 's|://|:/$()/|')
+          SUPABASE_ANON_KEY=${{ secrets.SUPABASE_ANON_KEY }}
+          GOOGLE_WEB_CLIENT_ID=${{ secrets.GOOGLE_WEB_CLIENT_ID }}
+          EOF
+
       - name: Set up JDK 17
         uses: actions/setup-java@v4
         with:
@@ -96,6 +110,10 @@ jobs:
             PROVISIONING_PROFILE_SPECIFIER="$PP_UUID" \
             CODE_SIGN_IDENTITY="Apple Distribution" \
             archive
+
+      - name: Set team ID in ExportOptions.plist
+        run: |
+          /usr/libexec/PlistBuddy -c "Set :teamID ${{ secrets.DEVELOPMENT_TEAM }}" iosApp/ExportOptions.plist
 
       - name: Export IPA
         run: |

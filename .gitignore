@@ -17,3 +17,6 @@ captures
 !*.xcworkspace/contents.xcworkspacedata
 **/xcshareddata/WorkspaceSettings.xcsettings
 node_modules/
+
+# iOS secrets — copy Secrets.xcconfig.example → Secrets.xcconfig and fill in values
+iosApp/Configuration/Secrets.xcconfig

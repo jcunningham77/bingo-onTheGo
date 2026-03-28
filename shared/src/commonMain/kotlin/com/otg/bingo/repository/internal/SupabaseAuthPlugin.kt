@@ -1,13 +1,12 @@
 package com.otg.bingo.repository.internal
 
+import com.otg.bingo.Secrets
 import io.ktor.client.plugins.api.createClientPlugin
 import io.ktor.client.request.HttpRequestBuilder
 import io.ktor.client.request.header
 import io.ktor.http.Url
 
 private const val API_KEY_KEY = "apiKey"
-private const val API_KEY_VALUE = "sb_publishable_pNiCZbjQKm-q_l6_bcKN-w_qE-JwxkU"
-
 private const val AUTHORIZATION_KEY = "Authorization"
 private const val AUTHORIZATION_VALUE = "Bearer"
 
@@ -24,7 +23,7 @@ val SupabaseAuthPlugin =
             if (!request.isSupabaseRequest(supabaseHost)) return@onRequest
 
             // Always add API key for Supabase traffic
-            request.header(API_KEY_KEY, API_KEY_VALUE)
+            request.header(API_KEY_KEY, Secrets.supabaseAnonKey)
 
             // Add Authorization only if available
             val token = tokenProvider()

@@ -87,6 +87,12 @@ android {
             .get()
             .toInt()
 
+    buildFeatures {
+        buildConfig = true
+    }
+
+    val googleWebClientId = (findProperty("google.web.client.id") as String?)?.trim().orEmpty()
+
     defaultConfig {
         applicationId = "com.otg.bingo"
         minSdk =
@@ -99,6 +105,7 @@ android {
                 .toInt()
         versionCode = 1
         versionName = "1.0"
+        buildConfigField("String", "GOOGLE_WEB_CLIENT_ID", "\"$googleWebClientId\"")
     }
     packaging {
         resources {
