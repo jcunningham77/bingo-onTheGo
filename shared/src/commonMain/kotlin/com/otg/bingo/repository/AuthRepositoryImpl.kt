@@ -8,13 +8,17 @@ import com.otg.bingo.repository.internal.PersistedSession
 import com.otg.bingo.repository.internal.RefreshTokenRequest
 import com.otg.bingo.repository.internal.SUPABASE_HOST
 import com.otg.bingo.repository.internal.SupabaseSession
+import com.otg.bingo.repository.internal.User
 import com.otg.bingo.repository.internal.UserProfileStore
 import com.otg.bingo.repository.internal.toPersistedSession
 import com.otg.bingo.util.loggi
 import io.ktor.client.HttpClient
 import io.ktor.client.call.body
+import io.ktor.client.request.get
+import io.ktor.client.request.header
 import io.ktor.client.request.post
 import io.ktor.client.request.setBody
+import io.ktor.http.HttpHeaders
 import io.ktor.http.ContentType
 import io.ktor.http.contentType
 import io.ktor.http.isSuccess
@@ -74,6 +78,35 @@ class AuthRepositoryImpl(
         }.onFailure { throwable ->
             loggi("error signInWithOauthToken, exception: $throwable, message: ${throwable.message}")
         }
+    }
+
+    override suspend fun signInWithOAuthCallback(
+        accessToken: String,
+        refreshToken: String?,
+        expiresIn: Long,
+    ): Result<Unit> = runCatching {
+        loggi("signInWithOAuthCallback")
+        val userResponse = httpClient.get("$SUPABASE_HOST/auth/v1/user") {
+            header(HttpHeaders.Authorization, "Bearer $accessToken")
+        }
+        if (!userResponse.status.isSuccess()) {
+            throw Exception("failed to fetch user profile: ${userResponse.status}")
+        }
+        val user = userResponse.body<User>()
+        authTokenStore.saveSession(
+            PersistedSession(
+                accessToken = accessToken,
+                tokenType = "bearer",
+                expiresInSeconds = expiresIn,
+                refreshToken = refreshToken,
+                obtainedAtEpochSeconds = Clock.System.now().epochSeconds,
+                userId = user.userId,
+            ),
+        )
+        val userProfile = UserProfile(user.userMetadata.name, user.userMetadata.avatarUrl, user.userId)
+        setCurrentUser(userProfile)
+    }.onFailure { throwable ->
+        loggi("error signInWithOAuthCallback: $throwable")
     }
 
     override suspend fun tryRestoreSession(): Boolean {
