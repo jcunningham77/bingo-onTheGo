@@ -13,6 +13,5 @@ sealed interface UiState {
 fun Result<List<Any>>.toUIState(): UiState =
     when {
         this.isFailure -> UiState.Error
-        this.getOrNull().isNullOrEmpty() -> UiState.Loading
         else -> UiState.Content(this.getOrNull().orEmpty())
     }

@@ -23,7 +23,6 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
-import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -38,9 +37,9 @@ import androidx.compose.ui.unit.dp
 import coil3.compose.AsyncImage
 import com.otg.bingo.di.LocalAppComponent
 import com.otg.bingo.model.MyCard
+import com.otg.bingo.util.loggi
 import com.otg.bingo.viewcard.ViewCardDialog
 import com.otg.bingo.viewcard.ViewCardMode
-import com.otg.bingo.util.loggi
 import com.otg.bingo.views.ThemedText
 import com.otg.bingo.views.UiState
 import com.otg.bingo.views.toUIState
@@ -57,11 +56,6 @@ import kotlin.time.Instant
 
 @Composable
 fun MyCardsScreen(myCardsViewModel: MyCardsViewModel = LocalAppComponent.current.myCardsViewModel) {
-    // TODO handle 401 from API (signout)
-    // TODO handle legit empty response from back-end (empty state)
-    val myCardsResult by myCardsViewModel.myCards().collectAsState(
-        initial = Result.success(emptyList()),
-    )
 
     var viewingCardId by remember { mutableStateOf<Int?>(null) }
 
@@ -72,9 +66,16 @@ fun MyCardsScreen(myCardsViewModel: MyCardsViewModel = LocalAppComponent.current
         )
     }
 
-    val uiState = myCardsResult.toUIState()
+    // TODO handle 401 from API (signout)
+    var uiState by remember { mutableStateOf<UiState>(UiState.Loading) }
 
-    loggi("MyCardsScreen: myCardsResult = $myCardsResult")
+    LaunchedEffect(Unit) {
+        myCardsViewModel.myCards().collect { result ->
+            uiState = result.toUIState()
+        }
+    }
+
+    loggi("MyCardsScreen: uiState = $uiState")
 
     AnimatedContent(
         targetState = uiState,
@@ -100,11 +101,20 @@ fun MyCardsScreen(myCardsViewModel: MyCardsViewModel = LocalAppComponent.current
                 }
 
             is UiState.Content ->
-                Box(Modifier.fillMaxSize()) {
-                    LazyColumn(modifier = Modifier.fillMaxSize()) {
-                        items(state.items) { savedCard ->
-                            val card = savedCard as MyCard
-                            SavedCardItem(card, onClick = { viewingCardId = card.id })
+                if (state.items.isEmpty()) {
+                    Box(Modifier.fillMaxSize()) {
+                        ThemedText(
+                            modifier = Modifier.align(Alignment.Center),
+                            text = "No cards to see... \n\nPlease create new Bingo Cards!"
+                        )
+                    }
+                } else {
+                    Box(Modifier.fillMaxSize()) {
+                        LazyColumn(modifier = Modifier.fillMaxSize()) {
+                            items(state.items) { savedCard ->
+                                val card = savedCard as MyCard
+                                SavedCardItem(card, onClick = { viewingCardId = card.id })
+                            }
                         }
                     }
                 }
