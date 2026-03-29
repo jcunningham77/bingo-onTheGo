@@ -23,6 +23,7 @@ import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.Icon
+import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -34,6 +35,7 @@ import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.unit.dp
 import androidx.core.splashscreen.SplashScreen.Companion.installSplashScreen
 import androidx.lifecycle.lifecycleScope
+import com.otg.bingo.auth.EmailSignInScreen
 import com.otg.bingo.auth.FacebookOAuthAndroid
 import com.otg.bingo.auth.GoogleIdTokenAndroid
 import com.otg.bingo.navigation.BrandingTopBar
@@ -181,8 +183,42 @@ class MainActivity : ComponentActivity() {
                         onClick = { facebookOAuth.beginSignIn() },
                         modifier = Modifier.size(width = 175.dp, height = 40.dp),
                     )
+                    Spacer(Modifier.height(16.dp))
+                    EmailSignInButton(
+                        onClick = { showEmailSignInScreen() },
+                        modifier = Modifier.size(width = 175.dp, height = 40.dp),
+                    )
                 }
             }
+        }
+    }
+
+    private fun showEmailSignInScreen() {
+        setContent {
+            EmailSignInScreen(
+                onSuccess = { setContent { App((application as AndroidApp).appComponent) } },
+                onBack = { showSignInScreen() },
+                (application as AndroidApp).appComponent.authRepository
+            )
+        }
+    }
+
+    @Composable
+    private fun EmailSignInButton(
+        onClick: () -> Unit,
+        modifier: Modifier = Modifier,
+    ) {
+        Button(
+            onClick = onClick,
+            modifier = modifier,
+            colors =
+                ButtonDefaults.buttonColors(
+                    containerColor = MaterialTheme.colorScheme.secondary,
+                    contentColor = MaterialTheme.colorScheme.onSecondary,
+                ),
+            shape = RectangleShape,
+        ) {
+            Text("Sign in with Email")
         }
     }
 
