@@ -1,8 +1,11 @@
 package com.otg.bingo.repository
 
 import com.otg.bingo.model.UserProfile
+import com.otg.bingo.repository.EmailVerificationRequiredException
 import com.otg.bingo.repository.internal.AuthTokenStore
+import com.otg.bingo.repository.internal.EmailPasswordRequest
 import com.otg.bingo.repository.internal.IdTokenGrantRequest
+import com.otg.bingo.repository.internal.SignUpResponse
 import com.otg.bingo.repository.internal.OAuthData
 import com.otg.bingo.repository.internal.PersistedSession
 import com.otg.bingo.repository.internal.RefreshTokenRequest
@@ -79,6 +82,62 @@ class AuthRepositoryImpl(
             loggi("error signInWithOauthToken, exception: $throwable, message: ${throwable.message}")
         }
     }
+
+    override suspend fun signInWithEmail(email: String, password: String): Result<Unit> =
+        runCatching {
+            loggi("signInWithEmail: $email")
+            val response =
+                httpClient.post("$SUPABASE_HOST/auth/v1/token?grant_type=password") {
+                    contentType(ContentType.Application.Json)
+                    setBody(EmailPasswordRequest(email, password))
+                }
+            if (!response.status.isSuccess()) {
+                throw Exception("Sign in failed: ${response.status}")
+            }
+            val session = response.body<SupabaseSession>()
+            authTokenStore.saveSession(session.toPersistedSession())
+            setCurrentUser(
+                UserProfile(session.user.userMetadata.name, session.user.userMetadata.avatarUrl, session.user.userId),
+            )
+        }.onFailure { loggi("signInWithEmail error: $it") }
+
+    override suspend fun signUpWithEmail(email: String, password: String): Result<Unit> =
+        runCatching {
+            loggi("signUpWithEmail: $email")
+            val response =
+                httpClient.post("$SUPABASE_HOST/auth/v1/signup") {
+                    contentType(ContentType.Application.Json)
+                    setBody(EmailPasswordRequest(email, password))
+                }
+            if (!response.status.isSuccess()) {
+                throw Exception("Sign up failed: ${response.status}")
+            }
+            val signUpResponse = response.body<SignUpResponse>()
+            val accessToken = signUpResponse.accessToken
+            if (accessToken != null && signUpResponse.user != null) {
+                // Email confirmation disabled — session returned immediately
+                authTokenStore.saveSession(
+                    PersistedSession(
+                        accessToken = accessToken,
+                        tokenType = signUpResponse.tokenType ?: "bearer",
+                        expiresInSeconds = signUpResponse.expiresIn ?: 3600L,
+                        refreshToken = signUpResponse.refreshToken,
+                        obtainedAtEpochSeconds = Clock.System.now().epochSeconds,
+                        userId = signUpResponse.user.userId,
+                    ),
+                )
+                setCurrentUser(
+                    UserProfile(
+                        signUpResponse.user.userMetadata.name,
+                        signUpResponse.user.userMetadata.avatarUrl,
+                        signUpResponse.user.userId,
+                    ),
+                )
+            } else {
+                // Confirmation email sent — surface a friendly message so the UI can display it
+                throw EmailVerificationRequiredException(email)
+            }
+        }.onFailure { loggi("signUpWithEmail error: $it") }
 
     override suspend fun signInWithOAuthCallback(
         accessToken: String,
