@@ -12,6 +12,7 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.NavigationBar
 import androidx.compose.material3.NavigationBarItem
 import androidx.compose.material3.Scaffold
+import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
@@ -69,7 +70,7 @@ fun AppScaffold(viewModel: AppScaffoldViewModel = LocalAppComponent.current.appS
                     NavigationBarItem(
                         icon = { Icon(Icons.Default.Add, null) },
                         label = {
-                            ThemedText(
+                            Text(
                                 "Create",
                                 style = MaterialTheme.typography.bodySmall,
                             )
@@ -80,7 +81,7 @@ fun AppScaffold(viewModel: AppScaffoldViewModel = LocalAppComponent.current.appS
                     NavigationBarItem(
                         icon = { Icon(Icons.Default.ViewList, null) },
                         label = {
-                            ThemedText(
+                            Text(
                                 "Cards",
                                 style = MaterialTheme.typography.bodySmall,
                             )
@@ -91,7 +92,7 @@ fun AppScaffold(viewModel: AppScaffoldViewModel = LocalAppComponent.current.appS
                     NavigationBarItem(
                         icon = { Icon(Icons.Default.EmojiEvents, null) },
                         label = {
-                            ThemedText(
+                            Text(
                                 "Leaderboards",
                                 style = MaterialTheme.typography.bodySmall,
                             )

@@ -73,7 +73,7 @@ fun GameThemesPager(
         when (state) {
             UiState.Loading -> {
                 Box(modifier = Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
-                    ThemedText(
+                    Text(
                         "Loading...",
                     )
                 }
@@ -81,7 +81,7 @@ fun GameThemesPager(
 
             UiState.Error -> {
                 Box(modifier = Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
-                    ThemedText(
+                    Text(
                         "Error loading data...",
                     )
                 }
@@ -173,7 +173,7 @@ fun GameThemesPager(
                                         text = gameThemes[page].name,
                                         textAlign = TextAlign.Start,
                                         style = MaterialTheme.typography.headlineMedium,
-                                        color = MaterialTheme.colorScheme.surface,
+                                        color = Color.White,
                                     )
                                 }
 

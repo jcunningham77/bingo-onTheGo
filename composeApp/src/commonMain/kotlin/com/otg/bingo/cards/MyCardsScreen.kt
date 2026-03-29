@@ -24,6 +24,7 @@ import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
@@ -43,7 +44,6 @@ import com.otg.bingo.model.MyCard
 import com.otg.bingo.util.loggi
 import com.otg.bingo.viewcard.ViewCardDialog
 import com.otg.bingo.viewcard.ViewCardMode
-import com.otg.bingo.views.ThemedText
 import com.otg.bingo.views.UiState
 import com.otg.bingo.views.toUIState
 import kotlinx.coroutines.delay
@@ -93,7 +93,7 @@ fun MyCardsScreen(myCardsViewModel: MyCardsViewModel = LocalAppComponent.current
         when (state) {
             UiState.Loading ->
                 Box(Modifier.fillMaxSize()) {
-                    ThemedText(
+                    Text(
                         modifier = Modifier.align(Alignment.Center),
                         text = "Loading...",
                     )
@@ -101,7 +101,7 @@ fun MyCardsScreen(myCardsViewModel: MyCardsViewModel = LocalAppComponent.current
 
             UiState.Error ->
                 Box(Modifier.fillMaxSize()) {
-                    ThemedText(
+                    Text(
                         "Error loading data...",
                     )
                 }
@@ -116,7 +116,7 @@ fun MyCardsScreen(myCardsViewModel: MyCardsViewModel = LocalAppComponent.current
 
                         )
 
-                        ThemedText(
+                        Text(
                             modifier = Modifier.align(Alignment.CenterHorizontally),
                             text = "No cards to see... \n\nPlease create new Bingo Cards!"
 
@@ -163,7 +163,7 @@ fun SavedCardItem(myCard: MyCard, onClick: () -> Unit) {
             contentDescription = "Theme URI",
         )
         Spacer(modifier = Modifier.width(8.dp))
-        ThemedText(
+        Text(
             modifier = Modifier.weight(1f),
             text = "${myCard.gameTheme.name} card",
             style = MaterialTheme.typography.bodyMedium,
@@ -251,7 +251,7 @@ fun TimeAgoText(
             rememberNow(interval)
         }
 
-    ThemedText(
+    Text(
         modifier = modifier,
         text = createdAt.timeAgo(now),
         style = MaterialTheme.typography.labelSmall,

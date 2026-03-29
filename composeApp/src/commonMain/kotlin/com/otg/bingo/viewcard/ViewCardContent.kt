@@ -105,7 +105,7 @@ fun ViewCardContent(
             when (state) {
                 UiState.Loading ->
                     Box(Modifier.padding(32.dp)) {
-                        ThemedText(
+                        Text(
                             modifier = Modifier.align(Alignment.Center),
                             text = "Loading...",
                         )
@@ -113,7 +113,7 @@ fun ViewCardContent(
 
                 UiState.Error ->
                     Box(Modifier.padding(32.dp)) {
-                        ThemedText(
+                        Text(
                             "Error loading data...",
                         )
                     }
