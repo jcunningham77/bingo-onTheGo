@@ -6,6 +6,7 @@ import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
 import androidx.compose.animation.scaleIn
 import androidx.compose.animation.togetherWith
+import androidx.compose.foundation.Image
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
@@ -22,7 +23,6 @@ import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
-import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
@@ -39,7 +39,6 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.unit.dp
 import coil3.compose.AsyncImage
 import com.otg.bingo.di.LocalAppComponent
-import com.otg.bingo.icons.emptyStatePainter
 import com.otg.bingo.model.MyCard
 import com.otg.bingo.util.loggi
 import com.otg.bingo.viewcard.ViewCardDialog
@@ -50,6 +49,9 @@ import com.otg.bingo.views.toUIState
 import kotlinx.coroutines.delay
 import kotlinx.datetime.TimeZone
 import kotlinx.datetime.toLocalDateTime
+import onthegobingo.composeapp.generated.resources.Res
+import onthegobingo.composeapp.generated.resources.bingo_empty
+import org.jetbrains.compose.resources.painterResource
 import kotlin.time.Clock
 import kotlin.time.Duration
 import kotlin.time.Duration.Companion.days
@@ -107,8 +109,8 @@ fun MyCardsScreen(myCardsViewModel: MyCardsViewModel = LocalAppComponent.current
             is UiState.Content ->
                 if (state.items.isEmpty()) {
                     Column(modifier = Modifier.fillMaxSize(), verticalArrangement = Arrangement.Center) {
-                        Icon(
-                            painter = emptyStatePainter(),
+                        Image(
+                            painter = painterResource(Res.drawable.bingo_empty),
                             modifier = Modifier.align(Alignment.CenterHorizontally),
                             contentDescription = "No bingo cards"
 
@@ -117,6 +119,7 @@ fun MyCardsScreen(myCardsViewModel: MyCardsViewModel = LocalAppComponent.current
                         ThemedText(
                             modifier = Modifier.align(Alignment.CenterHorizontally),
                             text = "No cards to see... \n\nPlease create new Bingo Cards!"
+
                         )
                     }
                 } else {
