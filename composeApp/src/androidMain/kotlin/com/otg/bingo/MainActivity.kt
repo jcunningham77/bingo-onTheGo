@@ -32,6 +32,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.RectangleShape
 import androidx.compose.ui.res.painterResource
+import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import androidx.core.splashscreen.SplashScreen.Companion.installSplashScreen
 import androidx.lifecycle.lifecycleScope
@@ -170,23 +171,23 @@ class MainActivity : ComponentActivity() {
                     horizontalAlignment = Alignment.CenterHorizontally,
                 ) {
                     GoogleSignInButton(
+                        modifier = Modifier.size(width = 175.dp, height = 40.dp),
                         onClick = {
                             googleIdToken.beginSignIn(
                                 launcher = oneTapLauncher,
                                 onError = { error -> loggi(" google sign in error: $error") },
                             )
                         },
-                        modifier = Modifier.size(width = 175.dp, height = 40.dp),
                     )
                     Spacer(Modifier.height(16.dp))
                     FacebookSignInButton(
-                        onClick = { facebookOAuth.beginSignIn() },
                         modifier = Modifier.size(width = 175.dp, height = 40.dp),
+                        onClick = { facebookOAuth.beginSignIn() },
                     )
                     Spacer(Modifier.height(16.dp))
                     EmailSignInButton(
-                        onClick = { showEmailSignInScreen() },
                         modifier = Modifier.size(width = 175.dp, height = 40.dp),
+                        onClick = { showEmailSignInScreen() },
                     )
                 }
             }
@@ -203,10 +204,12 @@ class MainActivity : ComponentActivity() {
         }
     }
 
+
+    @Preview
     @Composable
     private fun EmailSignInButton(
-        onClick: () -> Unit,
         modifier: Modifier = Modifier,
+        onClick: () -> Unit = {},
     ) {
         Button(
             onClick = onClick,
@@ -222,10 +225,11 @@ class MainActivity : ComponentActivity() {
         }
     }
 
+    @Preview
     @Composable
     private fun GoogleSignInButton(
-        onClick: () -> Unit,
         modifier: Modifier = Modifier,
+        onClick: () -> Unit = {},
     ) {
         Button(
             onClick = onClick,
@@ -247,10 +251,11 @@ class MainActivity : ComponentActivity() {
         }
     }
 
+    @Preview
     @Composable
     private fun FacebookSignInButton(
-        onClick: () -> Unit,
         modifier: Modifier = Modifier,
+        onClick: () -> Unit = {},
     ) {
         Button(
             onClick = onClick,
@@ -262,7 +267,7 @@ class MainActivity : ComponentActivity() {
                 ),
             shape = RectangleShape,
         ) {
-            Text("Continue with Facebook")
+            Text("Sign in with Facebook")
         }
     }
 }
