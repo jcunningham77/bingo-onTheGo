@@ -31,7 +31,6 @@ import com.otg.bingo.navigation.NavigateToSignIn
 import com.otg.bingo.util.loggi
 import com.otg.bingo.viewcard.ViewCardDialog
 import com.otg.bingo.viewcard.ViewCardMode
-import com.otg.bingo.views.ThemedText
 
 @Composable
 fun AppScaffold(viewModel: AppScaffoldViewModel = LocalAppComponent.current.appScaffoldViewModel) {

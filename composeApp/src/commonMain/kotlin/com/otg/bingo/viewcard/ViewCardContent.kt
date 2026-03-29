@@ -42,7 +42,6 @@ import com.otg.bingo.icons.toPainter
 import com.otg.bingo.model.CardTile
 import com.otg.bingo.navigation.SystemBackHandler
 import com.otg.bingo.util.loggi
-import com.otg.bingo.views.ThemedText
 import com.otg.bingo.views.UiState
 import com.otg.bingo.views.toUIState
 import kotlinx.coroutines.launch
