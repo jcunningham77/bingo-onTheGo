@@ -16,9 +16,13 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.Mail
 import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.CircularProgressIndicator
@@ -30,7 +34,6 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.graphics.RectangleShape
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
@@ -44,6 +47,9 @@ import com.otg.bingo.repository.internal.OAuthData
 import com.otg.bingo.repository.internal.OauthProvider
 import com.otg.bingo.util.loggi
 import kotlinx.coroutines.launch
+import onthegobingo.composeapp.generated.resources.Res
+import onthegobingo.composeapp.generated.resources.facebook_icon
+import org.jetbrains.compose.resources.painterResource as cmpPainterResource
 
 class MainActivity : ComponentActivity() {
     private val webClientId: String = BuildConfig.GOOGLE_WEB_CLIENT_ID
@@ -171,7 +177,9 @@ class MainActivity : ComponentActivity() {
                     horizontalAlignment = Alignment.CenterHorizontally,
                 ) {
                     GoogleSignInButton(
-                        modifier = Modifier.size(width = 175.dp, height = 40.dp),
+                        modifier = Modifier
+                            .height(40.dp)
+                            .fillMaxWidth(.80f),
                         onClick = {
                             googleIdToken.beginSignIn(
                                 launcher = oneTapLauncher,
@@ -181,12 +189,16 @@ class MainActivity : ComponentActivity() {
                     )
                     Spacer(Modifier.height(16.dp))
                     FacebookSignInButton(
-                        modifier = Modifier.size(width = 175.dp, height = 40.dp),
+                        modifier = Modifier
+                            .height(40.dp)
+                            .fillMaxWidth(.80f),
                         onClick = { facebookOAuth.beginSignIn() },
                     )
                     Spacer(Modifier.height(16.dp))
                     EmailSignInButton(
-                        modifier = Modifier.size(width = 175.dp, height = 40.dp),
+                        modifier = Modifier
+                            .height(40.dp)
+                            .fillMaxWidth(.80f),
                         onClick = { showEmailSignInScreen() },
                     )
                 }
@@ -204,6 +216,7 @@ class MainActivity : ComponentActivity() {
         }
     }
 
+    // TODO which of the below can be pushed up to composeApp package and reused from iOS?
 
     @Preview
     @Composable
@@ -219,8 +232,10 @@ class MainActivity : ComponentActivity() {
                     containerColor = MaterialTheme.colorScheme.secondary,
                     contentColor = MaterialTheme.colorScheme.onSecondary,
                 ),
-            shape = RectangleShape,
+            shape = RoundedCornerShape(4.dp),
         ) {
+            Icon(Icons.Default.Mail, null)
+            Spacer(Modifier.width(6.dp))
             Text("Sign in with Email")
         }
     }
@@ -232,6 +247,7 @@ class MainActivity : ComponentActivity() {
         onClick: () -> Unit = {},
     ) {
         Button(
+            border = androidx.compose.foundation.BorderStroke(1.dp, Color.LightGray),
             onClick = onClick,
             modifier = modifier,
             contentPadding = PaddingValues(0.dp),
@@ -241,7 +257,7 @@ class MainActivity : ComponentActivity() {
                     contentColor = Color(0xFF1F1F1F),
                 ),
             elevation = ButtonDefaults.buttonElevation(defaultElevation = 0.dp),
-            shape = RectangleShape,
+            shape = RoundedCornerShape(4.dp),
         ) {
             Icon(
                 painter = painterResource(R.drawable.sign_in_w_google_light),
@@ -262,11 +278,17 @@ class MainActivity : ComponentActivity() {
             modifier = modifier,
             colors =
                 ButtonDefaults.buttonColors(
-                    containerColor = Color(0xFF1877F2),
+                    containerColor = Color(0xFF4267b2),
                     contentColor = Color.White,
                 ),
-            shape = RectangleShape,
+            shape = RoundedCornerShape(4.dp),
         ) {
+            Icon(
+                painter = cmpPainterResource(Res.drawable.facebook_icon),
+                contentDescription = "Google",
+                tint = Color.Unspecified,
+            )
+            Spacer(Modifier.width(6.dp))
             Text("Sign in with Facebook")
         }
     }
