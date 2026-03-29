@@ -8,7 +8,9 @@ import androidx.compose.animation.scaleIn
 import androidx.compose.animation.togetherWith
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
+import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
@@ -20,6 +22,7 @@ import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
@@ -36,6 +39,7 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.unit.dp
 import coil3.compose.AsyncImage
 import com.otg.bingo.di.LocalAppComponent
+import com.otg.bingo.icons.emptyStatePainter
 import com.otg.bingo.model.MyCard
 import com.otg.bingo.util.loggi
 import com.otg.bingo.viewcard.ViewCardDialog
@@ -102,9 +106,16 @@ fun MyCardsScreen(myCardsViewModel: MyCardsViewModel = LocalAppComponent.current
 
             is UiState.Content ->
                 if (state.items.isEmpty()) {
-                    Box(Modifier.fillMaxSize()) {
+                    Column(modifier = Modifier.fillMaxSize(), verticalArrangement = Arrangement.Center) {
+                        Icon(
+                            painter = emptyStatePainter(),
+                            modifier = Modifier.align(Alignment.CenterHorizontally),
+                            contentDescription = "No bingo cards"
+
+                        )
+
                         ThemedText(
-                            modifier = Modifier.align(Alignment.Center),
+                            modifier = Modifier.align(Alignment.CenterHorizontally),
                             text = "No cards to see... \n\nPlease create new Bingo Cards!"
                         )
                     }
