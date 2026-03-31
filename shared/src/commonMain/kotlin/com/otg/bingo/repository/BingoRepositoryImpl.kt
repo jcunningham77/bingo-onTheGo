@@ -1,9 +1,9 @@
 package com.otg.bingo.repository
 
+import com.otg.bingo.model.Card
 import com.otg.bingo.model.CardTile
 import com.otg.bingo.model.GameTheme
 import com.otg.bingo.model.LeaderboardCard
-import com.otg.bingo.model.MyCard
 import com.otg.bingo.repository.internal.SUPABASE_HOST
 import com.otg.bingo.repository.internal.isSuccess
 import com.otg.bingo.util.loggi
@@ -35,7 +35,7 @@ class BingoRepositoryImpl(
         }
     }
 
-    override suspend fun getCardTiles(gameThemeId: Int): Result<List<CardTile>> {
+    override suspend fun getCardTilesForTheme(gameThemeId: Int): Result<List<CardTile>> {
         val cardTilesResponse =
             httpClient.get("${SUPABASE_HOST}/rest/v1/CardTiles?game_theme_id=eq.$gameThemeId")
 
@@ -46,30 +46,31 @@ class BingoRepositoryImpl(
         }
     }
 
-    override suspend fun getCardTilesForSavedGame(savedGameId: Int): Result<List<CardTile>> {
-        val savedGameResponse =
-            httpClient.get("${SUPABASE_HOST}/rest/v1/SavedGames?select=id,created_at,GameTheme(*)&id=eq.$savedGameId")
+    override suspend fun getCardTilesForCard(cardId: Int): Result<List<CardTile>> {
+        val cardResponse =
+            httpClient.get("${SUPABASE_HOST}/rest/v1/Card?select=id,created_at,GameTheme(*)&id=eq.$cardId")
 
-        if (!savedGameResponse.isSuccess()) {
+        if (!cardResponse.isSuccess()) {
             return Result.failure(Exception("GET saved game failed"))
         }
 
-        val myCard =
-            savedGameResponse.body<List<MyCard>>().firstOrNull()
+        val card =
+            cardResponse.body<List<Card>>().firstOrNull()
                 ?: return Result.failure(Exception("Card not found"))
 
-        return getCardTiles(myCard.gameTheme.id)
+        // TODO replace this when we have card tiles per card persisted
+        return getCardTilesForTheme(card.gameTheme.id)
     }
 
-    override suspend fun playCard(gameThemeId: Int): Result<Unit> {
-        val savedGameResponse =
-            httpClient.post(urlString = "${SUPABASE_HOST}/rest/v1/SavedGames") {
+    override suspend fun saveCard(gameThemeId: Int): Result<Unit> {
+        val saveCardResponse =
+            httpClient.post(urlString = "${SUPABASE_HOST}/rest/v1/Card") {
                 header(HttpHeaders.ContentType, ContentType.Application.Json)
                 setBody(mapOf("game_theme_id" to gameThemeId))
             }
 
-        loggi("result = $savedGameResponse")
-        return if (savedGameResponse.isSuccess()) {
+        loggi("result = $saveCardResponse")
+        return if (saveCardResponse.isSuccess()) {
             Result.success(Unit)
         } else {
             Result.failure(Exception("Supabase exception"))
@@ -77,7 +78,7 @@ class BingoRepositoryImpl(
     }
 
     @OptIn(ExperimentalCoroutinesApi::class)
-    override fun myCards(): Flow<Result<List<MyCard>>> {
+    override fun myCards(): Flow<Result<List<Card>>> {
         // FIXME we get infinite retry on 400
         return authRepository
             .currentUser()
@@ -89,11 +90,11 @@ class BingoRepositoryImpl(
                     flow {
                         val response =
                             httpClient.get(
-                                urlString = "$SUPABASE_HOST/rest/v1/SavedGames?select=id,created_at,GameTheme(*)&user_id=eq.${userProfile.userId}&order=created_at.desc",
+                                urlString = "$SUPABASE_HOST/rest/v1/Card?select=id,created_at,GameTheme(*)&user_id=eq.${userProfile.userId}&order=created_at.desc",
                             )
                         emit(
                             if (response.isSuccess()) {
-                                val body = response.body<List<MyCard>>()
+                                val body = response.body<List<Card>>()
                                 Result.success(body)
                             } else {
                                 loggi("get my cards failed with $response")

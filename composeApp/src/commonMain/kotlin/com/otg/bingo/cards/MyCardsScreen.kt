@@ -40,7 +40,7 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.unit.dp
 import coil3.compose.AsyncImage
 import com.otg.bingo.di.LocalAppComponent
-import com.otg.bingo.model.MyCard
+import com.otg.bingo.model.Card
 import com.otg.bingo.util.loggi
 import com.otg.bingo.viewcard.ViewCardDialog
 import com.otg.bingo.viewcard.ViewCardMode
@@ -126,7 +126,7 @@ fun MyCardsScreen(myCardsViewModel: MyCardsViewModel = LocalAppComponent.current
                     Box(Modifier.fillMaxSize()) {
                         LazyColumn(modifier = Modifier.fillMaxSize()) {
                             items(state.items) { savedCard ->
-                                val card = savedCard as MyCard
+                                val card = savedCard as Card
                                 SavedCardItem(card, onClick = { viewingCardId = card.id })
                             }
                         }
@@ -137,7 +137,7 @@ fun MyCardsScreen(myCardsViewModel: MyCardsViewModel = LocalAppComponent.current
 }
 
 @Composable
-fun SavedCardItem(myCard: MyCard, onClick: () -> Unit) {
+fun SavedCardItem(card: Card, onClick: () -> Unit) {
     Row(
         modifier =
             Modifier
@@ -159,18 +159,18 @@ fun SavedCardItem(myCard: MyCard, onClick: () -> Unit) {
                     .size(30.dp)
                     .border(1.dp, Color.Black, RoundedCornerShape(16.dp))
                     .clip(CircleShape),
-            model = myCard.gameTheme.imgUrl,
+            model = card.gameTheme.imgUrl,
             contentDescription = "Theme URI",
         )
         Spacer(modifier = Modifier.width(8.dp))
         Text(
             modifier = Modifier.weight(1f),
-            text = "${myCard.gameTheme.name} card",
+            text = "${card.gameTheme.name} card",
             style = MaterialTheme.typography.bodyMedium,
             color = MaterialTheme.colorScheme.onSurfaceVariant,
         )
         TimeAgoText(
-            myCard.createdAt,
+            card.createdAt,
             modifier = Modifier.align(Alignment.Top),
         )
     }

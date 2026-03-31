@@ -17,15 +17,15 @@ class ViewCardViewModel(
     suspend fun loadTiles(mode: ViewCardMode): Result<List<CardTile>> =
         when (mode) {
             is ViewCardMode.Create ->
-                repository.getCardTiles(mode.gameThemeId) // existing method
+                repository.getCardTilesForTheme(mode.gameThemeId) // existing method
 
-            is ViewCardMode.ViewOwn -> repository.getCardTilesForSavedGame(mode.cardId)
+            is ViewCardMode.ViewOwn -> repository.getCardTilesForCard(mode.cardId)
 
-            is ViewCardMode.ViewOther -> repository.getCardTilesForSavedGame(mode.cardId)
+            is ViewCardMode.ViewOther -> repository.getCardTilesForCard(mode.cardId)
         }
 
     suspend fun playCard(gameThemeId: Int) {
-        val result = repository.playCard(gameThemeId)
+        val result = repository.saveCard(gameThemeId)
         if (result.isSuccess) {
             _events.tryEmit(ViewCardUiEvent.CreateCardSuccessMessage("Card successfully played"))
         } else {
