@@ -26,6 +26,7 @@ fun ViewCardDialog(
     mode: ViewCardMode,
     onClose: () -> Unit,
     onCreateCardSuccess: () -> Unit = {},
+    onCardDeleted: () -> Unit = {},
 ) {
     val snackbarHostState = remember { SnackbarHostState() }
 
@@ -49,7 +50,7 @@ fun ViewCardDialog(
                 shape = MaterialTheme.shapes.large,
             ) {
                 Box(modifier = Modifier.fillMaxSize()) {
-                    ViewCardContent(mode, onClose, onCreateCardSuccess, snackbarHostState = snackbarHostState, modifier = Modifier.padding(top = 48.dp))
+                    ViewCardContent(mode, onClose, onCreateCardSuccess, onCardDeleted, snackbarHostState = snackbarHostState, modifier = Modifier.padding(top = 48.dp))
                     IconButton(
                         onClick = onClose,
                         modifier = Modifier.align(Alignment.TopEnd),

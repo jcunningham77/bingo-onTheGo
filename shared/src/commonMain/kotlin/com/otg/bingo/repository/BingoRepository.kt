@@ -23,5 +23,7 @@ interface BingoRepository {
 
     fun myCards(): Flow<Result<List<Card>>>
 
+    suspend fun deleteCard(cardId: Int): Result<Unit>
+
     fun leaderboard(): Flow<Result<List<LeaderboardCard>>>
 }

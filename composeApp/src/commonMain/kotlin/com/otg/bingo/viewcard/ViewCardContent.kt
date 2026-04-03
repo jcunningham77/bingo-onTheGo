@@ -21,11 +21,14 @@ import androidx.compose.foundation.layout.wrapContentSize
 import androidx.compose.foundation.lazy.grid.GridCells
 import androidx.compose.foundation.lazy.grid.LazyVerticalGrid
 import androidx.compose.foundation.lazy.grid.itemsIndexed
+import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Button
+import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.SnackbarHostState
 import androidx.compose.material3.Text
+import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
@@ -53,6 +56,7 @@ fun ViewCardContent(
     mode: ViewCardMode,
     onClose: () -> Unit,
     onCreateCardSuccess: () -> Unit = {},
+    onCardDeleted: () -> Unit = {},
     snackbarHostState: SnackbarHostState = remember { SnackbarHostState() },
     modifier: Modifier = Modifier,
     viewCardViewModel: ViewCardViewModel = LocalAppComponent.current.viewCardViewModel,
@@ -83,6 +87,8 @@ fun ViewCardContent(
 
                     is ViewCardViewModel.ViewCardUiEvent.BingoAchieved ->
                         snackbarHostState.showSnackbar("Bingo!")
+
+                    is ViewCardViewModel.ViewCardUiEvent.CardDeleted -> onCardDeleted()
                 }
             }
         }
@@ -92,12 +98,38 @@ fun ViewCardContent(
         var selectedIndices by remember { mutableStateOf(emptySet<Int>()) }
         val completedIndices by viewCardViewModel.completedIndices.collectAsState()
         var cardTilesResult by remember { mutableStateOf<Result<List<CardTile>>>(Result.success(emptyList())) }
+        var showDeleteConfirmation by remember { mutableStateOf(false) }
 
         LaunchedEffect(Unit) {
             cardTilesResult = viewCardViewModel.loadTiles(mode)
         }
 
         val uiState: UiState = cardTilesResult.toUIState()
+
+        if (showDeleteConfirmation) {
+            AlertDialog(
+                onDismissRequest = { showDeleteConfirmation = false },
+                title = { Text("Delete Card") },
+                text = { Text("Are you sure you want to delete this card? This cannot be undone.") },
+                confirmButton = {
+                    TextButton(
+                        onClick = {
+                            showDeleteConfirmation = false
+                            if (mode is ViewCardMode.ViewOwn) {
+                                playCardScope.launch { viewCardViewModel.deleteCard(mode.cardId) }
+                            }
+                        },
+                    ) {
+                        Text("Delete", color = MaterialTheme.colorScheme.error)
+                    }
+                },
+                dismissButton = {
+                    TextButton(onClick = { showDeleteConfirmation = false }) {
+                        Text("Cancel")
+                    }
+                },
+            )
+        }
 
         AnimatedContent(
             targetState = uiState,
@@ -149,6 +181,18 @@ fun ViewCardContent(
                                 },
                             ) {
                                 Text("Play card!")
+                            }
+                        }
+                        if (mode is ViewCardMode.ViewOwn) {
+                            Button(
+                                modifier = Modifier.align(Alignment.CenterHorizontally),
+                                colors = ButtonDefaults.buttonColors(
+                                    containerColor = MaterialTheme.colorScheme.errorContainer,
+                                    contentColor = MaterialTheme.colorScheme.onErrorContainer,
+                                ),
+                                onClick = { showDeleteConfirmation = true },
+                            ) {
+                                Text("Delete card")
                             }
                         }
                     }
