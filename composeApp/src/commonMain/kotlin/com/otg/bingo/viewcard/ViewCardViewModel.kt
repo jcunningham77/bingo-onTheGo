@@ -3,12 +3,18 @@ package com.otg.bingo.viewcard
 import com.otg.bingo.model.CardTile
 import com.otg.bingo.repository.BingoRepository
 import kotlinx.coroutines.flow.MutableSharedFlow
+import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharedFlow
+import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asSharedFlow
+import kotlinx.coroutines.flow.asStateFlow
 
 class ViewCardViewModel(
     val repository: BingoRepository,
 ) {
+    private val _completedIndices = MutableStateFlow<Set<Int>>(emptySet())
+    val completedIndices: StateFlow<Set<Int>> = _completedIndices.asStateFlow()
+
     // TODO can we inject?
     fun isEditable(mode: ViewCardMode) = mode is ViewCardMode.ViewOwn
 
@@ -19,7 +25,12 @@ class ViewCardViewModel(
             is ViewCardMode.Create ->
                 repository.getCardTilesForTheme(mode.gameThemeId) // existing method
 
-            is ViewCardMode.ViewOwn -> repository.getCardTilesForCard(mode.cardId)
+            is ViewCardMode.ViewOwn -> {
+                val tilesResult = repository.getCardTilesForCard(mode.cardId)
+                repository.getCompletedTileIndices(mode.cardId)
+                    .onSuccess { _completedIndices.value = it }
+                tilesResult
+            }
 
             is ViewCardMode.ViewOther -> repository.getCardTilesForCard(mode.cardId)
         }
@@ -37,9 +48,24 @@ class ViewCardViewModel(
     }
 
     suspend fun markTileComplete(
-        tileId: Int,
+        cardId: Int,
+        tileIndex: Int,
         completed: Boolean,
-    ) { // new
+    ) {
+        val previous = _completedIndices.value
+        _completedIndices.value = if (completed) previous + tileIndex else previous - tileIndex
+
+        val result = repository.setTileCompleted(cardId, tileIndex, completed)
+        if (result.isFailure) {
+            _completedIndices.value = previous
+            _events.tryEmit(ViewCardUiEvent.ErrorMessage("Technical issue, please try again later"))
+            return
+        }
+
+        repository.getCardCompleted(cardId)
+            .onSuccess { isComplete ->
+                if (isComplete) _events.tryEmit(ViewCardUiEvent.BingoAchieved)
+            }
     }
 
     private val _events = MutableSharedFlow<ViewCardUiEvent>(extraBufferCapacity = 1)
@@ -53,5 +79,7 @@ class ViewCardViewModel(
         data class ErrorMessage(
             val message: String,
         ) : ViewCardUiEvent
+
+        data object BingoAchieved : ViewCardUiEvent
     }
 }

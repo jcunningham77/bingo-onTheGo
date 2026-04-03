@@ -15,6 +15,12 @@ interface BingoRepository {
 
     suspend fun getCardTilesForCard(cardId: Int): Result<List<CardTile>>
 
+    suspend fun getCompletedTileIndices(cardId: Int): Result<Set<Int>>
+
+    suspend fun setTileCompleted(cardId: Int, tileIndex: Int, completed: Boolean): Result<Unit>
+
+    suspend fun getCardCompleted(cardId: Int): Result<Boolean>
+
     fun myCards(): Flow<Result<List<Card>>>
 
     fun leaderboard(): Flow<Result<List<LeaderboardCard>>>

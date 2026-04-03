@@ -28,6 +28,7 @@ import androidx.compose.material3.SnackbarHostState
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -79,6 +80,9 @@ fun ViewCardContent(
 
                     is ViewCardViewModel.ViewCardUiEvent.ErrorMessage ->
                         snackbarHostState.showSnackbar(event.message)
+
+                    is ViewCardViewModel.ViewCardUiEvent.BingoAchieved ->
+                        snackbarHostState.showSnackbar("Bingo!")
                 }
             }
         }
@@ -86,6 +90,7 @@ fun ViewCardContent(
 
         // region state
         var selectedIndices by remember { mutableStateOf(emptySet<Int>()) }
+        val completedIndices by viewCardViewModel.completedIndices.collectAsState()
         var cardTilesResult by remember { mutableStateOf<Result<List<CardTile>>>(Result.success(emptyList())) }
 
         LaunchedEffect(Unit) {
@@ -122,10 +127,16 @@ fun ViewCardContent(
                     Column(modifier = Modifier.wrapContentSize()) {
                         CardTileGrid(
                             tiles = state.items.filterIsInstance<CardTile>(),
-                            selectedIndices = selectedIndices,
+                            selectedIndices = if (mode is ViewCardMode.ViewOwn) completedIndices else selectedIndices,
                             onTileClick = { index ->
-                                selectedIndices =
-                                    if (index in selectedIndices) selectedIndices - index else selectedIndices + index
+                                if (mode is ViewCardMode.ViewOwn) {
+                                    playCardScope.launch {
+                                        viewCardViewModel.markTileComplete(mode.cardId, index, index !in completedIndices)
+                                    }
+                                } else {
+                                    selectedIndices =
+                                        if (index in selectedIndices) selectedIndices - index else selectedIndices + index
+                                }
                             },
                         )
                         if (mode is ViewCardMode.Create) {

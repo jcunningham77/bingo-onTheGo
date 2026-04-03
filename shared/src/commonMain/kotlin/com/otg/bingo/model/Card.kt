@@ -15,7 +15,7 @@ data class Card(
     @SerialName("created_at") @Serializable(with = InstantSerializer::class) val createdAt: Instant,
     @SerialName("GameTheme") val gameTheme: GameTheme,
     val percentageCompletion: Float = 0f,
-    val isComplete: Boolean = false,
+    @SerialName("completed") val isComplete: Boolean = false,
 )
 
 object InstantSerializer : KSerializer<Instant> {
