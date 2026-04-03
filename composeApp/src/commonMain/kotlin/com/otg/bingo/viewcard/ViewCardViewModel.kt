@@ -44,7 +44,13 @@ class ViewCardViewModel(
         }
     }
 
-    suspend fun deleteCard(cardId: Int) { // new
+    suspend fun deleteCard(cardId: Int) {
+        val result = repository.deleteCard(cardId)
+        if (result.isSuccess) {
+            _events.tryEmit(ViewCardUiEvent.CardDeleted)
+        } else {
+            _events.tryEmit(ViewCardUiEvent.ErrorMessage("Failed to delete card, please try again"))
+        }
     }
 
     suspend fun markTileComplete(
@@ -81,5 +87,7 @@ class ViewCardViewModel(
         ) : ViewCardUiEvent
 
         data object BingoAchieved : ViewCardUiEvent
+
+        data object CardDeleted : ViewCardUiEvent
     }
 }

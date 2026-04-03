@@ -64,18 +64,23 @@ import kotlin.time.Instant
 fun MyCardsScreen(myCardsViewModel: MyCardsViewModel = LocalAppComponent.current.myCardsViewModel) {
 
     var viewingCardId by remember { mutableStateOf<Int?>(null) }
+    var refreshKey by remember { mutableStateOf(0) }
 
     viewingCardId?.let { cardId ->
         ViewCardDialog(
             mode = ViewCardMode.ViewOwn(cardId),
             onClose = { viewingCardId = null },
+            onCardDeleted = {
+                viewingCardId = null
+                refreshKey++
+            },
         )
     }
 
     // TODO handle 401 from API (signout)
     var uiState by remember { mutableStateOf<UiState>(UiState.Loading) }
 
-    LaunchedEffect(Unit) {
+    LaunchedEffect(refreshKey) {
         myCardsViewModel.myCards().collect { result ->
             uiState = result.toUIState()
         }

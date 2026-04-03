@@ -104,6 +104,15 @@ class BingoRepositoryImpl(
         }
     }
 
+    override suspend fun deleteCard(cardId: Int): Result<Unit> {
+        val deleteTilesResponse = httpClient.delete("${SUPABASE_HOST}/rest/v1/CompletedTiles?card_id=eq.$cardId")
+        if (!deleteTilesResponse.isSuccess()) {
+            return Result.failure(Exception("DELETE completed tiles failed"))
+        }
+        val deleteCardResponse = httpClient.delete("${SUPABASE_HOST}/rest/v1/Card?id=eq.$cardId")
+        return if (deleteCardResponse.isSuccess()) Result.success(Unit) else Result.failure(Exception("DELETE card failed"))
+    }
+
     override suspend fun saveCard(gameThemeId: Int): Result<Unit> {
         val saveCardResponse =
             httpClient.post(urlString = "${SUPABASE_HOST}/rest/v1/Card") {
