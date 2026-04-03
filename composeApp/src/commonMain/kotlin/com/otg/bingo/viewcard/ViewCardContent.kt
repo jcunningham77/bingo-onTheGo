@@ -1,10 +1,14 @@
 package com.otg.bingo.viewcard
 
 import androidx.compose.animation.AnimatedContent
+import androidx.compose.animation.core.LinearEasing
+import androidx.compose.animation.core.RepeatMode
+import androidx.compose.animation.core.animateFloat
+import androidx.compose.animation.core.infiniteRepeatable
+import androidx.compose.animation.core.rememberInfiniteTransition
 import androidx.compose.animation.core.tween
 import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
-import androidx.compose.animation.scaleIn
 import androidx.compose.animation.togetherWith
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
@@ -12,15 +16,12 @@ import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.PaddingValues
+import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.aspectRatio
-import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.wrapContentSize
-import androidx.compose.foundation.lazy.grid.GridCells
-import androidx.compose.foundation.lazy.grid.LazyVerticalGrid
-import androidx.compose.foundation.lazy.grid.itemsIndexed
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
@@ -46,8 +47,6 @@ import com.otg.bingo.icons.toPainter
 import com.otg.bingo.model.CardTile
 import com.otg.bingo.navigation.SystemBackHandler
 import com.otg.bingo.util.loggi
-import com.otg.bingo.views.UiState
-import com.otg.bingo.views.toUIState
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withTimeoutOrNull
 
@@ -97,14 +96,18 @@ fun ViewCardContent(
         // region state
         var selectedIndices by remember { mutableStateOf(emptySet<Int>()) }
         val completedIndices by viewCardViewModel.completedIndices.collectAsState()
-        var cardTilesResult by remember { mutableStateOf<Result<List<CardTile>>>(Result.success(emptyList())) }
+
+        var tiles by remember { mutableStateOf<List<CardTile>?>(null) }
+        var loadError by remember { mutableStateOf(false) }
         var showDeleteConfirmation by remember { mutableStateOf(false) }
 
         LaunchedEffect(Unit) {
-            cardTilesResult = viewCardViewModel.loadTiles(mode)
+            val result = viewCardViewModel.loadTiles(mode)
+            result.fold(
+                onSuccess = { tiles = it },
+                onFailure = { loadError = true },
+            )
         }
-
-        val uiState: UiState = cardTilesResult.toUIState()
 
         if (showDeleteConfirmation) {
             AlertDialog(
@@ -131,98 +134,121 @@ fun ViewCardContent(
             )
         }
 
-        AnimatedContent(
-            targetState = uiState,
-            transitionSpec = {
-                (fadeIn(tween(220)) + scaleIn(initialScale = 0.98f)) togetherWith fadeOut(tween(180))
-            },
-            label = "loading-to-content",
-        ) { state ->
-            when (state) {
-                UiState.Loading ->
-                    Box(Modifier.padding(32.dp)) {
-                        Text(
-                            modifier = Modifier.align(Alignment.Center),
-                            text = "Loading...",
-                        )
-                    }
-
-                UiState.Error ->
-                    Box(Modifier.padding(32.dp)) {
-                        Text(
-                            "Error loading data...",
-                        )
-                    }
-
-                is UiState.Content ->
-
-                    Column(modifier = Modifier.wrapContentSize()) {
-                        CardTileGrid(
-                            tiles = state.items.filterIsInstance<CardTile>(),
-                            selectedIndices = if (mode is ViewCardMode.ViewOwn) completedIndices else selectedIndices,
-                            onTileClick = { index ->
-                                if (mode is ViewCardMode.ViewOwn) {
-                                    playCardScope.launch {
-                                        viewCardViewModel.markTileComplete(mode.cardId, index, index !in completedIndices)
-                                    }
-                                } else {
-                                    selectedIndices =
-                                        if (index in selectedIndices) selectedIndices - index else selectedIndices + index
-                                }
-                            },
-                        )
-                        if (mode is ViewCardMode.Create) {
-                            Button(
-                                modifier = Modifier.align(Alignment.CenterHorizontally),
-                                onClick = {
-                                    playCardScope.launch {
-                                        viewCardViewModel.playCard(mode.gameThemeId)
-                                    }
-                                },
-                            ) {
-                                Text("Play card!")
-                            }
-                        }
-                        if (mode is ViewCardMode.ViewOwn) {
-                            Button(
-                                modifier = Modifier.align(Alignment.CenterHorizontally),
-                                colors = ButtonDefaults.buttonColors(
-                                    containerColor = MaterialTheme.colorScheme.errorContainer,
-                                    contentColor = MaterialTheme.colorScheme.onErrorContainer,
-                                ),
-                                onClick = { showDeleteConfirmation = true },
-                            ) {
-                                Text("Delete card")
-                            }
-                        }
-                    }
+        if (loadError) {
+            Box(Modifier.padding(32.dp)) {
+                Text("Error loading data...")
             }
+        } else {
+            Column(modifier = Modifier.wrapContentSize()) {
+                CardTileGrid(
+                    tiles = tiles,
+                    selectedIndices = if (mode is ViewCardMode.ViewOwn) completedIndices else selectedIndices,
+                    onTileClick = { index ->
+                        if (mode is ViewCardMode.ViewOwn) {
+                            playCardScope.launch {
+                                viewCardViewModel.markTileComplete(mode.cardId, index, index !in completedIndices)
+                            }
+                        } else {
+                            selectedIndices =
+                                if (index in selectedIndices) selectedIndices - index else selectedIndices + index
+                        }
+                    },
+                )
+                if (mode is ViewCardMode.Create && tiles != null) {
+                    Button(
+                        modifier = Modifier.align(Alignment.CenterHorizontally),
+                        onClick = {
+                            playCardScope.launch {
+                                viewCardViewModel.playCard(mode.gameThemeId)
+                            }
+                        },
+                    ) {
+                        Text("Play card!")
+                    }
+                } else if (mode is ViewCardMode.ViewOwn && tiles != null) {
+                    Button(
+                        modifier = Modifier.align(Alignment.CenterHorizontally),
+                        colors = ButtonDefaults.buttonColors(
+                            containerColor = MaterialTheme.colorScheme.errorContainer,
+                            contentColor = MaterialTheme.colorScheme.onErrorContainer,
+                        ),
+                        onClick = { showDeleteConfirmation = true },
+                    ) {
+                        Text("Delete card")
+                    }
+                }
+            }
+
         }
     }
 }
 
 @Composable
 fun CardTileGrid(
-    tiles: List<CardTile>,
+    tiles: List<CardTile>?,
     modifier: Modifier = Modifier,
     selectedIndices: Set<Int> = emptySet(),
     onTileClick: (index: Int) -> Unit = {},
 ) {
-    LazyVerticalGrid(
-        modifier = Modifier.height(320.dp),
-        columns = GridCells.Fixed(3),
-        contentPadding = PaddingValues(16.dp),
-        horizontalArrangement = Arrangement.spacedBy(12.dp),
+    Column(
+        modifier = modifier.padding(16.dp),
         verticalArrangement = Arrangement.spacedBy(12.dp),
     ) {
-        itemsIndexed(tiles.take(9)) { index, tile ->
-            CardTileItem(
-                tile = tile,
-                isSelected = index in selectedIndices,
-                onClick = { onTileClick(index) },
-            )
+        repeat(3) { row ->
+            Row(
+                modifier = Modifier.fillMaxWidth(),
+                horizontalArrangement = Arrangement.spacedBy(12.dp),
+            ) {
+                repeat(3) { col ->
+                    val index = row * 3 + col
+                    val tile = tiles?.getOrNull(index)
+                    AnimatedContent(
+                        targetState = tile,
+                        modifier = Modifier.weight(1f),
+                        transitionSpec = { fadeIn(tween(300)) togetherWith fadeOut(tween(150)) },
+                        label = "tile-$index",
+                    ) { animatedTile ->
+                        if (animatedTile == null) {
+                            CardTileShimmer()
+                        } else {
+                            CardTileItem(
+                                tile = animatedTile,
+                                isSelected = index in selectedIndices,
+                                onClick = { onTileClick(index) },
+                            )
+                        }
+                    }
+                }
+            }
         }
     }
+}
+
+@Composable
+fun CardTileShimmer(modifier: Modifier = Modifier) {
+    val infiniteTransition = rememberInfiniteTransition(label = "shimmer")
+    val alpha by infiniteTransition.animateFloat(
+        initialValue = 0.15f,
+        targetValue = 0.35f,
+        animationSpec = infiniteRepeatable(
+            animation = tween(800, easing = LinearEasing),
+            repeatMode = RepeatMode.Reverse,
+        ),
+        label = "shimmer-alpha",
+    )
+    Box(
+        modifier = modifier
+            .aspectRatio(1f)
+            .background(
+                color = MaterialTheme.colorScheme.onSurface.copy(alpha = alpha),
+                shape = MaterialTheme.shapes.medium,
+            )
+            .border(
+                width = 1.dp,
+                color = MaterialTheme.colorScheme.outline.copy(alpha = alpha),
+                shape = MaterialTheme.shapes.medium,
+            ),
+    )
 }
 
 @Composable
