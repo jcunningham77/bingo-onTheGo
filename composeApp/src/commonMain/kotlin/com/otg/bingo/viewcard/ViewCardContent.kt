@@ -40,6 +40,7 @@ import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import com.otg.bingo.di.LocalAppComponent
 import com.otg.bingo.icons.toIcon
@@ -276,16 +277,18 @@ fun CardTileItem(
         horizontalAlignment = Alignment.CenterHorizontally,
         content = {
             Icon(
-                modifier = Modifier.size(50.dp),
+                modifier = Modifier.size(40.dp),
                 painter = tile.toIcon().toPainter(),
                 contentDescription = tile.tileName,
                 tint = contentColor,
             )
             Text(
                 text = tile.tileName,
-                style = MaterialTheme.typography.labelMedium,
+                style = MaterialTheme.typography.labelSmall,
                 color = contentColor,
                 modifier = Modifier.padding(top = 8.dp),
+                textAlign = TextAlign.Center,
+                maxLines = 2,
             )
         },
     )
