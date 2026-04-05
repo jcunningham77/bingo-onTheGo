@@ -3,9 +3,19 @@
     android:height="24dp"
     android:viewportWidth="24"
     android:viewportHeight="24">
-    <path android:fillColor="#000000" android:pathData="M3,12 A9,9 0,1,0 21,12 A9,9 0,1,0 3,12"/>
-    <path android:fillColor="#FFFFFF" android:pathData="M5,12 A7,7 0,1,0 19,12 A7,7 0,1,0 5,12"/>
-    <path android:fillColor="#000000" android:pathData="M7,12 A5,5 0,1,0 17,12 A5,5 0,1,0 7,12"/>
-    <path android:fillColor="#FFFFFF" android:pathData="M9,12 A3,3 0,1,0 15,12 A3,3 0,1,0 9,12"/>
-    <path android:fillColor="#000000" android:pathData="M10.5,12 A1.5,1.5 0,1,0 13.5,12 A1.5,1.5 0,1,0 10.5,12"/>
+    <!-- Lane side-rails tapering to the target -->
+    <path android:fillColor="#000000" android:pathData="M3,22 L9,10 L10.5,10.5 L5,22 Z"/>
+    <path android:fillColor="#000000" android:pathData="M21,22 L15,10 L13.5,10.5 L19,22 Z"/>
+    <!-- Lane floor (between rails) -->
+    <path android:fillColor="#FFFFFF" android:pathData="M5,22 L10.5,10.5 L13.5,10.5 L19,22 Z"/>
+    <!-- Bullseye target: outer dark ring -->
+    <path android:fillColor="#000000" android:pathData="M7.5,7.5 A4.5,4.5 0,1,0 16.5,7.5 A4.5,4.5 0,1,0 7.5,7.5"/>
+    <!-- Middle white ring -->
+    <path android:fillColor="#FFFFFF" android:pathData="M9,7.5 A3,3 0,1,0 15,7.5 A3,3 0,1,0 9,7.5"/>
+    <!-- Inner dark ring -->
+    <path android:fillColor="#000000" android:pathData="M10.5,7.5 A1.5,1.5 0,1,0 13.5,7.5 A1.5,1.5 0,1,0 10.5,7.5"/>
+    <!-- Centre bull -->
+    <path android:fillColor="#FFFFFF" android:pathData="M11.5,7.5 A0.5,0.5 0,1,0 12.5,7.5 A0.5,0.5 0,1,0 11.5,7.5"/>
+    <!-- Ball rolling at the bottom of the lane -->
+    <path android:fillColor="#000000" android:pathData="M10,19.5 A2.5,2.5 0,1,0 15,19.5 A2.5,2.5 0,1,0 10,19.5"/>
 </vector>

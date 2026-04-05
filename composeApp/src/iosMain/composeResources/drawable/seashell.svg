@@ -1,6 +1,9 @@
-<svg viewBox="0 0 24 24" fill="currentColor" xmlns="http://www.w3.org/2000/svg">
-  <ellipse cx="12" cy="12" rx="7" ry="9"/>
-  <ellipse cx="12" cy="12" rx="4.5" ry="6" fill="white"/>
-  <ellipse cx="12" cy="12" rx="2.5" ry="3.5"/>
-  <circle cx="12" cy="12" r="1" fill="white"/>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24">
+  <path fill="#000000" d="M12,21 L3,10 Q12,2 21,10 Z"/>
+  <line x1="12" y1="21" x2="12" y2="4" stroke="#FFFFFF" stroke-width="1"/>
+  <line x1="12" y1="21" x2="6" y2="7.5" stroke="#FFFFFF" stroke-width="1"/>
+  <line x1="12" y1="21" x2="3.5" y2="14" stroke="#FFFFFF" stroke-width="1"/>
+  <line x1="12" y1="21" x2="18" y2="7.5" stroke="#FFFFFF" stroke-width="1"/>
+  <line x1="12" y1="21" x2="20.5" y2="14" stroke="#FFFFFF" stroke-width="1"/>
+  <circle cx="12" cy="21" r="1" fill="#FFFFFF"/>
 </svg>

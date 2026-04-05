@@ -3,10 +3,23 @@
     android:height="24dp"
     android:viewportWidth="24"
     android:viewportHeight="24">
-    <path android:fillColor="#000000" android:pathData="M2,4 h20 v16 h-20 z"/>
-    <path android:fillColor="#FFFFFF" android:pathData="M2,7 h20 v2 h-20 z"/>
-    <path android:fillColor="#FFFFFF" android:pathData="M2,12 h20 v2 h-20 z"/>
-    <path android:fillColor="#FFFFFF" android:pathData="M2,17 h20 v2 h-20 z"/>
-    <path android:fillColor="#000000" android:pathData="M0,4 h2 v16 h-2 z"/>
-    <path android:fillColor="#000000" android:pathData="M22,4 h2 v16 h-2 z"/>
+    <!-- Towel body -->
+    <path android:fillColor="#000000" android:pathData="M3,6 h18 v12 h-18 z"/>
+    <!-- Two bold white stripes across the towel -->
+    <path android:fillColor="#FFFFFF" android:pathData="M3,9 h18 v2 h-18 z"/>
+    <path android:fillColor="#FFFFFF" android:pathData="M3,13 h18 v2 h-18 z"/>
+    <!-- Fringe at top (short vertical tassels above body) -->
+    <path android:fillColor="#000000" android:pathData="M4,3 h1 v3 h-1 z"/>
+    <path android:fillColor="#000000" android:pathData="M7,3 h1 v3 h-1 z"/>
+    <path android:fillColor="#000000" android:pathData="M10,3 h1 v3 h-1 z"/>
+    <path android:fillColor="#000000" android:pathData="M13,3 h1 v3 h-1 z"/>
+    <path android:fillColor="#000000" android:pathData="M16,3 h1 v3 h-1 z"/>
+    <path android:fillColor="#000000" android:pathData="M19,3 h1 v3 h-1 z"/>
+    <!-- Fringe at bottom -->
+    <path android:fillColor="#000000" android:pathData="M4,18 h1 v3 h-1 z"/>
+    <path android:fillColor="#000000" android:pathData="M7,18 h1 v3 h-1 z"/>
+    <path android:fillColor="#000000" android:pathData="M10,18 h1 v3 h-1 z"/>
+    <path android:fillColor="#000000" android:pathData="M13,18 h1 v3 h-1 z"/>
+    <path android:fillColor="#000000" android:pathData="M16,18 h1 v3 h-1 z"/>
+    <path android:fillColor="#000000" android:pathData="M19,18 h1 v3 h-1 z"/>
 </vector>

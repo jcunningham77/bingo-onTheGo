@@ -1,5 +1,5 @@
-<svg viewBox="0 0 24 24" fill="currentColor" xmlns="http://www.w3.org/2000/svg">
-  <path d="M12,2 C16,2 18,7 18,12 C18,17 16,22 12,22 C8,22 6,17 6,12 C6,7 8,2 12,2 Z"/>
-  <rect x="11" y="4" width="2" height="16" fill="white"/>
-  <polygon points="10,19 12,22 14,19"/>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24">
+  <path fill="#000000" d="M12,2 C15,2 17,6 17,12 C17,18 15,22 12,22 C9,22 7,18 7,12 C7,6 9,2 12,2 Z"/>
+  <rect fill="#FFFFFF" x="11.5" y="4" width="1" height="16"/>
+  <path fill="#000000" d="M7,19 L4,23 L8,22 Z"/>
 </svg>
