@@ -16,19 +16,23 @@ import io.ktor.client.request.post
 import io.ktor.client.request.setBody
 import io.ktor.http.ContentType
 import io.ktor.http.HttpHeaders
-import kotlinx.serialization.SerialName
-import kotlinx.serialization.Serializable
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.flatMapLatest
 import kotlinx.coroutines.flow.flow
 import kotlinx.coroutines.flow.flowOf
+import kotlinx.serialization.SerialName
+import kotlinx.serialization.Serializable
 
 @Serializable
-private data class CompletedTileIndexDto(@SerialName("tile_index") val tileIndex: Int)
+private data class CompletedTileIndexDto(
+    @SerialName("tile_index") val tileIndex: Int,
+)
 
 @Serializable
-private data class CardCompletedDto(@SerialName("completed") val completed: Boolean)
+private data class CardCompletedDto(
+    @SerialName("completed") val completed: Boolean,
+)
 
 class BingoRepositoryImpl(
     val httpClient: HttpClient,
@@ -80,24 +84,29 @@ class BingoRepositoryImpl(
         }
     }
 
-    override suspend fun setTileCompleted(cardId: Int, tileIndex: Int, completed: Boolean): Result<Unit> {
-        return if (completed) {
-            val response = httpClient.post("${SUPABASE_HOST}/rest/v1/CompletedTiles") {
-                header(HttpHeaders.ContentType, ContentType.Application.Json)
-                setBody(mapOf("card_id" to cardId, "tile_index" to tileIndex))
-            }
+    override suspend fun setTileCompleted(
+        cardId: Int,
+        tileIndex: Int,
+        completed: Boolean,
+    ): Result<Unit> =
+        if (completed) {
+            val response =
+                httpClient.post("${SUPABASE_HOST}/rest/v1/CompletedTiles") {
+                    header(HttpHeaders.ContentType, ContentType.Application.Json)
+                    setBody(mapOf("card_id" to cardId, "tile_index" to tileIndex))
+                }
             if (response.isSuccess()) Result.success(Unit) else Result.failure(Exception("POST completed tile failed"))
         } else {
             val response = httpClient.delete("${SUPABASE_HOST}/rest/v1/CompletedTiles?card_id=eq.$cardId&tile_index=eq.$tileIndex")
             if (response.isSuccess()) Result.success(Unit) else Result.failure(Exception("DELETE completed tile failed"))
         }
-    }
 
     override suspend fun getCardCompleted(cardId: Int): Result<Boolean> {
         val response = httpClient.get("${SUPABASE_HOST}/rest/v1/Card?id=eq.$cardId&select=completed")
         return if (response.isSuccess()) {
-            val dto = response.body<List<CardCompletedDto>>().firstOrNull()
-                ?: return Result.failure(Exception("Card not found"))
+            val dto =
+                response.body<List<CardCompletedDto>>().firstOrNull()
+                    ?: return Result.failure(Exception("Card not found"))
             Result.success(dto.completed)
         } else {
             Result.failure(Exception("GET card completed failed"))

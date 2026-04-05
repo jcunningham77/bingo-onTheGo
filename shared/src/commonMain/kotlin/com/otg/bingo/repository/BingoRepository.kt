@@ -17,7 +17,11 @@ interface BingoRepository {
 
     suspend fun getCompletedTileIndices(cardId: Int): Result<Set<Int>>
 
-    suspend fun setTileCompleted(cardId: Int, tileIndex: Int, completed: Boolean): Result<Unit>
+    suspend fun setTileCompleted(
+        cardId: Int,
+        tileIndex: Int,
+        completed: Boolean,
+    ): Result<Unit>
 
     suspend fun getCardCompleted(cardId: Int): Result<Boolean>
 

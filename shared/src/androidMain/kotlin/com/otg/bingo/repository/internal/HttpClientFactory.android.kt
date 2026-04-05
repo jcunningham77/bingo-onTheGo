@@ -2,11 +2,24 @@ package com.otg.bingo.repository.internal
 
 import com.otg.bingo.shared.BuildConfig
 import com.otg.bingo.util.loggi
+import io.ktor.client.HttpClientConfig
+import io.ktor.client.engine.okhttp.OkHttpConfig
 import io.ktor.http.URLBuilder
 import io.ktor.http.URLProtocol
 import io.ktor.http.Url
 import java.net.InetSocketAddress
 import java.net.Socket
+import okhttp3.Protocol
+
+actual fun HttpClientConfig<*>.applyPlatformEngineConfig() {
+    engine {
+        // Supabase Storage rejects HTTP/2 streams mid-body (RST_STREAM PROTOCOL_ERROR).
+        // Force HTTP/1.1 so the upload goes over a single persistent connection instead.
+        (this as? OkHttpConfig)?.config {
+            protocols(listOf(Protocol.HTTP_1_1))
+        }
+    }
+}
 
 actual fun charlesUrl(): Url? {
     val configHost = BuildConfig.CHARLES_HOST.takeIf { it.isNotBlank() }

@@ -7,14 +7,20 @@ import kotlinx.coroutines.flow.Flow
 interface AuthRepository {
     suspend fun signIn(oAuthData: OAuthData): Result<Unit>
 
-    suspend fun signInWithEmail(email: String, password: String): Result<Unit>
+    suspend fun signInWithEmail(
+        email: String,
+        password: String,
+    ): Result<Unit>
 
     /**
      * Creates a new account. Returns success immediately if the user is signed in
      * (email confirmation disabled in Supabase), or throws an [EmailVerificationRequiredException]
      * if a confirmation email was sent instead.
      */
-    suspend fun signUpWithEmail(email: String, password: String): Result<Unit>
+    suspend fun signUpWithEmail(
+        email: String,
+        password: String,
+    ): Result<Unit>
 
     /** Called after a browser-based OAuth redirect (e.g. Facebook via Supabase). */
     suspend fun signInWithOAuthCallback(
@@ -28,4 +34,7 @@ interface AuthRepository {
     suspend fun signOut(): Result<Unit>
 
     fun currentUser(): Flow<UserProfile?>
+
+    /** Updates the cached avatar URL in-memory (and in persisted store) without a network round-trip. */
+    suspend fun updateAvatarUrl(url: String)
 }

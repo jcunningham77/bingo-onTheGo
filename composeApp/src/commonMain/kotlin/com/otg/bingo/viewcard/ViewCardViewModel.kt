@@ -2,6 +2,7 @@ package com.otg.bingo.viewcard
 
 import com.otg.bingo.model.CardTile
 import com.otg.bingo.repository.BingoRepository
+import com.otg.bingo.repository.MediaRepository
 import kotlinx.coroutines.flow.MutableSharedFlow
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharedFlow
@@ -11,7 +12,49 @@ import kotlinx.coroutines.flow.asStateFlow
 
 class ViewCardViewModel(
     val repository: BingoRepository,
+    val mediaRepository: MediaRepository,
 ) {
+    private val _tileUploadState = MutableStateFlow<Map<Int, TileUploadState>>(emptyMap())
+    val tileUploadState: StateFlow<Map<Int, TileUploadState>> = _tileUploadState.asStateFlow()
+
+    sealed interface TileUploadState {
+        data object Loading : TileUploadState
+
+        data class Done(
+            val publicUrl: String,
+        ) : TileUploadState
+    }
+
+    suspend fun uploadTileMedia(
+        cardId: Int,
+        tileIndex: Int,
+        bytes: ByteArray,
+    ) {
+        _tileUploadState.value = _tileUploadState.value + (tileIndex to TileUploadState.Loading)
+        val uploadResult =
+            mediaRepository.uploadMedia(
+                bytes = bytes,
+                mimeType = "image/jpeg",
+                pathPrefix = "tiles",
+            )
+        uploadResult.fold(
+            onSuccess = { mediaRecord ->
+                val attachResult = mediaRepository.attachMediaToTile(cardId, tileIndex, mediaRecord.id)
+                if (attachResult.isSuccess) {
+                    _tileUploadState.value = _tileUploadState.value +
+                        (tileIndex to TileUploadState.Done(mediaRecord.publicUrl))
+                } else {
+                    _tileUploadState.value = _tileUploadState.value - tileIndex
+                    _events.tryEmit(ViewCardUiEvent.ErrorMessage("Failed to attach photo"))
+                }
+            },
+            onFailure = {
+                _tileUploadState.value = _tileUploadState.value - tileIndex
+                _events.tryEmit(ViewCardUiEvent.ErrorMessage("Photo upload failed, please try again"))
+            },
+        )
+    }
+
     private val _completedIndices = MutableStateFlow<Set<Int>>(emptySet())
     val completedIndices: StateFlow<Set<Int>> = _completedIndices.asStateFlow()
 
@@ -27,7 +70,8 @@ class ViewCardViewModel(
 
             is ViewCardMode.ViewOwn -> {
                 val tilesResult = repository.getCardTilesForCard(mode.cardId)
-                repository.getCompletedTileIndices(mode.cardId)
+                repository
+                    .getCompletedTileIndices(mode.cardId)
                     .onSuccess { _completedIndices.value = it }
                 tilesResult
             }
@@ -68,7 +112,8 @@ class ViewCardViewModel(
             return
         }
 
-        repository.getCardCompleted(cardId)
+        repository
+            .getCardCompleted(cardId)
             .onSuccess { isComplete ->
                 if (isComplete) _events.tryEmit(ViewCardUiEvent.BingoAchieved)
             }

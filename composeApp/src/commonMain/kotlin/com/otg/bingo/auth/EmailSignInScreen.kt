@@ -79,27 +79,35 @@ fun EmailSignInScreen(
             Spacer(Modifier.height(24.dp))
             OutlinedTextField(
                 value = email,
-                onValueChange = { email = it; message = null },
+                onValueChange = {
+                    email = it
+                    message = null
+                },
                 label = { Text("Email") },
                 singleLine = true,
                 modifier = Modifier.fillMaxWidth(),
-                keyboardOptions = KeyboardOptions(
-                    keyboardType = KeyboardType.Email,
-                    imeAction = ImeAction.Next,
-                ),
+                keyboardOptions =
+                    KeyboardOptions(
+                        keyboardType = KeyboardType.Email,
+                        imeAction = ImeAction.Next,
+                    ),
             )
             Spacer(Modifier.height(12.dp))
             OutlinedTextField(
                 value = password,
-                onValueChange = { password = it; message = null },
+                onValueChange = {
+                    password = it
+                    message = null
+                },
                 label = { Text("Password") },
                 singleLine = true,
                 modifier = Modifier.fillMaxWidth(),
                 visualTransformation = PasswordVisualTransformation(),
-                keyboardOptions = KeyboardOptions(
-                    keyboardType = KeyboardType.Password,
-                    imeAction = ImeAction.Done,
-                ),
+                keyboardOptions =
+                    KeyboardOptions(
+                        keyboardType = KeyboardType.Password,
+                        imeAction = ImeAction.Done,
+                    ),
             )
             Spacer(Modifier.height(8.dp))
             if (message != null) {
@@ -147,7 +155,10 @@ fun EmailSignInScreen(
                 }
             }
             Spacer(Modifier.height(4.dp))
-            TextButton(onClick = { isSignUp = !isSignUp; message = null }) {
+            TextButton(onClick = {
+                isSignUp = !isSignUp
+                message = null
+            }) {
                 Text(
                     if (isSignUp) "Already have an account? Sign in" else "New here? Create an account",
                 )

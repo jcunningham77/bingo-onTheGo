@@ -52,10 +52,11 @@ fun IosSignInScreen(
             Button(
                 onClick = onAppleSignInRequested,
                 modifier = Modifier.size(width = 175.dp, height = 40.dp),
-                colors = ButtonDefaults.buttonColors(
-                    containerColor = Color.Black,
-                    contentColor = Color.White,
-                ),
+                colors =
+                    ButtonDefaults.buttonColors(
+                        containerColor = Color.Black,
+                        contentColor = Color.White,
+                    ),
                 shape = RectangleShape,
             ) {
                 Text("Sign in with Apple")
@@ -64,10 +65,11 @@ fun IosSignInScreen(
             Button(
                 onClick = onFacebookSignInRequested,
                 modifier = Modifier.size(width = 175.dp, height = 40.dp),
-                colors = ButtonDefaults.buttonColors(
-                    containerColor = Color(0xFF1877F2),
-                    contentColor = Color.White,
-                ),
+                colors =
+                    ButtonDefaults.buttonColors(
+                        containerColor = Color(0xFF1877F2),
+                        contentColor = Color.White,
+                    ),
                 shape = RectangleShape,
             ) {
                 Text("Continue with Facebook")
@@ -76,10 +78,11 @@ fun IosSignInScreen(
             Button(
                 onClick = { showEmailSignIn = true },
                 modifier = Modifier.size(width = 175.dp, height = 40.dp),
-                colors = ButtonDefaults.buttonColors(
-                    containerColor = MaterialTheme.colorScheme.secondary,
-                    contentColor = MaterialTheme.colorScheme.onSecondary,
-                ),
+                colors =
+                    ButtonDefaults.buttonColors(
+                        containerColor = MaterialTheme.colorScheme.secondary,
+                        contentColor = MaterialTheme.colorScheme.onSecondary,
+                    ),
                 shape = RectangleShape,
             ) {
                 Text("Sign in with Email")

@@ -115,21 +115,26 @@ class MainActivity : ComponentActivity() {
     }
 
     private fun handleOAuthCallback(uri: Uri) {
-        val fragment = uri.fragment ?: run {
-            loggi("OAuth callback missing fragment")
-            showSignInScreen()
-            return
-        }
-        val params = fragment.split("&").mapNotNull {
-            val parts = it.split("=", limit = 2)
-            if (parts.size == 2) parts[0] to parts[1] else null
-        }.toMap()
+        val fragment =
+            uri.fragment ?: run {
+                loggi("OAuth callback missing fragment")
+                showSignInScreen()
+                return
+            }
+        val params =
+            fragment
+                .split("&")
+                .mapNotNull {
+                    val parts = it.split("=", limit = 2)
+                    if (parts.size == 2) parts[0] to parts[1] else null
+                }.toMap()
 
-        val accessToken = params["access_token"] ?: run {
-            loggi("OAuth callback missing access_token")
-            showSignInScreen()
-            return
-        }
+        val accessToken =
+            params["access_token"] ?: run {
+                loggi("OAuth callback missing access_token")
+                showSignInScreen()
+                return
+            }
         val refreshToken = params["refresh_token"]
         val expiresIn = params["expires_in"]?.toLongOrNull() ?: 3600L
 
@@ -137,7 +142,8 @@ class MainActivity : ComponentActivity() {
         showLoading()
         lifecycleScope.launch {
             val result =
-                (application as AndroidApp).appComponent.authRepository
+                (application as AndroidApp)
+                    .appComponent.authRepository
                     .signInWithOAuthCallback(accessToken, refreshToken, expiresIn)
             if (result.isSuccess) {
                 setContent { App((application as AndroidApp).appComponent) }
@@ -177,9 +183,10 @@ class MainActivity : ComponentActivity() {
                     horizontalAlignment = Alignment.CenterHorizontally,
                 ) {
                     GoogleSignInButton(
-                        modifier = Modifier
-                            .height(40.dp)
-                            .fillMaxWidth(.80f),
+                        modifier =
+                            Modifier
+                                .height(40.dp)
+                                .fillMaxWidth(.80f),
                         onClick = {
                             googleIdToken.beginSignIn(
                                 launcher = oneTapLauncher,
@@ -189,16 +196,18 @@ class MainActivity : ComponentActivity() {
                     )
                     Spacer(Modifier.height(16.dp))
                     FacebookSignInButton(
-                        modifier = Modifier
-                            .height(40.dp)
-                            .fillMaxWidth(.80f),
+                        modifier =
+                            Modifier
+                                .height(40.dp)
+                                .fillMaxWidth(.80f),
                         onClick = { facebookOAuth.beginSignIn() },
                     )
                     Spacer(Modifier.height(16.dp))
                     EmailSignInButton(
-                        modifier = Modifier
-                            .height(40.dp)
-                            .fillMaxWidth(.80f),
+                        modifier =
+                            Modifier
+                                .height(40.dp)
+                                .fillMaxWidth(.80f),
                         onClick = { showEmailSignInScreen() },
                     )
                 }
@@ -211,7 +220,7 @@ class MainActivity : ComponentActivity() {
             EmailSignInScreen(
                 onSuccess = { setContent { App((application as AndroidApp).appComponent) } },
                 onBack = { showSignInScreen() },
-                (application as AndroidApp).appComponent.authRepository
+                (application as AndroidApp).appComponent.authRepository,
             )
         }
     }
