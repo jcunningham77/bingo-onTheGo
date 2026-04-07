@@ -1,8 +1,11 @@
-<svg viewBox="0 0 24 24" fill="currentColor" xmlns="http://www.w3.org/2000/svg">
-  <rect x="2" y="2" width="20" height="20"/>
-  <rect x="4" y="4" width="16" height="3" fill="white"/>
-  <rect x="4" y="9" width="16" height="1.5" fill="white"/>
-  <rect x="4" y="12" width="16" height="1.5" fill="white"/>
-  <rect x="4" y="15" width="12" height="1.5" fill="white"/>
-  <rect x="4" y="18" width="8" height="1.5" fill="white"/>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24">
+  <path fill="#000000" fill-rule="evenodd"
+    d="M3,2 h18 v20 h-18 z
+       M4,3 h16 v18 h-16 z
+       M4,3 h16 v4 h-16 z
+       M4,8 h16 v0.5 h-16 z
+       M5,10 h14 v1 h-14 z
+       M5,12.5 h14 v1 h-14 z
+       M5,15 h10 v1 h-10 z
+       M5,17.5 h7 v1 h-7 z"/>
 </svg>

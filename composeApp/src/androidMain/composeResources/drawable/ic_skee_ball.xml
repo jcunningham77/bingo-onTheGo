@@ -3,9 +3,22 @@
     android:height="24dp"
     android:viewportWidth="24"
     android:viewportHeight="24">
-    <path android:fillColor="#000000" android:pathData="M3,12 A9,9 0,1,0 21,12 A9,9 0,1,0 3,12"/>
-    <path android:fillColor="#FFFFFF" android:pathData="M5,12 A7,7 0,1,0 19,12 A7,7 0,1,0 5,12"/>
-    <path android:fillColor="#000000" android:pathData="M7,12 A5,5 0,1,0 17,12 A5,5 0,1,0 7,12"/>
-    <path android:fillColor="#FFFFFF" android:pathData="M9,12 A3,3 0,1,0 15,12 A3,3 0,1,0 9,12"/>
-    <path android:fillColor="#000000" android:pathData="M10.5,12 A1.5,1.5 0,1,0 13.5,12 A1.5,1.5 0,1,0 10.5,12"/>
+    <!-- Lane: full trapezoid with transparent floor cut out -->
+    <path
+        android:fillColor="#000000"
+        android:fillType="evenOdd"
+        android:pathData="
+            M3,22 L10,10 L14,10 L21,22 Z
+            M5,22 L10.5,10.6 L13.5,10.6 L19,22 Z"/>
+    <!-- Bullseye: nested circles via evenOdd (dark → transparent → dark → transparent) -->
+    <path
+        android:fillColor="#000000"
+        android:fillType="evenOdd"
+        android:pathData="
+            M7.5,7.5 A4.5,4.5 0,1,0 16.5,7.5 A4.5,4.5 0,1,0 7.5,7.5
+            M9,7.5 A3,3 0,1,0 15,7.5 A3,3 0,1,0 9,7.5
+            M10.5,7.5 A1.5,1.5 0,1,0 13.5,7.5 A1.5,1.5 0,1,0 10.5,7.5"/>
+    <!-- Ball at bottom of lane -->
+    <path android:fillColor="#000000"
+        android:pathData="M10,19.5 A2.5,2.5 0,1,0 15,19.5 A2.5,2.5 0,1,0 10,19.5"/>
 </vector>

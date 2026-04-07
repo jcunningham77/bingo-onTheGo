@@ -1,7 +1,11 @@
-<svg viewBox="0 0 24 24" fill="currentColor" xmlns="http://www.w3.org/2000/svg">
-  <circle cx="12" cy="12" r="9"/>
-  <circle cx="12" cy="12" r="7" fill="white"/>
-  <circle cx="12" cy="12" r="5"/>
-  <circle cx="12" cy="12" r="3" fill="white"/>
-  <circle cx="12" cy="12" r="1"/>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24">
+  <path fill="#000000" fill-rule="evenodd"
+    d="M2,14 A10,4.5 0,1,0 22,14 A10,4.5 0,1,0 2,14
+       M3,14 A9,3.8 0,1,0 21,14 A9,3.8 0,1,0 3,14"/>
+  <path fill="#000000"
+    d="M5,12 Q7,9 9,12 Q11,9 13,12 Q15,9 17,12 Q19,9 20,11
+       L20,13 Q19,11 17,14 Q15,11 13,14 Q11,11 9,14 Q7,11 5,14 Q4,12 4,11 Z"/>
+  <path fill="#000000"
+    d="M6,14 Q8,11 10,14 Q12,11 14,14 Q16,11 18,14
+       L18,16 Q16,13 14,16 Q12,13 10,16 Q8,13 6,16 Z"/>
 </svg>
