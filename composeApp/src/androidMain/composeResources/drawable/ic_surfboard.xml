@@ -3,11 +3,12 @@
     android:height="24dp"
     android:viewportWidth="24"
     android:viewportHeight="24">
-    <!-- Board body: pointed nose, slightly wider mid, square-ish tail -->
-    <path android:fillColor="#000000"
-        android:pathData="M12,2 C15,2 17,6 17,12 C17,18 15,22 12,22 C9,22 7,18 7,12 C7,6 9,2 12,2 Z"/>
-    <!-- White stringer down center -->
-    <path android:fillColor="#FFFFFF" android:pathData="M11.5,4 h1 v16 h-1 z"/>
-    <!-- Side fin at tail -->
+    <path
+        android:fillColor="#000000"
+        android:fillType="evenOdd"
+        android:pathData="
+            M12,2 C15,2 17,6 17,12 C17,18 15,22 12,22 C9,22 7,18 7,12 C7,6 9,2 12,2 Z
+            M11.7,4 h0.6 v16 h-0.6 z"/>
+    <!-- Side fin -->
     <path android:fillColor="#000000" android:pathData="M7,19 L4,23 L8,22 Z"/>
 </vector>

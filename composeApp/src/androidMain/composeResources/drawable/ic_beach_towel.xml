@@ -3,23 +3,18 @@
     android:height="24dp"
     android:viewportWidth="24"
     android:viewportHeight="24">
-    <!-- Towel body -->
-    <path android:fillColor="#000000" android:pathData="M3,6 h18 v12 h-18 z"/>
-    <!-- Two bold white stripes across the towel -->
-    <path android:fillColor="#FFFFFF" android:pathData="M3,9 h18 v2 h-18 z"/>
-    <path android:fillColor="#FFFFFF" android:pathData="M3,13 h18 v2 h-18 z"/>
-    <!-- Fringe at top (short vertical tassels above body) -->
-    <path android:fillColor="#000000" android:pathData="M4,3 h1 v3 h-1 z"/>
-    <path android:fillColor="#000000" android:pathData="M7,3 h1 v3 h-1 z"/>
-    <path android:fillColor="#000000" android:pathData="M10,3 h1 v3 h-1 z"/>
-    <path android:fillColor="#000000" android:pathData="M13,3 h1 v3 h-1 z"/>
-    <path android:fillColor="#000000" android:pathData="M16,3 h1 v3 h-1 z"/>
-    <path android:fillColor="#000000" android:pathData="M19,3 h1 v3 h-1 z"/>
-    <!-- Fringe at bottom -->
-    <path android:fillColor="#000000" android:pathData="M4,18 h1 v3 h-1 z"/>
-    <path android:fillColor="#000000" android:pathData="M7,18 h1 v3 h-1 z"/>
-    <path android:fillColor="#000000" android:pathData="M10,18 h1 v3 h-1 z"/>
-    <path android:fillColor="#000000" android:pathData="M13,18 h1 v3 h-1 z"/>
-    <path android:fillColor="#000000" android:pathData="M16,18 h1 v3 h-1 z"/>
-    <path android:fillColor="#000000" android:pathData="M19,18 h1 v3 h-1 z"/>
+    <path
+        android:fillColor="#000000"
+        android:fillType="evenOdd"
+        android:pathData="
+            M3,6 h18 v12 h-18 z
+            M3,9 h18 v2 h-18 z
+            M3,13 h18 v2 h-18 z"/>
+    <!-- Fringe tassels at top and bottom -->
+    <path android:fillColor="#000000"
+        android:pathData="M4,3 h1 v3 h-1 z M7,3 h1 v3 h-1 z M10,3 h1 v3 h-1 z
+                          M13,3 h1 v3 h-1 z M16,3 h1 v3 h-1 z M19,3 h1 v3 h-1 z"/>
+    <path android:fillColor="#000000"
+        android:pathData="M4,18 h1 v3 h-1 z M7,18 h1 v3 h-1 z M10,18 h1 v3 h-1 z
+                          M13,18 h1 v3 h-1 z M16,18 h1 v3 h-1 z M19,18 h1 v3 h-1 z"/>
 </vector>

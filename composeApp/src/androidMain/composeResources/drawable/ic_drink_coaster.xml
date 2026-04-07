@@ -3,13 +3,13 @@
     android:height="24dp"
     android:viewportWidth="24"
     android:viewportHeight="24">
-    <!-- Tumbler glass body (trapezoid — wider at top) -->
-    <path android:fillColor="#000000" android:pathData="M7,3 h10 L15,14 L9,14 Z"/>
-    <!-- White glass interior -->
-    <path android:fillColor="#FFFFFF" android:pathData="M8.5,4.5 h7 L14.2,12.5 L9.8,12.5 Z"/>
-    <!-- Coaster disc (flat thick rectangle below glass) -->
+    <!-- Glass: outer trapezoid with transparent interior punched out -->
+    <path
+        android:fillColor="#000000"
+        android:fillType="evenOdd"
+        android:pathData="
+            M7,3 h10 L15,14 L9,14 Z
+            M8.5,4.5 h7 L14.2,12.5 L9.8,12.5 Z"/>
+    <!-- Coaster disc -->
     <path android:fillColor="#000000" android:pathData="M4,15 h16 v3.5 h-16 z"/>
-    <!-- Coaster rounded ends -->
-    <path android:fillColor="#000000" android:pathData="M4,15 A1.75,1.75 0,0,0 4,18.5 Z"/>
-    <path android:fillColor="#000000" android:pathData="M20,15 A1.75,1.75 0,0,1 20,18.5 Z"/>
 </vector>
