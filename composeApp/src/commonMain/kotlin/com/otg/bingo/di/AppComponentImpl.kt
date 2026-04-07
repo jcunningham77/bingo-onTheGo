@@ -9,6 +9,8 @@ import com.otg.bingo.repository.AuthRepository
 import com.otg.bingo.repository.AuthRepositoryImpl
 import com.otg.bingo.repository.BingoRepository
 import com.otg.bingo.repository.BingoRepositoryImpl
+import com.otg.bingo.repository.MediaRepository
+import com.otg.bingo.repository.MediaRepositoryImpl
 import com.otg.bingo.repository.internal.AuthTokenStore
 import com.otg.bingo.repository.internal.AuthTokenStoreImpl
 import com.otg.bingo.repository.internal.HttpClientFactory
@@ -35,11 +37,12 @@ class AppComponentImpl : AppComponent {
         )
     }
     override val bingoRepository: BingoRepository by lazy { BingoRepositoryImpl(httpClient, authRepository) }
+    override val mediaRepository: MediaRepository by lazy { MediaRepositoryImpl(httpClient, authRepository) }
 
     override val appScaffoldViewModel: AppScaffoldViewModel by lazy { AppScaffoldViewModel(authRepository) }
-    override val viewCardViewModel: ViewCardViewModel by lazy { ViewCardViewModel(bingoRepository) }
+    override val viewCardViewModel: ViewCardViewModel by lazy { ViewCardViewModel(bingoRepository, mediaRepository) }
     override val myCardsViewModel: MyCardsViewModel by lazy { MyCardsViewModel(bingoRepository) }
     override val leaderboardViewModel: LeaderboardViewModel by lazy { LeaderboardViewModel(bingoRepository) }
     override val gameThemesViewModel: GameThemesViewModel by lazy { GameThemesViewModel(bingoRepository) }
-    override val settingsViewModel: SettingsViewModel by lazy { SettingsViewModel(authRepository) }
+    override val settingsViewModel: SettingsViewModel by lazy { SettingsViewModel(authRepository, mediaRepository) }
 }

@@ -7,6 +7,7 @@ import com.otg.bingo.createcard.gamethemes.GameThemesViewModel
 import com.otg.bingo.leaderboard.LeaderboardViewModel
 import com.otg.bingo.repository.AuthRepository
 import com.otg.bingo.repository.BingoRepository
+import com.otg.bingo.repository.MediaRepository
 import com.otg.bingo.repository.internal.AuthTokenStore
 import com.otg.bingo.repository.internal.UserProfileStore
 import com.otg.bingo.viewcard.ViewCardViewModel
@@ -17,6 +18,7 @@ interface AppComponent {
 
     val bingoRepository: BingoRepository
     val authRepository: AuthRepository
+    val mediaRepository: MediaRepository
 
     val appScaffoldViewModel: AppScaffoldViewModel
     val viewCardViewModel: ViewCardViewModel

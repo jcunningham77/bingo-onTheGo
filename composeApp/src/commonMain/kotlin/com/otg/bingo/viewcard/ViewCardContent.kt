@@ -10,9 +10,10 @@ import androidx.compose.animation.core.tween
 import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
 import androidx.compose.animation.togetherWith
+import androidx.compose.foundation.ExperimentalFoundationApi
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
-import androidx.compose.foundation.clickable
+import androidx.compose.foundation.combinedClickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -22,9 +23,12 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.wrapContentSize
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.CameraAlt
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
+import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.SnackbarHostState
@@ -45,6 +49,8 @@ import androidx.compose.ui.unit.dp
 import com.otg.bingo.di.LocalAppComponent
 import com.otg.bingo.icons.toIcon
 import com.otg.bingo.icons.toPainter
+import com.otg.bingo.media.MediaPickerSheet
+import com.otg.bingo.media.rememberMediaPicker
 import com.otg.bingo.model.CardTile
 import com.otg.bingo.navigation.SystemBackHandler
 import com.otg.bingo.util.loggi
@@ -62,6 +68,21 @@ fun ViewCardContent(
     viewCardViewModel: ViewCardViewModel = LocalAppComponent.current.viewCardViewModel,
 ) {
     val playCardScope = rememberCoroutineScope()
+    val tileUploadState by viewCardViewModel.tileUploadState.collectAsState()
+
+    var longPressedTileIndex by remember { mutableStateOf<Int?>(null) }
+    var showMediaSheet by remember { mutableStateOf(false) }
+
+    val mediaPicker =
+        rememberMediaPicker { bytes ->
+            val capturedIndex = longPressedTileIndex ?: return@rememberMediaPicker
+            longPressedTileIndex = null
+            if (bytes != null && mode is ViewCardMode.ViewOwn) {
+                playCardScope.launch {
+                    viewCardViewModel.uploadTileMedia(mode.cardId, capturedIndex, bytes)
+                }
+            }
+        }
 
     // TODO should be in Dialog?
     SystemBackHandler(onBack = onClose)
@@ -144,6 +165,7 @@ fun ViewCardContent(
                 CardTileGrid(
                     tiles = tiles,
                     selectedIndices = if (mode is ViewCardMode.ViewOwn) completedIndices else selectedIndices,
+                    tileUploadState = tileUploadState,
                     onTileClick = { index ->
                         if (mode is ViewCardMode.ViewOwn) {
                             playCardScope.launch {
@@ -152,6 +174,12 @@ fun ViewCardContent(
                         } else {
                             selectedIndices =
                                 if (index in selectedIndices) selectedIndices - index else selectedIndices + index
+                        }
+                    },
+                    onTileLongClick = { index ->
+                        if (mode is ViewCardMode.ViewOwn) {
+                            longPressedTileIndex = index
+                            showMediaSheet = true
                         }
                     },
                 )
@@ -169,18 +197,28 @@ fun ViewCardContent(
                 } else if (mode is ViewCardMode.ViewOwn && tiles != null) {
                     Button(
                         modifier = Modifier.align(Alignment.CenterHorizontally),
-                        colors = ButtonDefaults.buttonColors(
-                            containerColor = MaterialTheme.colorScheme.errorContainer,
-                            contentColor = MaterialTheme.colorScheme.onErrorContainer,
-                        ),
+                        colors =
+                            ButtonDefaults.buttonColors(
+                                containerColor = MaterialTheme.colorScheme.errorContainer,
+                                contentColor = MaterialTheme.colorScheme.onErrorContainer,
+                            ),
                         onClick = { showDeleteConfirmation = true },
                     ) {
                         Text("Delete card")
                     }
                 }
             }
-
         }
+    }
+
+    if (showMediaSheet) {
+        MediaPickerSheet(
+            onDismiss = { showMediaSheet = false },
+            onSourceSelected = { source ->
+                showMediaSheet = false
+                mediaPicker.launch(source)
+            },
+        )
     }
 }
 
@@ -189,7 +227,9 @@ fun CardTileGrid(
     tiles: List<CardTile>?,
     modifier: Modifier = Modifier,
     selectedIndices: Set<Int> = emptySet(),
+    tileUploadState: Map<Int, ViewCardViewModel.TileUploadState> = emptyMap(),
     onTileClick: (index: Int) -> Unit = {},
+    onTileLongClick: (index: Int) -> Unit = {},
 ) {
     Column(
         modifier = modifier.padding(16.dp),
@@ -215,7 +255,9 @@ fun CardTileGrid(
                             CardTileItem(
                                 tile = animatedTile,
                                 isSelected = index in selectedIndices,
+                                uploadState = tileUploadState[index],
                                 onClick = { onTileClick(index) },
+                                onLongClick = { onTileLongClick(index) },
                             )
                         }
                     }
@@ -231,51 +273,56 @@ fun CardTileShimmer(modifier: Modifier = Modifier) {
     val alpha by infiniteTransition.animateFloat(
         initialValue = 0.15f,
         targetValue = 0.35f,
-        animationSpec = infiniteRepeatable(
-            animation = tween(800, easing = LinearEasing),
-            repeatMode = RepeatMode.Reverse,
-        ),
+        animationSpec =
+            infiniteRepeatable(
+                animation = tween(800, easing = LinearEasing),
+                repeatMode = RepeatMode.Reverse,
+            ),
         label = "shimmer-alpha",
     )
     Box(
-        modifier = modifier
-            .aspectRatio(1f)
-            .background(
-                color = MaterialTheme.colorScheme.onSurface.copy(alpha = alpha),
-                shape = MaterialTheme.shapes.medium,
-            )
-            .border(
-                width = 1.dp,
-                color = MaterialTheme.colorScheme.outline.copy(alpha = alpha),
-                shape = MaterialTheme.shapes.medium,
-            ),
+        modifier =
+            modifier
+                .aspectRatio(1f)
+                .background(
+                    color = MaterialTheme.colorScheme.onSurface.copy(alpha = alpha),
+                    shape = MaterialTheme.shapes.medium,
+                ).border(
+                    width = 1.dp,
+                    color = MaterialTheme.colorScheme.outline.copy(alpha = alpha),
+                    shape = MaterialTheme.shapes.medium,
+                ),
     )
 }
 
+@OptIn(ExperimentalFoundationApi::class)
 @Composable
 fun CardTileItem(
     tile: CardTile,
     isSelected: Boolean = false,
+    uploadState: ViewCardViewModel.TileUploadState? = null,
     onClick: () -> Unit = {},
+    onLongClick: () -> Unit = {},
 ) {
     val backgroundColor =
         if (isSelected) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.surface
     val contentColor =
         if (isSelected) MaterialTheme.colorScheme.onPrimary else MaterialTheme.colorScheme.onSurface
 
-    Column(
-        modifier =
-            Modifier
-                .aspectRatio(1f)
-                .background(backgroundColor, MaterialTheme.shapes.medium)
-                .border(
-                    width = 1.dp,
-                    color = MaterialTheme.colorScheme.outline,
-                    shape = MaterialTheme.shapes.medium,
-                ).clickable { onClick() },
-        verticalArrangement = Arrangement.Center,
-        horizontalAlignment = Alignment.CenterHorizontally,
-        content = {
+    Box(modifier = Modifier.aspectRatio(1f)) {
+        Column(
+            modifier =
+                Modifier
+                    .matchParentSize()
+                    .background(backgroundColor, MaterialTheme.shapes.medium)
+                    .border(
+                        width = 1.dp,
+                        color = MaterialTheme.colorScheme.outline,
+                        shape = MaterialTheme.shapes.medium,
+                    ).combinedClickable(onClick = onClick, onLongClick = onLongClick),
+            verticalArrangement = Arrangement.Center,
+            horizontalAlignment = Alignment.CenterHorizontally,
+        ) {
             Icon(
                 modifier = Modifier.size(40.dp),
                 painter = tile.toIcon().toPainter(),
@@ -290,6 +337,28 @@ fun CardTileItem(
                 textAlign = TextAlign.Center,
                 maxLines = 2,
             )
-        },
-    )
+        }
+        when (uploadState) {
+            is ViewCardViewModel.TileUploadState.Loading ->
+                CircularProgressIndicator(
+                    modifier =
+                        Modifier
+                            .size(16.dp)
+                            .align(Alignment.TopEnd)
+                            .padding(2.dp),
+                    strokeWidth = 2.dp,
+                )
+            is ViewCardViewModel.TileUploadState.Done ->
+                Icon(
+                    imageVector = Icons.Default.CameraAlt,
+                    contentDescription = "Photo attached",
+                    modifier =
+                        Modifier
+                            .size(16.dp)
+                            .align(Alignment.TopEnd),
+                    tint = if (isSelected) contentColor else MaterialTheme.colorScheme.primary,
+                )
+            null -> Unit
+        }
+    }
 }

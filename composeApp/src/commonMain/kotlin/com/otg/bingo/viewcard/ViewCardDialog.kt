@@ -50,7 +50,14 @@ fun ViewCardDialog(
                 shape = MaterialTheme.shapes.large,
             ) {
                 Box(modifier = Modifier.fillMaxSize()) {
-                    ViewCardContent(mode, onClose, onCreateCardSuccess, onCardDeleted, snackbarHostState = snackbarHostState, modifier = Modifier.padding(top = 48.dp))
+                    ViewCardContent(
+                        mode,
+                        onClose,
+                        onCreateCardSuccess,
+                        onCardDeleted,
+                        snackbarHostState = snackbarHostState,
+                        modifier = Modifier.padding(top = 48.dp),
+                    )
                     IconButton(
                         onClick = onClose,
                         modifier = Modifier.align(Alignment.TopEnd),
@@ -61,7 +68,6 @@ fun ViewCardDialog(
                         )
                     }
                 }
-
             }
 
             SnackbarHost(

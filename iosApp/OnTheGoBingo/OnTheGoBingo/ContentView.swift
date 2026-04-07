@@ -27,6 +27,7 @@ struct ComposeView: UIViewControllerRepresentable {
         let anchor = window ?? UIWindow()
         let appleSignInHandler = AppleSignInHandler(presentationAnchor: anchor)
         let facebookSignInHandler = FacebookSignInHandler(presentationAnchor: anchor)
+        MediaPickerHandler.shared.setup()
 
         return MainViewControllerKt.MainViewController(
             onAppleSignInRequested: {

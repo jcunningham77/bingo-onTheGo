@@ -7,7 +7,9 @@ import com.otg.bingo.repository.internal.SUPABASE_HOST
 
 private const val OAUTH_REDIRECT_URI = "com.otg.bingo://oauth/callback"
 
-class FacebookOAuthAndroid(private val context: Context) {
+class FacebookOAuthAndroid(
+    private val context: Context,
+) {
     fun beginSignIn() {
         val authUrl =
             "$SUPABASE_HOST/auth/v1/authorize" +

@@ -62,7 +62,6 @@ import kotlin.time.Instant
 
 @Composable
 fun MyCardsScreen(myCardsViewModel: MyCardsViewModel = LocalAppComponent.current.myCardsViewModel) {
-
     var viewingCardId by remember { mutableStateOf<Int?>(null) }
     var refreshKey by remember { mutableStateOf(0) }
 
@@ -117,14 +116,12 @@ fun MyCardsScreen(myCardsViewModel: MyCardsViewModel = LocalAppComponent.current
                         Image(
                             painter = painterResource(Res.drawable.bingo_empty),
                             modifier = Modifier.align(Alignment.CenterHorizontally),
-                            contentDescription = "No bingo cards"
-
+                            contentDescription = "No bingo cards",
                         )
 
                         Text(
                             modifier = Modifier.align(Alignment.CenterHorizontally),
-                            text = "No cards to see... \n\nPlease create new Bingo Cards!"
-
+                            text = "No cards to see... \n\nPlease create new Bingo Cards!",
                         )
                     }
                 } else {
@@ -142,7 +139,10 @@ fun MyCardsScreen(myCardsViewModel: MyCardsViewModel = LocalAppComponent.current
 }
 
 @Composable
-fun SavedCardItem(card: Card, onClick: () -> Unit) {
+fun SavedCardItem(
+    card: Card,
+    onClick: () -> Unit,
+) {
     Row(
         modifier =
             Modifier

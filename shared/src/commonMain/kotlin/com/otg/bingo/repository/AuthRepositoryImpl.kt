@@ -1,15 +1,14 @@
 package com.otg.bingo.repository
 
 import com.otg.bingo.model.UserProfile
-import com.otg.bingo.repository.EmailVerificationRequiredException
 import com.otg.bingo.repository.internal.AuthTokenStore
 import com.otg.bingo.repository.internal.EmailPasswordRequest
 import com.otg.bingo.repository.internal.IdTokenGrantRequest
-import com.otg.bingo.repository.internal.SignUpResponse
 import com.otg.bingo.repository.internal.OAuthData
 import com.otg.bingo.repository.internal.PersistedSession
 import com.otg.bingo.repository.internal.RefreshTokenRequest
 import com.otg.bingo.repository.internal.SUPABASE_HOST
+import com.otg.bingo.repository.internal.SignUpResponse
 import com.otg.bingo.repository.internal.SupabaseSession
 import com.otg.bingo.repository.internal.User
 import com.otg.bingo.repository.internal.UserProfileStore
@@ -21,8 +20,8 @@ import io.ktor.client.request.get
 import io.ktor.client.request.header
 import io.ktor.client.request.post
 import io.ktor.client.request.setBody
-import io.ktor.http.HttpHeaders
 import io.ktor.http.ContentType
+import io.ktor.http.HttpHeaders
 import io.ktor.http.contentType
 import io.ktor.http.isSuccess
 import kotlinx.coroutines.CoroutineScope
@@ -83,7 +82,10 @@ class AuthRepositoryImpl(
         }
     }
 
-    override suspend fun signInWithEmail(email: String, password: String): Result<Unit> =
+    override suspend fun signInWithEmail(
+        email: String,
+        password: String,
+    ): Result<Unit> =
         runCatching {
             loggi("signInWithEmail: $email")
             val response =
@@ -101,7 +103,10 @@ class AuthRepositoryImpl(
             )
         }.onFailure { loggi("signInWithEmail error: $it") }
 
-    override suspend fun signUpWithEmail(email: String, password: String): Result<Unit> =
+    override suspend fun signUpWithEmail(
+        email: String,
+        password: String,
+    ): Result<Unit> =
         runCatching {
             loggi("signUpWithEmail: $email")
             val response =
@@ -143,30 +148,32 @@ class AuthRepositoryImpl(
         accessToken: String,
         refreshToken: String?,
         expiresIn: Long,
-    ): Result<Unit> = runCatching {
-        loggi("signInWithOAuthCallback")
-        val userResponse = httpClient.get("$SUPABASE_HOST/auth/v1/user") {
-            header(HttpHeaders.Authorization, "Bearer $accessToken")
+    ): Result<Unit> =
+        runCatching {
+            loggi("signInWithOAuthCallback")
+            val userResponse =
+                httpClient.get("$SUPABASE_HOST/auth/v1/user") {
+                    header(HttpHeaders.Authorization, "Bearer $accessToken")
+                }
+            if (!userResponse.status.isSuccess()) {
+                throw Exception("failed to fetch user profile: ${userResponse.status}")
+            }
+            val user = userResponse.body<User>()
+            authTokenStore.saveSession(
+                PersistedSession(
+                    accessToken = accessToken,
+                    tokenType = "bearer",
+                    expiresInSeconds = expiresIn,
+                    refreshToken = refreshToken,
+                    obtainedAtEpochSeconds = Clock.System.now().epochSeconds,
+                    userId = user.userId,
+                ),
+            )
+            val userProfile = UserProfile(user.userMetadata.name, user.userMetadata.avatarUrl, user.userId)
+            setCurrentUser(userProfile)
+        }.onFailure { throwable ->
+            loggi("error signInWithOAuthCallback: $throwable")
         }
-        if (!userResponse.status.isSuccess()) {
-            throw Exception("failed to fetch user profile: ${userResponse.status}")
-        }
-        val user = userResponse.body<User>()
-        authTokenStore.saveSession(
-            PersistedSession(
-                accessToken = accessToken,
-                tokenType = "bearer",
-                expiresInSeconds = expiresIn,
-                refreshToken = refreshToken,
-                obtainedAtEpochSeconds = Clock.System.now().epochSeconds,
-                userId = user.userId,
-            ),
-        )
-        val userProfile = UserProfile(user.userMetadata.name, user.userMetadata.avatarUrl, user.userId)
-        setCurrentUser(userProfile)
-    }.onFailure { throwable ->
-        loggi("error signInWithOAuthCallback: $throwable")
-    }
 
     override suspend fun tryRestoreSession(): Boolean {
         val session = authTokenStore.loadSession() ?: return false
@@ -203,6 +210,12 @@ class AuthRepositoryImpl(
     }
 
     override fun currentUser(): Flow<UserProfile?> = _currentUser.asStateFlow()
+
+    // TODO set avatar URL in backend
+    override suspend fun updateAvatarUrl(url: String) {
+        val updated = (_currentUser.value ?: return).copy(avatarUrl = url)
+        setCurrentUser(updated)
+    }
 
     override suspend fun signOut(): Result<Unit> {
         loggi("sign out")
