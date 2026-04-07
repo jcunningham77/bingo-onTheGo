@@ -20,6 +20,7 @@ class SettingsViewModel(
     val uploadState: StateFlow<UploadState> = _uploadState.asStateFlow()
 
     suspend fun signOut() {
+        _uploadState.value = UploadState.Idle
         authRepository.signOut()
         _events.tryEmit(SettingsUiEvent.SignOutSuccessMessage("Successfully signed out"))
     }
