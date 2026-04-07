@@ -11,6 +11,7 @@ import com.otg.bingo.repository.internal.SUPABASE_HOST
 import com.otg.bingo.repository.internal.SignUpResponse
 import com.otg.bingo.repository.internal.SupabaseSession
 import com.otg.bingo.repository.internal.User
+import com.otg.bingo.repository.internal.ProfileAvatarUrlPatchDto
 import com.otg.bingo.repository.internal.UserProfileStore
 import com.otg.bingo.repository.internal.toPersistedSession
 import com.otg.bingo.util.loggi
@@ -18,6 +19,7 @@ import io.ktor.client.HttpClient
 import io.ktor.client.call.body
 import io.ktor.client.request.get
 import io.ktor.client.request.header
+import io.ktor.client.request.patch
 import io.ktor.client.request.post
 import io.ktor.client.request.setBody
 import io.ktor.http.ContentType
@@ -211,10 +213,18 @@ class AuthRepositoryImpl(
 
     override fun currentUser(): Flow<UserProfile?> = _currentUser.asStateFlow()
 
-    // TODO set avatar URL in backend
     override suspend fun updateAvatarUrl(url: String) {
-        val updated = (_currentUser.value ?: return).copy(avatarUrl = url)
-        setCurrentUser(updated)
+        val userProfile = _currentUser.value ?: return
+        val response =
+            httpClient.patch("$SUPABASE_HOST/rest/v1/profiles?id=eq.${userProfile.userId}") {
+                contentType(ContentType.Application.Json)
+                setBody(ProfileAvatarUrlPatchDto(url))
+            }
+        if (!response.status.isSuccess()) {
+            loggi("updateAvatarUrl failed: ${response.status}")
+            return
+        }
+        setCurrentUser(userProfile.copy(avatarUrl = url))
     }
 
     override suspend fun signOut(): Result<Unit> {
