@@ -22,6 +22,7 @@ data class User(
 @Serializable
 data class UserMetadata(
     @SerialName("avatar_url") val avatarUrl: String? = null,
+    @SerialName("custom_avatar_url") val customAvatarUrl: String? = null,
     @SerialName("name") val name: String? = null,
 )
 

@@ -115,6 +115,7 @@ class MainActivity : ComponentActivity() {
     }
 
     private fun handleOAuthCallback(uri: Uri) {
+        loggi("handle handleOAuthCallback $uri")
         val fragment =
             uri.fragment ?: run {
                 loggi("OAuth callback missing fragment")

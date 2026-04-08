@@ -6,12 +6,13 @@ import com.otg.bingo.repository.internal.EmailPasswordRequest
 import com.otg.bingo.repository.internal.IdTokenGrantRequest
 import com.otg.bingo.repository.internal.OAuthData
 import com.otg.bingo.repository.internal.PersistedSession
+import com.otg.bingo.repository.internal.ProfileAvatarUrlPatchDto
 import com.otg.bingo.repository.internal.RefreshTokenRequest
 import com.otg.bingo.repository.internal.SUPABASE_HOST
 import com.otg.bingo.repository.internal.SignUpResponse
 import com.otg.bingo.repository.internal.SupabaseSession
+import com.otg.bingo.repository.internal.UpdateUserMetaRequest
 import com.otg.bingo.repository.internal.User
-import com.otg.bingo.repository.internal.ProfileAvatarUrlPatchDto
 import com.otg.bingo.repository.internal.UserProfileStore
 import com.otg.bingo.repository.internal.toPersistedSession
 import com.otg.bingo.util.loggi
@@ -21,6 +22,7 @@ import io.ktor.client.request.get
 import io.ktor.client.request.header
 import io.ktor.client.request.patch
 import io.ktor.client.request.post
+import io.ktor.client.request.put
 import io.ktor.client.request.setBody
 import io.ktor.http.ContentType
 import io.ktor.http.HttpHeaders
@@ -70,7 +72,8 @@ class AuthRepositoryImpl(
                 val userProfile =
                     UserProfile(
                         supabaseSession.user.userMetadata.name,
-                        supabaseSession.user.userMetadata.avatarUrl,
+                        supabaseSession.user.userMetadata.customAvatarUrl
+                            ?: supabaseSession.user.userMetadata.avatarUrl,
                         supabaseSession.user.userId,
                     )
                 setCurrentUser(userProfile)
@@ -101,7 +104,11 @@ class AuthRepositoryImpl(
             val session = response.body<SupabaseSession>()
             authTokenStore.saveSession(session.toPersistedSession())
             setCurrentUser(
-                UserProfile(session.user.userMetadata.name, session.user.userMetadata.avatarUrl, session.user.userId),
+                UserProfile(
+                    session.user.userMetadata.name,
+                    session.user.userMetadata.customAvatarUrl ?: session.user.userMetadata.avatarUrl,
+                    session.user.userId,
+                ),
             )
         }.onFailure { loggi("signInWithEmail error: $it") }
 
@@ -136,7 +143,8 @@ class AuthRepositoryImpl(
                 setCurrentUser(
                     UserProfile(
                         signUpResponse.user.userMetadata.name,
-                        signUpResponse.user.userMetadata.avatarUrl,
+                        signUpResponse.user.userMetadata.customAvatarUrl
+                            ?: signUpResponse.user.userMetadata.avatarUrl,
                         signUpResponse.user.userId,
                     ),
                 )
@@ -171,7 +179,12 @@ class AuthRepositoryImpl(
                     userId = user.userId,
                 ),
             )
-            val userProfile = UserProfile(user.userMetadata.name, user.userMetadata.avatarUrl, user.userId)
+            val userProfile =
+                UserProfile(
+                    user.userMetadata.name,
+                    user.userMetadata.customAvatarUrl ?: user.userMetadata.avatarUrl,
+                    user.userId,
+                )
             setCurrentUser(userProfile)
         }.onFailure { throwable ->
             loggi("error signInWithOAuthCallback: $throwable")
@@ -215,15 +228,32 @@ class AuthRepositoryImpl(
 
     override suspend fun updateAvatarUrl(url: String) {
         val userProfile = _currentUser.value ?: return
-        val response =
+
+        // Update public.profiles.avatar_url (used when other users view this user's cards)
+        val patchResponse =
             httpClient.patch("$SUPABASE_HOST/rest/v1/profiles?id=eq.${userProfile.userId}") {
                 contentType(ContentType.Application.Json)
                 setBody(ProfileAvatarUrlPatchDto(url))
             }
-        if (!response.status.isSuccess()) {
-            loggi("updateAvatarUrl failed: ${response.status}")
+        if (!patchResponse.status.isSuccess()) {
+            loggi("updateAvatarUrl profiles PATCH failed: ${patchResponse.status}")
             return
         }
+
+        // Persist into auth.users.raw_user_meta_data so the next login auth response
+        // returns the uploaded URL without requiring a separate round-trip to public.profiles.
+        val metaResponse =
+            httpClient.put("$SUPABASE_HOST/auth/v1/user") {
+                contentType(ContentType.Application.Json)
+                setBody(UpdateUserMetaRequest(data = mapOf("custom_avatar_url" to url)))
+            }
+        if (!metaResponse.status.isSuccess()) {
+            // Non-fatal: public.profiles is already updated and local state is correct.
+            // The uploaded avatar will be visible in this session; it will be re-read from
+            // public.profiles on next login until the metadata is eventually consistent.
+            loggi("updateAvatarUrl user metadata PUT failed: ${metaResponse.status}")
+        }
+
         setCurrentUser(userProfile.copy(avatarUrl = url))
     }
 
