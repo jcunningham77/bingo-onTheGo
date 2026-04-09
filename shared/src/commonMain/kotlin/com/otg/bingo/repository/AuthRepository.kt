@@ -35,6 +35,6 @@ interface AuthRepository {
 
     fun currentUser(): Flow<UserProfile?>
 
-    /** Updates the cached avatar URL in-memory (and in persisted store) without a network round-trip. */
+    /** Persists the avatar URL to Supabase [public.profiles.avatar_url] and updates the local cache. */
     suspend fun updateAvatarUrl(url: String)
 }
