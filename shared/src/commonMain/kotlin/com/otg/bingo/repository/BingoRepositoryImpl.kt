@@ -3,7 +3,7 @@ package com.otg.bingo.repository
 import com.otg.bingo.model.Card
 import com.otg.bingo.model.CardTile
 import com.otg.bingo.model.GameTheme
-import com.otg.bingo.model.LeaderboardCard
+import com.otg.bingo.model.LeaderboardUser
 import com.otg.bingo.repository.internal.SUPABASE_HOST
 import com.otg.bingo.repository.internal.isSuccess
 import com.otg.bingo.util.loggi
@@ -17,10 +17,12 @@ import io.ktor.client.request.setBody
 import io.ktor.http.ContentType
 import io.ktor.http.HttpHeaders
 import kotlinx.coroutines.ExperimentalCoroutinesApi
+import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.flatMapLatest
 import kotlinx.coroutines.flow.flow
 import kotlinx.coroutines.flow.flowOf
+import kotlin.time.Duration.Companion.seconds
 import kotlinx.serialization.SerialName
 import kotlinx.serialization.Serializable
 
@@ -167,29 +169,30 @@ class BingoRepositoryImpl(
     }
 
     @OptIn(ExperimentalCoroutinesApi::class)
-    override fun leaderboard(): Flow<Result<List<LeaderboardCard>>> {
-        // FIXME we get infinite retry on 400
+    override fun leaderboard(): Flow<Result<List<LeaderboardUser>>> {
         return authRepository
             .currentUser()
             .flatMapLatest { userProfile ->
                 if (userProfile == null) {
-                    loggi("user profile is null")
+                    loggi("leaderboard: user profile is null")
                     flowOf(Result.failure(Exception("No user logged in")))
                 } else {
                     flow {
-                        val response =
-                            httpClient.get(
-                                urlString = "$SUPABASE_HOST/rest/v1/saved_games_with_profiles?select=id,created_at,username,avatar_url,GameTheme(*)&order=created_at.desc",
+                        while (true) {
+                            val response =
+                                httpClient.get(
+                                    urlString = "$SUPABASE_HOST/rest/v1/leaderboard_summary?select=user_id,username,avatar_url,card_count,completed_card_count,avg_progress_percent",
+                                )
+                            emit(
+                                if (response.isSuccess()) {
+                                    Result.success(response.body<List<LeaderboardUser>>())
+                                } else {
+                                    loggi("leaderboard fetch failed with $response")
+                                    Result.failure(Exception("GET leaderboard failed"))
+                                },
                             )
-                        emit(
-                            if (response.isSuccess()) {
-                                val body = response.body<List<LeaderboardCard>>()
-                                Result.success(body)
-                            } else {
-                                loggi("get my cards failed with $response")
-                                Result.failure(Exception("GET my cards failed"))
-                            },
-                        )
+                            delay(30.seconds)
+                        }
                     }
                 }
             }
