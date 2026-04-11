@@ -10,7 +10,6 @@ import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.shape.CircleShape
-import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.ArrowBack
 import androidx.compose.material.icons.filled.Edit
@@ -35,6 +34,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.layout.ContentScale.Companion.Crop
 import androidx.compose.ui.unit.dp
 import com.otg.bingo.di.LocalAppComponent
 import com.otg.bingo.media.MediaPickerSheet
@@ -119,7 +119,6 @@ fun SettingsScreen(
                     modifier =
                         Modifier
                             .size(96.dp)
-                            .border(2.dp, Color.Black, RoundedCornerShape(24.dp))
                             .clip(CircleShape)
                             .clickable { showMediaSheet = true },
                     contentAlignment = Alignment.Center,
@@ -130,7 +129,9 @@ fun SettingsScreen(
                         modifier =
                             Modifier
                                 .size(96.dp)
-                                .clip(CircleShape),
+                                .clip(CircleShape)
+                                .border(width = 2.dp, color = Color.LightGray, shape = CircleShape),
+                        contentScale = Crop,
                         model =
                             (uploadState as? SettingsViewModel.UploadState.Success)?.avatarUrl
                                 ?: currentUser?.avatarUrl,
