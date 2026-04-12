@@ -27,7 +27,7 @@ val SupabaseAuthPlugin =
 
             // Add Authorization only if available
             val token = tokenProvider()
-            if (!token.isNullOrBlank()) {
+            if (!token.isNullOrBlank() && !request.headers.contains(AUTHORIZATION_KEY)) {
                 request.header(AUTHORIZATION_KEY, "$AUTHORIZATION_VALUE $token")
             }
         }
