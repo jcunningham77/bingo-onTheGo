@@ -4,6 +4,7 @@ import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.height
@@ -104,69 +105,13 @@ fun SettingsScreen(
         },
         snackbarHost = { SnackbarHost(hostState = snackbarHostState) },
     ) { paddingValues ->
-        Column(
-            modifier =
-                Modifier
-                    .fillMaxSize()
-                    .padding(paddingValues)
-                    .padding(16.dp),
-            horizontalAlignment = Alignment.CenterHorizontally,
-        ) {
-            Spacer(Modifier.height(24.dp))
-
-            Box(contentAlignment = Alignment.BottomEnd) {
-                Box(
-                    modifier =
-                        Modifier
-                            .size(96.dp)
-                            .clip(CircleShape)
-                            .clickable { showMediaSheet = true },
-                    contentAlignment = Alignment.Center,
-                ) {
-                    loggi("about to show settings URL, currentUser?.avatarUrl = ${currentUser?.avatarUrl}")
-                    loggi("about to show settings URL, (uploadState as? SettingsViewModel.UploadState.Success)?.avatarUrl = ${(uploadState as? SettingsViewModel.UploadState.Success)?.avatarUrl}")
-                    coil3.compose.AsyncImage(
-                        modifier =
-                            Modifier
-                                .size(96.dp)
-                                .clip(CircleShape)
-                                .border(width = 2.dp, color = Color.LightGray, shape = CircleShape),
-                        contentScale = Crop,
-                        model =
-                            (uploadState as? SettingsViewModel.UploadState.Success)?.avatarUrl
-                                ?: currentUser?.avatarUrl,
-                        fallback =
-                            com.otg.bingo.icons
-                                .defaultAvatarPainter(),
-                        contentDescription = "Profile picture",
-                    )
-                    if (uploadState is SettingsViewModel.UploadState.Loading) {
-                        CircularProgressIndicator(modifier = Modifier.size(48.dp))
-                    }
-                }
-                Icon(
-                    imageVector = Icons.Default.Edit,
-                    contentDescription = "Edit profile picture",
-                    modifier =
-                        Modifier
-                            .size(24.dp)
-                            .clip(CircleShape)
-                            .clickable { showMediaSheet = true },
-                )
-            }
-
-            Spacer(Modifier.height(32.dp))
-
-            TextButton(
-                onClick = {
-                    signOutScope.launch {
-                        settingsViewModel.signOut()
-                    }
-                },
-            ) {
-                Text("Sign out")
-            }
-        }
+        SettingsContent(
+            paddingValues = paddingValues,
+            avatarUrl = (uploadState as? SettingsViewModel.UploadState.Success)?.avatarUrl ?: currentUser?.avatarUrl,
+            uploadState = uploadState,
+            onAvatarClick = { showMediaSheet = true },
+            onSignOut = { signOutScope.launch { settingsViewModel.signOut() } },
+        )
     }
 
     if (showMediaSheet) {
@@ -175,5 +120,68 @@ fun SettingsScreen(
             onDismiss = { showMediaSheet = false },
             onSourceSelected = { source -> mediaPicker.launch(source) },
         )
+    }
+}
+
+@Composable
+internal fun SettingsContent(
+    paddingValues: PaddingValues,
+    avatarUrl: String?,
+    uploadState: SettingsViewModel.UploadState,
+    onAvatarClick: () -> Unit,
+    onSignOut: () -> Unit,
+) {
+    Column(
+        modifier =
+            Modifier
+                .fillMaxSize()
+                .padding(paddingValues)
+                .padding(16.dp),
+        horizontalAlignment = Alignment.CenterHorizontally,
+    ) {
+        Spacer(Modifier.height(24.dp))
+
+        Box(contentAlignment = Alignment.BottomEnd) {
+            Box(
+                modifier =
+                    Modifier
+                        .size(96.dp)
+                        .clip(CircleShape)
+                        .clickable { onAvatarClick() },
+                contentAlignment = Alignment.Center,
+            ) {
+                coil3.compose.AsyncImage(
+                    modifier =
+                        Modifier
+                            .size(96.dp)
+                            .clip(CircleShape)
+                            .border(width = 2.dp, color = Color.LightGray, shape = CircleShape),
+                    contentScale = Crop,
+                    model = avatarUrl,
+                    fallback =
+                        com.otg.bingo.icons
+                            .defaultAvatarPainter(),
+                    contentDescription = "Profile picture",
+                )
+                if (uploadState is SettingsViewModel.UploadState.Loading) {
+                    CircularProgressIndicator(modifier = Modifier.size(48.dp))
+                }
+            }
+            Icon(
+                imageVector = Icons.Default.Edit,
+                contentDescription = "Edit profile picture",
+                modifier =
+                    Modifier
+                        .size(24.dp)
+                        .clip(CircleShape)
+                        .clickable { onAvatarClick() },
+            )
+        }
+
+        Spacer(Modifier.height(32.dp))
+
+        TextButton(onClick = onSignOut) {
+            Text("Sign out")
+        }
     }
 }
