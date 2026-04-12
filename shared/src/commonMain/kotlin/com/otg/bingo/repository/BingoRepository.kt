@@ -3,7 +3,7 @@ package com.otg.bingo.repository
 import com.otg.bingo.model.Card
 import com.otg.bingo.model.CardTile
 import com.otg.bingo.model.GameTheme
-import com.otg.bingo.model.LeaderboardCard
+import com.otg.bingo.model.LeaderboardUser
 import kotlinx.coroutines.flow.Flow
 
 interface BingoRepository {
@@ -29,5 +29,5 @@ interface BingoRepository {
 
     suspend fun deleteCard(cardId: Int): Result<Unit>
 
-    fun leaderboard(): Flow<Result<List<LeaderboardCard>>>
+    fun leaderboard(): Flow<Result<List<LeaderboardUser>>>
 }
