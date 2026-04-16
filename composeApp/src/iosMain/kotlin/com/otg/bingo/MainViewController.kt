@@ -16,6 +16,7 @@ import platform.UIKit.UIViewController
 
 fun MainViewController(
     onAppleSignInRequested: () -> Unit,
+    onGoogleSignInRequested: () -> Unit,
     onFacebookSignInRequested: () -> Unit,
 ): UIViewController =
     ComposeUIViewController {
@@ -32,6 +33,7 @@ fun MainViewController(
             IosAuthState.SignedOut ->
                 IosSignInScreen(
                     onAppleSignInRequested = onAppleSignInRequested,
+                    onGoogleSignInRequested = onGoogleSignInRequested,
                     onFacebookSignInRequested = onFacebookSignInRequested,
                 )
         }

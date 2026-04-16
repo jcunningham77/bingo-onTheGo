@@ -13,24 +13,16 @@ import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.shape.RoundedCornerShape
-import androidx.compose.material3.Button
-import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.CircularProgressIndicator
-import androidx.compose.material3.Icon
 import androidx.compose.material3.Scaffold
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.res.painterResource
-import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import androidx.core.splashscreen.SplashScreen.Companion.installSplashScreen
 import androidx.lifecycle.lifecycleScope
@@ -39,6 +31,7 @@ import com.otg.bingo.auth.EmailSignInScreen
 import com.otg.bingo.auth.FacebookOAuthAndroid
 import com.otg.bingo.auth.FacebookSignInButton
 import com.otg.bingo.auth.GoogleIdTokenAndroid
+import com.otg.bingo.auth.GoogleSignInButton
 import com.otg.bingo.navigation.BrandingTopBar
 import com.otg.bingo.repository.internal.OAuthData
 import com.otg.bingo.repository.internal.OauthProvider
@@ -216,33 +209,6 @@ class MainActivity : ComponentActivity() {
                 onSuccess = { setContent { App((application as AndroidApp).appComponent) } },
                 onBack = { showSignInScreen() },
                 (application as AndroidApp).appComponent.authRepository,
-            )
-        }
-    }
-
-    @Preview
-    @Composable
-    private fun GoogleSignInButton(
-        modifier: Modifier = Modifier,
-        onClick: () -> Unit = {},
-    ) {
-        Button(
-            border = androidx.compose.foundation.BorderStroke(1.dp, Color.LightGray),
-            onClick = onClick,
-            modifier = modifier,
-            contentPadding = PaddingValues(0.dp),
-            colors =
-                ButtonDefaults.buttonColors(
-                    containerColor = Color.White,
-                    contentColor = Color(0xFF1F1F1F),
-                ),
-            elevation = ButtonDefaults.buttonElevation(defaultElevation = 0.dp),
-            shape = RoundedCornerShape(4.dp),
-        ) {
-            Icon(
-                painter = painterResource(R.drawable.sign_in_w_google_light),
-                contentDescription = "Google",
-                tint = Color.Unspecified,
             )
         }
     }

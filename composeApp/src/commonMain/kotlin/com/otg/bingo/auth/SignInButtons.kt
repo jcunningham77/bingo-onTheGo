@@ -1,5 +1,7 @@
 package com.otg.bingo.auth
 
+import androidx.compose.foundation.BorderStroke
+import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.shape.RoundedCornerShape
@@ -13,10 +15,40 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.painter.Painter
 import androidx.compose.ui.unit.dp
 import onthegobingo.composeapp.generated.resources.Res
 import onthegobingo.composeapp.generated.resources.facebook_icon
 import org.jetbrains.compose.resources.painterResource
+
+@Composable
+expect fun googleSignInPainter(): Painter
+
+@Composable
+fun GoogleSignInButton(
+    modifier: Modifier = Modifier,
+    onClick: () -> Unit = {},
+) {
+    Button(
+        border = BorderStroke(1.dp, Color.LightGray),
+        onClick = onClick,
+        modifier = modifier,
+        contentPadding = PaddingValues(0.dp),
+        colors =
+            ButtonDefaults.buttonColors(
+                containerColor = Color.White,
+                contentColor = Color(0xFF1F1F1F),
+            ),
+        elevation = ButtonDefaults.buttonElevation(defaultElevation = 0.dp),
+        shape = RoundedCornerShape(4.dp),
+    ) {
+        Icon(
+            painter = googleSignInPainter(),
+            contentDescription = "Sign in with Google",
+            tint = Color.Unspecified,
+        )
+    }
+}
 
 @Composable
 fun EmailSignInButton(

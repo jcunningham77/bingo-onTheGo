@@ -25,11 +25,13 @@ import androidx.compose.ui.unit.dp
 import com.otg.bingo.auth.EmailSignInButton
 import com.otg.bingo.auth.EmailSignInScreen
 import com.otg.bingo.auth.FacebookSignInButton
+import com.otg.bingo.auth.GoogleSignInButton
 import com.otg.bingo.navigation.BrandingTopBar
 
 @Composable
 fun IosSignInScreen(
     onAppleSignInRequested: () -> Unit,
+    onGoogleSignInRequested: () -> Unit,
     onFacebookSignInRequested: () -> Unit,
 ) {
     var showEmailSignIn by remember { mutableStateOf(false) }
@@ -63,6 +65,14 @@ fun IosSignInScreen(
             ) {
                 Text("Sign in with Apple")
             }
+            Spacer(Modifier.height(16.dp))
+            GoogleSignInButton(
+                modifier =
+                    Modifier
+                        .height(40.dp)
+                        .fillMaxWidth(.80f),
+                onClick = onGoogleSignInRequested,
+            )
             Spacer(Modifier.height(16.dp))
             FacebookSignInButton(
                 modifier =
