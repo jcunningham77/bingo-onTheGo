@@ -66,14 +66,6 @@ fun IosSignInScreen(
                 Text("Sign in with Apple")
             }
             Spacer(Modifier.height(16.dp))
-            GoogleSignInButton(
-                modifier =
-                    Modifier
-                        .height(40.dp)
-                        .fillMaxWidth(.80f),
-                onClick = onGoogleSignInRequested,
-            )
-            Spacer(Modifier.height(16.dp))
             FacebookSignInButton(
                 modifier =
                     Modifier
