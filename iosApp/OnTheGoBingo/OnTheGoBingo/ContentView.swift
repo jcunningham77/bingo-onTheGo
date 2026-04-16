@@ -33,6 +33,9 @@ struct ComposeView: UIViewControllerRepresentable {
             onAppleSignInRequested: {
                 appleSignInHandler.startSignIn()
             },
+            onGoogleSignInRequested: {
+                // TODO: implement Google sign-in for iOS
+            },
             onFacebookSignInRequested: {
                 facebookSignInHandler.startSignIn()
             }
