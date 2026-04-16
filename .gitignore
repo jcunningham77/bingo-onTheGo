@@ -22,3 +22,4 @@ node_modules/
 iosApp/Configuration/Secrets.xcconfig
 
 .claude/worktrees/*
+.claude/settings.local.json
