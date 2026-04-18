@@ -162,6 +162,15 @@ fun ViewCardContent(
             }
         } else {
             Column(modifier = Modifier.wrapContentSize()) {
+                if (mode is ViewCardMode.Create) {
+                    Text(
+                        text = mode.gameThemeName,
+                        style = MaterialTheme.typography.titleLarge,
+                        modifier = Modifier
+                            .align(Alignment.CenterHorizontally)
+                            .padding(top = 16.dp, bottom = 4.dp),
+                    )
+                }
                 CardTileGrid(
                     tiles = tiles,
                     selectedIndices = if (mode is ViewCardMode.ViewOwn) completedIndices else selectedIndices,
@@ -187,7 +196,7 @@ fun ViewCardContent(
                 if (mode is ViewCardMode.Create && tiles != null) {
                     if (hasExistingIncompleteCard) {
                         Text(
-                            text = "Finish your existing card before playing again",
+                            text = "Finish your existing ${mode.gameThemeName} card before playing again",
                             style = MaterialTheme.typography.bodyMedium,
                             color = MaterialTheme.colorScheme.onSurfaceVariant,
                             textAlign = TextAlign.Center,

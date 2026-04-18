@@ -52,7 +52,7 @@ import com.otg.bingo.views.toUIState
 @Composable
 fun GameThemesPager(
     loadGameThemes: suspend () -> Result<List<GameTheme>>,
-    onGameThemeSelected: (Int) -> Unit,
+    onGameThemeSelected: (GameTheme) -> Unit,
 ) {
     var gameThemesResult by remember { mutableStateOf<Result<List<GameTheme>>>(Result.success(emptyList())) }
 
@@ -107,7 +107,7 @@ fun GameThemesPager(
                                     Modifier
                                         .fillMaxWidth()
                                         .padding(horizontal = 16.dp)
-                                        .clickable { onGameThemeSelected(gameThemes[page].id) },
+                                        .clickable { onGameThemeSelected(gameThemes[page]) },
                                 horizontalArrangement = Arrangement.SpaceBetween,
                                 verticalAlignment = Alignment.CenterVertically,
                             ) {
