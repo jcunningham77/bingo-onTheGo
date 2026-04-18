@@ -5,10 +5,11 @@ import com.otg.bingo.util.loggi
 import io.ktor.client.HttpClient
 import io.ktor.client.plugins.websocket.webSocketSession
 import io.ktor.websocket.Frame
+import io.ktor.websocket.close
 import io.ktor.websocket.readText
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.Flow
-import kotlinx.coroutines.flow.flow
+import kotlinx.coroutines.flow.channelFlow
 import kotlinx.coroutines.launch
 import kotlinx.serialization.SerialName
 import kotlinx.serialization.Serializable
@@ -84,7 +85,7 @@ class SupabaseRealtimeClient(
      * for any of the given [tables] in the `public` schema.
      * Reconnects automatically after disconnections with a 5-second back-off.
      */
-    fun tableChanges(vararg tables: String): Flow<Unit> = flow {
+    fun tableChanges(vararg tables: String): Flow<Unit> = channelFlow {
         while (true) {
             try {
                 loggi("Realtime: connecting to $wsUrl")
@@ -134,7 +135,7 @@ class SupabaseRealtimeClient(
                         loggi("Realtime: received frame: $text")
                         if (isPostgresChangeEvent(text)) {
                             loggi("Realtime: postgres_changes event — triggering leaderboard refresh")
-                            emit(Unit)
+                            send(Unit)
                         }
                     }
                     loggi("Realtime: incoming channel closed, reconnecting")
