@@ -25,6 +25,7 @@ import com.otg.bingo.cards.MyCardsScreen
 import com.otg.bingo.createcard.gamethemes.GameThemeScreen
 import com.otg.bingo.di.LocalAppComponent
 import com.otg.bingo.leaderboard.LeaderboardScreen
+import com.otg.bingo.model.GameTheme
 import com.otg.bingo.nav.Screen
 import com.otg.bingo.navigation.BrandingTopBarWithAvatar
 import com.otg.bingo.navigation.NavigateToSignIn
@@ -37,7 +38,7 @@ fun AppScaffold(viewModel: AppScaffoldViewModel = LocalAppComponent.current.appS
     // TODO should any of this 'state' be moved to the ViewModel?
     val currentUserProfile by viewModel.userProfile().collectAsState(null)
     var currentScreen by remember { mutableStateOf<Screen>(Screen.CreateCard) }
-    var createCardGameThemeId by remember { mutableStateOf<Int?>(null) }
+    var createCardGameTheme by remember { mutableStateOf<GameTheme?>(null) }
     var profileAvatarClicked by remember { mutableStateOf<Int?>(null) }
 
     var signedOut by remember { mutableStateOf(false) }
@@ -46,6 +47,7 @@ fun AppScaffold(viewModel: AppScaffoldViewModel = LocalAppComponent.current.appS
         return
     }
 
+    val selectedTheme = createCardGameTheme
     if (profileAvatarClicked != null) {
         SettingsScreen(
             onClose = {
@@ -53,10 +55,10 @@ fun AppScaffold(viewModel: AppScaffoldViewModel = LocalAppComponent.current.appS
             },
             onSignedOut = { signedOut = true },
         )
-    } else if (createCardGameThemeId != null) {
+    } else if (selectedTheme != null) {
         ViewCardDialog(
-            ViewCardMode.Create(createCardGameThemeId!!),
-            onClose = { createCardGameThemeId = null },
+            ViewCardMode.Create(selectedTheme),
+            onClose = { createCardGameTheme = null },
             onCreateCardSuccess = {
                 currentScreen = Screen.MyCards
             },
@@ -116,7 +118,7 @@ fun AppScaffold(viewModel: AppScaffoldViewModel = LocalAppComponent.current.appS
                 when (currentScreen) {
                     Screen.CreateCard ->
                         GameThemeScreen(
-                            onGameThemeSelected = { id -> createCardGameThemeId = id },
+                            onGameThemeSelected = { theme -> createCardGameTheme = theme },
                         )
 
                     Screen.MyCards -> MyCardsScreen()

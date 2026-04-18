@@ -162,18 +162,28 @@ fun ViewCardContent(
             }
         } else {
             Column(modifier = Modifier.wrapContentSize()) {
+                if (mode is ViewCardMode.Create) {
+                    Text(
+                        text = mode.gameTheme.name,
+                        style = MaterialTheme.typography.titleLarge,
+                        modifier = Modifier
+                            .align(Alignment.CenterHorizontally)
+                            .padding(top = 16.dp, bottom = 4.dp),
+                    )
+                }
                 CardTileGrid(
                     tiles = tiles,
                     selectedIndices = if (mode is ViewCardMode.ViewOwn) completedIndices else selectedIndices,
                     tileUploadState = tileUploadState,
                     onTileClick = { index ->
-                        if (mode is ViewCardMode.ViewOwn) {
-                            playCardScope.launch {
-                                viewCardViewModel.markTileComplete(mode.cardId, index, index !in completedIndices)
-                            }
-                        } else {
-                            selectedIndices =
-                                if (index in selectedIndices) selectedIndices - index else selectedIndices + index
+                        when {
+                            mode is ViewCardMode.ViewOwn ->
+                                playCardScope.launch {
+                                    viewCardViewModel.markTileComplete(mode.cardId, index, index !in completedIndices)
+                                }
+                            mode is ViewCardMode.ViewOther ->
+                                selectedIndices =
+                                    if (index in selectedIndices) selectedIndices - index else selectedIndices + index
                         }
                     },
                     onTileLongClick = { index ->
@@ -183,16 +193,29 @@ fun ViewCardContent(
                         }
                     },
                 )
+                val hasExistingIncompleteCard by viewCardViewModel.hasExistingIncompleteCard.collectAsState()
                 if (mode is ViewCardMode.Create && tiles != null) {
-                    Button(
-                        modifier = Modifier.align(Alignment.CenterHorizontally),
-                        onClick = {
-                            playCardScope.launch {
-                                viewCardViewModel.playCard(mode.gameThemeId)
-                            }
-                        },
-                    ) {
-                        Text("Play card!")
+                    if (hasExistingIncompleteCard) {
+                        Text(
+                            text = "Finish your existing ${mode.gameTheme.name} card before playing again",
+                            style = MaterialTheme.typography.bodyMedium,
+                            color = MaterialTheme.colorScheme.onSurfaceVariant,
+                            textAlign = TextAlign.Center,
+                            modifier = Modifier
+                                .align(Alignment.CenterHorizontally)
+                                .padding(horizontal = 24.dp, vertical = 8.dp),
+                        )
+                    } else {
+                        Button(
+                            modifier = Modifier.align(Alignment.CenterHorizontally),
+                            onClick = {
+                                playCardScope.launch {
+                                    viewCardViewModel.playCard(mode.gameTheme.id)
+                                }
+                            },
+                        ) {
+                            Text("Play card!")
+                        }
                     }
                 } else if (mode is ViewCardMode.ViewOwn && tiles != null) {
                     Button(
