@@ -57,7 +57,7 @@ fun AppScaffold(viewModel: AppScaffoldViewModel = LocalAppComponent.current.appS
         )
     } else if (selectedTheme != null) {
         ViewCardDialog(
-            ViewCardMode.Create(selectedTheme.id, selectedTheme.name),
+            ViewCardMode.Create(selectedTheme),
             onClose = { createCardGameTheme = null },
             onCreateCardSuccess = {
                 currentScreen = Screen.MyCards

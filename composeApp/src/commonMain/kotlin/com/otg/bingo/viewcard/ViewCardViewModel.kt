@@ -69,9 +69,9 @@ class ViewCardViewModel(
     suspend fun loadTiles(mode: ViewCardMode): Result<List<CardTile>> =
         when (mode) {
             is ViewCardMode.Create -> {
-                repository.hasIncompleteCardForTheme(mode.gameThemeId)
+                repository.hasIncompleteCardForTheme(mode.gameTheme.id)
                     .onSuccess { _hasExistingIncompleteCard.value = it }
-                repository.getCardTilesForTheme(mode.gameThemeId)
+                repository.getCardTilesForTheme(mode.gameTheme.id)
             }
 
             is ViewCardMode.ViewOwn -> {

@@ -164,7 +164,7 @@ fun ViewCardContent(
             Column(modifier = Modifier.wrapContentSize()) {
                 if (mode is ViewCardMode.Create) {
                     Text(
-                        text = mode.gameThemeName,
+                        text = mode.gameTheme.name,
                         style = MaterialTheme.typography.titleLarge,
                         modifier = Modifier
                             .align(Alignment.CenterHorizontally)
@@ -197,7 +197,7 @@ fun ViewCardContent(
                 if (mode is ViewCardMode.Create && tiles != null) {
                     if (hasExistingIncompleteCard) {
                         Text(
-                            text = "Finish your existing ${mode.gameThemeName} card before playing again",
+                            text = "Finish your existing ${mode.gameTheme.name} card before playing again",
                             style = MaterialTheme.typography.bodyMedium,
                             color = MaterialTheme.colorScheme.onSurfaceVariant,
                             textAlign = TextAlign.Center,
@@ -210,7 +210,7 @@ fun ViewCardContent(
                             modifier = Modifier.align(Alignment.CenterHorizontally),
                             onClick = {
                                 playCardScope.launch {
-                                    viewCardViewModel.playCard(mode.gameThemeId)
+                                    viewCardViewModel.playCard(mode.gameTheme.id)
                                 }
                             },
                         ) {
