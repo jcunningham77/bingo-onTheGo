@@ -6,6 +6,7 @@ import io.ktor.client.HttpClientConfig
 import io.ktor.client.engine.ProxyBuilder
 import io.ktor.client.plugins.HttpTimeout
 import io.ktor.client.plugins.contentnegotiation.ContentNegotiation
+import io.ktor.client.plugins.websocket.WebSockets
 import io.ktor.http.Url
 import io.ktor.serialization.kotlinx.json.json
 import kotlinx.serialization.json.Json
@@ -36,6 +37,7 @@ object HttpClientFactory {
                         },
                     )
                 }
+                install(WebSockets)
                 install(SupabaseAuthPlugin) {
                     tokenProvider = { tokenStore.getAuthToken() }
                 }

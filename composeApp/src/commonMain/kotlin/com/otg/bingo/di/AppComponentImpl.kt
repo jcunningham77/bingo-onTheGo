@@ -14,6 +14,7 @@ import com.otg.bingo.repository.MediaRepositoryImpl
 import com.otg.bingo.repository.internal.AuthTokenStore
 import com.otg.bingo.repository.internal.AuthTokenStoreImpl
 import com.otg.bingo.repository.internal.HttpClientFactory
+import com.otg.bingo.repository.internal.SupabaseRealtimeClient
 import com.otg.bingo.repository.internal.UserProfileStore
 import com.otg.bingo.repository.internal.UserProfileStoreImpl
 import com.otg.bingo.viewcard.ViewCardViewModel
@@ -36,7 +37,12 @@ class AppComponentImpl : AppComponent {
             repoCoroutineScope,
         )
     }
-    override val bingoRepository: BingoRepository by lazy { BingoRepositoryImpl(httpClient, authRepository) }
+    private val realtimeClient: SupabaseRealtimeClient by lazy {
+        SupabaseRealtimeClient(httpClient, authTokenStore::getAuthToken)
+    }
+    override val bingoRepository: BingoRepository by lazy {
+        BingoRepositoryImpl(httpClient, authRepository, realtimeClient)
+    }
     override val mediaRepository: MediaRepository by lazy { MediaRepositoryImpl(httpClient, authRepository) }
 
     override val appScaffoldViewModel: AppScaffoldViewModel by lazy { AppScaffoldViewModel(authRepository) }

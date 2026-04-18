@@ -8,6 +8,7 @@ import com.otg.bingo.repository.internal.CardCompletedDto
 import com.otg.bingo.repository.internal.CardIdDto
 import com.otg.bingo.repository.internal.CompletedTileIndexDto
 import com.otg.bingo.repository.internal.SUPABASE_HOST
+import com.otg.bingo.repository.internal.SupabaseRealtimeClient
 import com.otg.bingo.repository.internal.isSuccess
 import com.otg.bingo.util.loggi
 import io.ktor.client.HttpClient
@@ -20,16 +21,14 @@ import io.ktor.client.request.setBody
 import io.ktor.http.ContentType
 import io.ktor.http.HttpHeaders
 import kotlinx.coroutines.ExperimentalCoroutinesApi
-import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.flatMapLatest
 import kotlinx.coroutines.flow.flow
 import kotlinx.coroutines.flow.flowOf
-import kotlin.time.Duration.Companion.seconds
-
 class BingoRepositoryImpl(
     val httpClient: HttpClient,
     val authRepository: AuthRepository,
+    val realtimeClient: SupabaseRealtimeClient,
 ) : BingoRepository {
     override suspend fun getGameThemes(): Result<List<GameTheme>> {
         val themesHttpResponse = httpClient.get("${SUPABASE_HOST}/rest/v1/GameTheme")
@@ -178,23 +177,27 @@ class BingoRepositoryImpl(
                     flowOf(Result.failure(Exception("No user logged in")))
                 } else {
                     flow {
-                        while (true) {
-                            val response =
-                                httpClient.get(
-                                    urlString = "$SUPABASE_HOST/rest/v1/leaderboard_summary?select=user_id,username,avatar_url,card_count,completed_card_count,avg_progress_percent",
-                                )
-                            emit(
-                                if (response.isSuccess()) {
-                                    Result.success(response.body<List<LeaderboardUser>>())
-                                } else {
-                                    loggi("leaderboard fetch failed with $response")
-                                    Result.failure(Exception("GET leaderboard failed"))
-                                },
-                            )
-                            delay(30.seconds)
+                        // 1. Initial fetch — show data immediately on load
+                        emit(fetchLeaderboard())
+                        // 2. Re-fetch whenever Card or CompletedTiles rows change
+                        realtimeClient.tableChanges("Card", "CompletedTiles").collect {
+                            emit(fetchLeaderboard())
                         }
                     }
                 }
             }
+    }
+
+    private suspend fun fetchLeaderboard(): Result<List<LeaderboardUser>> {
+        val response =
+            httpClient.get(
+                urlString = "$SUPABASE_HOST/rest/v1/leaderboard_summary?select=user_id,username,avatar_url,card_count,completed_card_count,avg_progress_percent",
+            )
+        return if (response.isSuccess()) {
+            Result.success(response.body<List<LeaderboardUser>>())
+        } else {
+            loggi("leaderboard fetch failed with $response")
+            Result.failure(Exception("GET leaderboard failed"))
+        }
     }
 }
