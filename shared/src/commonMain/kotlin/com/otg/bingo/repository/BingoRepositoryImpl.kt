@@ -24,6 +24,7 @@ import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.flatMapLatest
 import kotlinx.coroutines.flow.flow
+import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.flowOf
 import kotlin.time.Duration.Companion.seconds
 
@@ -107,7 +108,11 @@ class BingoRepositoryImpl(
     }
 
     override suspend fun hasIncompleteCardForTheme(gameThemeId: Int): Result<Boolean> {
-        val response = httpClient.get("${SUPABASE_HOST}/rest/v1/Card?game_theme_id=eq.$gameThemeId&completed=eq.false&select=id")
+        val userId = authRepository.currentUser().first()?.userId
+            ?: return Result.failure(Exception("No user logged in"))
+        val response = httpClient.get(
+            "${SUPABASE_HOST}/rest/v1/Card?game_theme_id=eq.$gameThemeId&completed=eq.false&user_id=eq.$userId&select=id",
+        )
         return if (response.isSuccess()) {
             Result.success(response.body<List<CardIdDto>>().isNotEmpty())
         } else {
