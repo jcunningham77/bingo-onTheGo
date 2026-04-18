@@ -4,6 +4,9 @@ import com.otg.bingo.model.Card
 import com.otg.bingo.model.CardTile
 import com.otg.bingo.model.GameTheme
 import com.otg.bingo.model.LeaderboardUser
+import com.otg.bingo.repository.internal.CardCompletedDto
+import com.otg.bingo.repository.internal.CardIdDto
+import com.otg.bingo.repository.internal.CompletedTileIndexDto
 import com.otg.bingo.repository.internal.SUPABASE_HOST
 import com.otg.bingo.repository.internal.isSuccess
 import com.otg.bingo.util.loggi
@@ -23,23 +26,6 @@ import kotlinx.coroutines.flow.flatMapLatest
 import kotlinx.coroutines.flow.flow
 import kotlinx.coroutines.flow.flowOf
 import kotlin.time.Duration.Companion.seconds
-import kotlinx.serialization.SerialName
-import kotlinx.serialization.Serializable
-
-@Serializable
-private data class CardIdDto(
-    @SerialName("id") val id: Int,
-)
-
-@Serializable
-private data class CompletedTileIndexDto(
-    @SerialName("tile_index") val tileIndex: Int,
-)
-
-@Serializable
-private data class CardCompletedDto(
-    @SerialName("completed") val completed: Boolean,
-)
 
 class BingoRepositoryImpl(
     val httpClient: HttpClient,
