@@ -25,6 +25,8 @@ interface BingoRepository {
 
     suspend fun getCardCompleted(cardId: Int): Result<Boolean>
 
+    suspend fun hasIncompleteCardForTheme(gameThemeId: Int): Result<Boolean>
+
     fun myCards(): Flow<Result<List<Card>>>
 
     suspend fun deleteCard(cardId: Int): Result<Unit>

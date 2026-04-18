@@ -27,6 +27,11 @@ import kotlinx.serialization.SerialName
 import kotlinx.serialization.Serializable
 
 @Serializable
+private data class CardIdDto(
+    @SerialName("id") val id: Int,
+)
+
+@Serializable
 private data class CompletedTileIndexDto(
     @SerialName("tile_index") val tileIndex: Int,
 )
@@ -112,6 +117,15 @@ class BingoRepositoryImpl(
             Result.success(dto.completed)
         } else {
             Result.failure(Exception("GET card completed failed"))
+        }
+    }
+
+    override suspend fun hasIncompleteCardForTheme(gameThemeId: Int): Result<Boolean> {
+        val response = httpClient.get("${SUPABASE_HOST}/rest/v1/Card?game_theme_id=eq.$gameThemeId&completed=eq.false&select=id")
+        return if (response.isSuccess()) {
+            Result.success(response.body<List<CardIdDto>>().isNotEmpty())
+        } else {
+            Result.failure(Exception("GET incomplete card check failed"))
         }
     }
 

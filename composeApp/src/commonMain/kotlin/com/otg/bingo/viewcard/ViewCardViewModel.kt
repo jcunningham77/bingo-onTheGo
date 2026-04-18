@@ -58,6 +58,9 @@ class ViewCardViewModel(
     private val _completedIndices = MutableStateFlow<Set<Int>>(emptySet())
     val completedIndices: StateFlow<Set<Int>> = _completedIndices.asStateFlow()
 
+    private val _hasExistingIncompleteCard = MutableStateFlow(false)
+    val hasExistingIncompleteCard: StateFlow<Boolean> = _hasExistingIncompleteCard.asStateFlow()
+
     // TODO can we inject?
     fun isEditable(mode: ViewCardMode) = mode is ViewCardMode.ViewOwn
 
@@ -65,8 +68,11 @@ class ViewCardViewModel(
 
     suspend fun loadTiles(mode: ViewCardMode): Result<List<CardTile>> =
         when (mode) {
-            is ViewCardMode.Create ->
-                repository.getCardTilesForTheme(mode.gameThemeId) // existing method
+            is ViewCardMode.Create -> {
+                repository.hasIncompleteCardForTheme(mode.gameThemeId)
+                    .onSuccess { _hasExistingIncompleteCard.value = it }
+                repository.getCardTilesForTheme(mode.gameThemeId)
+            }
 
             is ViewCardMode.ViewOwn -> {
                 val tilesResult = repository.getCardTilesForCard(mode.cardId)

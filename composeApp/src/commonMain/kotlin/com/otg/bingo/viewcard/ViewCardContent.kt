@@ -183,16 +183,29 @@ fun ViewCardContent(
                         }
                     },
                 )
+                val hasExistingIncompleteCard by viewCardViewModel.hasExistingIncompleteCard.collectAsState()
                 if (mode is ViewCardMode.Create && tiles != null) {
-                    Button(
-                        modifier = Modifier.align(Alignment.CenterHorizontally),
-                        onClick = {
-                            playCardScope.launch {
-                                viewCardViewModel.playCard(mode.gameThemeId)
-                            }
-                        },
-                    ) {
-                        Text("Play card!")
+                    if (hasExistingIncompleteCard) {
+                        Text(
+                            text = "Finish your existing card before playing again",
+                            style = MaterialTheme.typography.bodyMedium,
+                            color = MaterialTheme.colorScheme.onSurfaceVariant,
+                            textAlign = TextAlign.Center,
+                            modifier = Modifier
+                                .align(Alignment.CenterHorizontally)
+                                .padding(horizontal = 24.dp, vertical = 8.dp),
+                        )
+                    } else {
+                        Button(
+                            modifier = Modifier.align(Alignment.CenterHorizontally),
+                            onClick = {
+                                playCardScope.launch {
+                                    viewCardViewModel.playCard(mode.gameThemeId)
+                                }
+                            },
+                        ) {
+                            Text("Play card!")
+                        }
                     }
                 } else if (mode is ViewCardMode.ViewOwn && tiles != null) {
                     Button(
