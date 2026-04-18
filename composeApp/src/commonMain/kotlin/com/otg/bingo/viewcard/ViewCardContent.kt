@@ -176,13 +176,14 @@ fun ViewCardContent(
                     selectedIndices = if (mode is ViewCardMode.ViewOwn) completedIndices else selectedIndices,
                     tileUploadState = tileUploadState,
                     onTileClick = { index ->
-                        if (mode is ViewCardMode.ViewOwn) {
-                            playCardScope.launch {
-                                viewCardViewModel.markTileComplete(mode.cardId, index, index !in completedIndices)
-                            }
-                        } else {
-                            selectedIndices =
-                                if (index in selectedIndices) selectedIndices - index else selectedIndices + index
+                        when {
+                            mode is ViewCardMode.ViewOwn ->
+                                playCardScope.launch {
+                                    viewCardViewModel.markTileComplete(mode.cardId, index, index !in completedIndices)
+                                }
+                            mode is ViewCardMode.ViewOther ->
+                                selectedIndices =
+                                    if (index in selectedIndices) selectedIndices - index else selectedIndices + index
                         }
                     },
                     onTileLongClick = { index ->
