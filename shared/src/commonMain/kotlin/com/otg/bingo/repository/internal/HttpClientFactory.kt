@@ -37,13 +37,24 @@ object HttpClientFactory {
                         },
                     )
                 }
-                install(WebSockets)
                 install(SupabaseAuthPlugin) {
                     tokenProvider = { tokenStore.getAuthToken() }
                 }
             }
         return client
     }
+
+    /**
+     * A minimal client used exclusively for Supabase Realtime WebSocket connections.
+     * Intentionally has no auth plugin — the anon key is passed via URL query param
+     * and user-level auth is sent in the channel join message, so there is no risk
+     * of an expired Bearer token causing a 401 on the upgrade request.
+     */
+    fun buildWebSocketClient(): HttpClient =
+        HttpClient {
+            applyPlatformEngineConfig()
+            install(WebSockets)
+        }
 }
 
 /** Applied inside the [HttpClient] builder before any plugins are installed. */

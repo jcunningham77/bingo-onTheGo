@@ -27,6 +27,7 @@ class AppComponentImpl : AppComponent {
     override val authTokenStore: AuthTokenStore by lazy { AuthTokenStoreImpl() }
 
     private val httpClient: HttpClient = HttpClientFactory.build(authTokenStore)
+    private val webSocketHttpClient: HttpClient = HttpClientFactory.buildWebSocketClient()
     private val repoCoroutineScope = CoroutineScope(Dispatchers.Default)
 
     override val authRepository: AuthRepository by lazy {
@@ -38,7 +39,7 @@ class AppComponentImpl : AppComponent {
         )
     }
     private val realtimeClient: SupabaseRealtimeClient by lazy {
-        SupabaseRealtimeClient(httpClient, authTokenStore::getAuthToken)
+        SupabaseRealtimeClient(webSocketHttpClient, authTokenStore::getAuthToken)
     }
     override val bingoRepository: BingoRepository by lazy {
         BingoRepositoryImpl(httpClient, authRepository, realtimeClient)
