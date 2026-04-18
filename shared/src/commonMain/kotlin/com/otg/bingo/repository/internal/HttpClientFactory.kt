@@ -6,6 +6,7 @@ import io.ktor.client.HttpClientConfig
 import io.ktor.client.engine.ProxyBuilder
 import io.ktor.client.plugins.HttpTimeout
 import io.ktor.client.plugins.contentnegotiation.ContentNegotiation
+import io.ktor.client.plugins.websocket.WebSockets
 import io.ktor.http.Url
 import io.ktor.serialization.kotlinx.json.json
 import kotlinx.serialization.json.Json
@@ -42,6 +43,18 @@ object HttpClientFactory {
             }
         return client
     }
+
+    /**
+     * A minimal client used exclusively for Supabase Realtime WebSocket connections.
+     * Intentionally has no auth plugin — the anon key is passed via URL query param
+     * and user-level auth is sent in the channel join message, so there is no risk
+     * of an expired Bearer token causing a 401 on the upgrade request.
+     */
+    fun buildWebSocketClient(): HttpClient =
+        HttpClient {
+            applyPlatformEngineConfig()
+            install(WebSockets)
+        }
 }
 
 /** Applied inside the [HttpClient] builder before any plugins are installed. */

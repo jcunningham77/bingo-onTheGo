@@ -1,6 +1,8 @@
 package com.otg.bingo.leaderboard
 
 import androidx.compose.animation.AnimatedContent
+import androidx.compose.animation.core.Animatable
+import androidx.compose.animation.core.EaseOut
 import androidx.compose.animation.core.tween
 import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
@@ -23,39 +25,91 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.key
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.alpha
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.draw.drawBehind
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.unit.IntOffset
 import androidx.compose.ui.unit.dp
 import coil3.compose.AsyncImage
 import com.otg.bingo.di.LocalAppComponent
 import com.otg.bingo.model.LeaderboardUser
 import com.otg.bingo.views.UiState
 import com.otg.bingo.views.toUIState
+import kotlinx.coroutines.delay
+import kotlinx.coroutines.launch
+import kotlin.math.abs
+import kotlin.math.roundToInt
 
 @Composable
 fun LeaderboardScreen(
     leaderboardViewModel: LeaderboardViewModel = LocalAppComponent.current.leaderboardViewModel,
 ) {
     var uiState by remember { mutableStateOf<UiState>(UiState.Loading) }
+    // Keyed by userId so we can diff incoming updates against the last-seen values.
+    var previousUsers by remember { mutableStateOf<Map<String, LeaderboardUser>>(emptyMap()) }
+    var activeDeltasByUser by remember { mutableStateOf<Map<String, String>>(emptyMap()) }
 
     LaunchedEffect(Unit) {
         leaderboardViewModel.leaderboardUsers().collect { result ->
-            uiState = result.toUIState()
+            val newUiState = result.toUIState()
+
+            // Diff against the previous snapshot — skip on the very first emission
+            // (previousUsers is empty) to avoid spurious animations on load.
+            if (newUiState is UiState.Content && previousUsers.isNotEmpty()) {
+                val newDeltas = mutableMapOf<String, String>()
+                newUiState.items.filterIsInstance<LeaderboardUser>().forEach { newUser ->
+                    val oldUser = previousUsers[newUser.userId] ?: return@forEach
+                    val parts = buildList {
+                        val cardDiff = newUser.cardCount - oldUser.cardCount
+                        if (cardDiff != 0) {
+                            add("${cardDiff.toSignedString()} card${if (abs(cardDiff) != 1) "s" else ""}")
+                        }
+                        val completedDiff = newUser.completedCardCount - oldUser.completedCardCount
+                        if (completedDiff != 0) {
+                            add("${completedDiff.toSignedString()} complete")
+                        }
+                        val progressDiff = newUser.avgProgressPercent - oldUser.avgProgressPercent
+                        if (abs(progressDiff) >= 1f) {
+                            add("${progressDiff.toInt().toSignedString()}% avg")
+                        }
+                    }
+                    if (parts.isNotEmpty()) newDeltas[newUser.userId] = parts.joinToString(" · ")
+                }
+                if (newDeltas.isNotEmpty()) activeDeltasByUser = activeDeltasByUser + newDeltas
+            }
+
+            if (newUiState is UiState.Content) {
+                previousUsers = newUiState.items
+                    .filterIsInstance<LeaderboardUser>()
+                    .associateBy { it.userId }
+            }
+
+            uiState = newUiState
         }
     }
 
-    LeaderboardContent(uiState = uiState)
+    LeaderboardContent(
+        uiState = uiState,
+        activeDeltasByUser = activeDeltasByUser,
+        onDeltaDismissed = { userId -> activeDeltasByUser = activeDeltasByUser - userId },
+    )
 }
 
 @Composable
-fun LeaderboardContent(uiState: UiState) {
+fun LeaderboardContent(
+    uiState: UiState,
+    activeDeltasByUser: Map<String, String> = emptyMap(),
+    onDeltaDismissed: (userId: String) -> Unit = {},
+) {
     AnimatedContent(
         targetState = uiState,
         transitionSpec = {
@@ -81,9 +135,16 @@ fun LeaderboardContent(uiState: UiState) {
                 }
 
             is UiState.Content ->
+                // key = userId keeps item identity stable across recompositions so
+                // Compose can track which row is which when the list reorders.
                 LazyColumn(modifier = Modifier.fillMaxSize()) {
-                    items(state.items) { item ->
-                        LeaderboardUserRow(item as LeaderboardUser)
+                    items(state.items, key = { (it as LeaderboardUser).userId }) { item ->
+                        val user = item as LeaderboardUser
+                        LeaderboardUserRow(
+                            user = user,
+                            deltaLabel = activeDeltasByUser[user.userId],
+                            onDeltaDismissed = { onDeltaDismissed(user.userId) },
+                        )
                     }
                 }
         }
@@ -91,45 +152,113 @@ fun LeaderboardContent(uiState: UiState) {
 }
 
 @Composable
-fun LeaderboardUserRow(user: LeaderboardUser) {
-    Row(
-        modifier =
-            Modifier
-                .fillMaxWidth()
-                .drawBehind {
-                    drawLine(
-                        color = Color.LightGray.copy(alpha = 0.4f),
-                        start = Offset(0f, size.height),
-                        end = Offset(size.width, size.height),
-                        strokeWidth = 1.dp.toPx(),
-                    )
-                }.padding(horizontal = 16.dp, vertical = 8.dp),
-        verticalAlignment = Alignment.CenterVertically,
-    ) {
-        AsyncImage(
+fun LeaderboardUserRow(
+    user: LeaderboardUser,
+    deltaLabel: String? = null,
+    onDeltaDismissed: () -> Unit = {},
+) {
+    Box {
+        Row(
             modifier =
                 Modifier
-                    .size(30.dp)
-                    .border(1.dp, Color.Black, CircleShape)
-                    .clip(CircleShape),
-            model = user.avatarUrl,
-            contentDescription = "${user.username} avatar",
-        )
-        Spacer(modifier = Modifier.width(8.dp))
-        Text(
-            modifier = Modifier.weight(1f),
-            text = user.username,
-            style = MaterialTheme.typography.bodyMedium,
-            color = MaterialTheme.colorScheme.onSurfaceVariant,
-        )
-        Text(
-            modifier = Modifier.align(Alignment.Top),
-            text = cardSummaryText(user),
-            style = MaterialTheme.typography.labelSmall,
-            color = MaterialTheme.colorScheme.onSurfaceVariant,
-        )
+                    .fillMaxWidth()
+                    .drawBehind {
+                        drawLine(
+                            color = Color.LightGray.copy(alpha = 0.4f),
+                            start = Offset(0f, size.height),
+                            end = Offset(size.width, size.height),
+                            strokeWidth = 1.dp.toPx(),
+                        )
+                    }.padding(horizontal = 16.dp, vertical = 8.dp),
+            verticalAlignment = Alignment.CenterVertically,
+        ) {
+            AsyncImage(
+                modifier =
+                    Modifier
+                        .size(30.dp)
+                        .border(1.dp, Color.Black, CircleShape)
+                        .clip(CircleShape),
+                model = user.avatarUrl,
+                contentDescription = "${user.username} avatar",
+            )
+            Spacer(modifier = Modifier.width(8.dp))
+            Text(
+                modifier = Modifier.weight(1f),
+                text = user.username,
+                style = MaterialTheme.typography.bodyMedium,
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
+            )
+            Text(
+                modifier = Modifier.align(Alignment.Top),
+                text = cardSummaryText(user),
+                style = MaterialTheme.typography.labelSmall,
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
+            )
+        }
+
+        // key(deltaLabel) ensures a fresh animation starts whenever the label text
+        // changes (e.g. a second update arrives before the first has faded out).
+        deltaLabel?.let { label ->
+            key(label) {
+                FloatingDeltaLabel(
+                    text = label,
+                    modifier = Modifier
+                        .align(Alignment.CenterEnd)
+                        .padding(end = 16.dp),
+                    onDismiss = onDeltaDismissed,
+                )
+            }
+        }
     }
 }
+
+/**
+ * A label that rises and fades out, used to show the delta between two leaderboard
+ * snapshots (e.g. "+1 card · +1 complete").
+ *
+ * The animation: translates upward over 1 000 ms while staying opaque, then fades
+ * out over 600 ms. Calls [onDismiss] when done so the parent can clear the entry.
+ */
+@Composable
+fun FloatingDeltaLabel(
+    text: String,
+    modifier: Modifier = Modifier,
+    onDismiss: () -> Unit = {},
+) {
+    val yOffset = remember { Animatable(0f) }
+    val alpha = remember { Animatable(1f) }
+
+    LaunchedEffect(text) {
+        // Rise and fade concurrently; rise is slightly longer so the label is still
+        // moving when it becomes invisible.
+        launch {
+            yOffset.animateTo(
+                targetValue = -48f,
+                animationSpec = tween(durationMillis = 1_000, easing = EaseOut),
+            )
+        }
+        delay(600)
+        alpha.animateTo(
+            targetValue = 0f,
+            animationSpec = tween(durationMillis = 500),
+        )
+        onDismiss()
+    }
+
+    Text(
+        text = text,
+        modifier = modifier
+            .offset { IntOffset(0, yOffset.value.roundToInt()) }
+            .alpha(alpha.value),
+        color = Color(0xFF4CAF50), // green — positive momentum
+        style = MaterialTheme.typography.labelSmall,
+        fontWeight = FontWeight.Bold,
+    )
+}
+
+// ---------------------------------------------------------------------------
+// Helpers
+// ---------------------------------------------------------------------------
 
 private fun cardSummaryText(user: LeaderboardUser): String {
     val incompleteCount = user.cardCount - user.completedCardCount
@@ -139,3 +268,5 @@ private fun cardSummaryText(user: LeaderboardUser): String {
         "${user.cardCount} cards (${user.completedCardCount} complete)"
     }
 }
+
+private fun Int.toSignedString() = if (this > 0) "+$this" else "$this"
