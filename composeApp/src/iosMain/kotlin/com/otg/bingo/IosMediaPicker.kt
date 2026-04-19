@@ -11,6 +11,9 @@ fun registerIosMediaPickerHandler(handler: (MediaPicker, MediaSource) -> Unit) {
 }
 
 /** Called from Kotlin (MediaPicker.ios.kt) to invoke the registered handler. */
-fun invokeIosMediaPickerHandler(picker: MediaPicker, source: MediaSource) {
+fun invokeIosMediaPickerHandler(
+    picker: MediaPicker,
+    source: MediaSource,
+) {
     mediaPickerHandler?.invoke(picker, source)
 }

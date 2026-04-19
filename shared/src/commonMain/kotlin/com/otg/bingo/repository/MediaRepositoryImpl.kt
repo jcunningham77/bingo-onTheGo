@@ -54,16 +54,17 @@ class MediaRepositoryImpl(
         val storagePath = "$pathPrefix/${userProfile.userId}/$timestamp.jpg"
         val publicUrl = "$SUPABASE_HOST/storage/v1/object/public/$BUCKET/$storagePath"
 
-        val storageResponse = runCatching {
-            httpClient.post("$SUPABASE_HOST/storage/v1/object/$BUCKET/$storagePath") {
-                timeout {
-                    socketTimeoutMillis = 120_000
-                    requestTimeoutMillis = 120_000
+        val storageResponse =
+            runCatching {
+                httpClient.post("$SUPABASE_HOST/storage/v1/object/$BUCKET/$storagePath") {
+                    timeout {
+                        socketTimeoutMillis = 120_000
+                        requestTimeoutMillis = 120_000
+                    }
+                    header("x-upsert", "true")
+                    setBody(ByteArrayContent(bytes = bytes, contentType = ContentType.parse(mimeType)))
                 }
-                header("x-upsert", "true")
-                setBody(ByteArrayContent(bytes = bytes, contentType = ContentType.parse(mimeType)))
-            }
-        }.getOrElse { return Result.failure(it) }
+            }.getOrElse { return Result.failure(it) }
         if (!storageResponse.isSuccess()) {
             return Result.failure(Exception("Storage upload failed: ${storageResponse.status}"))
         }

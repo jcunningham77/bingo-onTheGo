@@ -78,10 +78,11 @@ actual fun rememberMediaPicker(onResult: (ByteArray?) -> Unit): MediaPicker {
     return remember(cameraLauncher, permissionLauncher, galleryLauncher) {
         MediaPicker(
             launchCamera = { uri ->
-                val granted = ContextCompat.checkSelfPermission(
-                    context,
-                    Manifest.permission.CAMERA,
-                ) == PackageManager.PERMISSION_GRANTED
+                val granted =
+                    ContextCompat.checkSelfPermission(
+                        context,
+                        Manifest.permission.CAMERA,
+                    ) == PackageManager.PERMISSION_GRANTED
                 if (granted) {
                     currentCameraUri = uri
                     cameraLauncher.launch(uri)

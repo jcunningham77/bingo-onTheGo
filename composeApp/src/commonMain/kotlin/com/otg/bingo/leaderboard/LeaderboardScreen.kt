@@ -50,9 +50,7 @@ import kotlin.math.abs
 import kotlin.math.roundToInt
 
 @Composable
-fun LeaderboardScreen(
-    leaderboardViewModel: LeaderboardViewModel = LocalAppComponent.current.leaderboardViewModel,
-) {
+fun LeaderboardScreen(leaderboardViewModel: LeaderboardViewModel = LocalAppComponent.current.leaderboardViewModel) {
     var uiState by remember { mutableStateOf<UiState>(UiState.Loading) }
     // Keyed by userId so we can diff incoming updates against the last-seen values.
     var previousUsers by remember { mutableStateOf<Map<String, LeaderboardUser>>(emptyMap()) }
@@ -68,29 +66,31 @@ fun LeaderboardScreen(
                 val newDeltas = mutableMapOf<String, String>()
                 newUiState.items.filterIsInstance<LeaderboardUser>().forEach { newUser ->
                     val oldUser = previousUsers[newUser.userId] ?: return@forEach
-                    val parts = buildList {
-                        val cardDiff = newUser.cardCount - oldUser.cardCount
-                        if (cardDiff != 0) {
-                            add("${cardDiff.toSignedString()} card${if (abs(cardDiff) != 1) "s" else ""}")
+                    val parts =
+                        buildList {
+                            val cardDiff = newUser.cardCount - oldUser.cardCount
+                            if (cardDiff != 0) {
+                                add("${cardDiff.toSignedString()} card${if (abs(cardDiff) != 1) "s" else ""}")
+                            }
+                            val completedDiff = newUser.completedCardCount - oldUser.completedCardCount
+                            if (completedDiff != 0) {
+                                add("${completedDiff.toSignedString()} complete")
+                            }
+                            val progressDiff = newUser.avgProgressPercent - oldUser.avgProgressPercent
+                            if (abs(progressDiff) >= 1f) {
+                                add("${progressDiff.toInt().toSignedString()}% avg")
+                            }
                         }
-                        val completedDiff = newUser.completedCardCount - oldUser.completedCardCount
-                        if (completedDiff != 0) {
-                            add("${completedDiff.toSignedString()} complete")
-                        }
-                        val progressDiff = newUser.avgProgressPercent - oldUser.avgProgressPercent
-                        if (abs(progressDiff) >= 1f) {
-                            add("${progressDiff.toInt().toSignedString()}% avg")
-                        }
-                    }
                     if (parts.isNotEmpty()) newDeltas[newUser.userId] = parts.joinToString(" · ")
                 }
                 if (newDeltas.isNotEmpty()) activeDeltasByUser = activeDeltasByUser + newDeltas
             }
 
             if (newUiState is UiState.Content) {
-                previousUsers = newUiState.items
-                    .filterIsInstance<LeaderboardUser>()
-                    .associateBy { it.userId }
+                previousUsers =
+                    newUiState.items
+                        .filterIsInstance<LeaderboardUser>()
+                        .associateBy { it.userId }
             }
 
             uiState = newUiState
@@ -202,9 +202,10 @@ fun LeaderboardUserRow(
             key(label) {
                 FloatingDeltaLabel(
                     text = label,
-                    modifier = Modifier
-                        .align(Alignment.CenterEnd)
-                        .padding(end = 16.dp),
+                    modifier =
+                        Modifier
+                            .align(Alignment.CenterEnd)
+                            .padding(end = 16.dp),
                     onDismiss = onDeltaDismissed,
                 )
             }
@@ -247,9 +248,10 @@ fun FloatingDeltaLabel(
 
     Text(
         text = text,
-        modifier = modifier
-            .offset { IntOffset(0, yOffset.value.roundToInt()) }
-            .alpha(alpha.value),
+        modifier =
+            modifier
+                .offset { IntOffset(0, yOffset.value.roundToInt()) }
+                .alpha(alpha.value),
         color = Color(0xFF4CAF50), // green — positive momentum
         style = MaterialTheme.typography.labelSmall,
         fontWeight = FontWeight.Bold,
