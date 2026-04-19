@@ -11,6 +11,10 @@ worktree_name=$(echo "$payload" | python3 -c "import sys, json; print(json.load(
 project_dir="$CLAUDE_PROJECT_DIR"
 worktree_path="$project_dir/.claude/worktrees/$worktree_name"
 
+# Resolve the main git worktree root (CLAUDE_PROJECT_DIR may be a linked worktree,
+# so we can't use it as the source for gitignored config files).
+main_worktree=$(git -C "$project_dir" worktree list --porcelain | grep '^worktree ' | head -1 | awk '{print $2}')
+
 # Create the git worktree on a new branch
 git -C "$project_dir" worktree add "$worktree_path" -b "$worktree_name" HEAD >&2
 
@@ -26,8 +30,8 @@ copy_if_exists() {
   fi
 }
 
-copy_if_exists "$project_dir/local.properties" "$worktree_path/local.properties"
-copy_if_exists "$project_dir/iosApp/Configuration/Secrets.xcconfig" "$worktree_path/iosApp/Configuration/Secrets.xcconfig"
+copy_if_exists "$main_worktree/local.properties" "$worktree_path/local.properties"
+copy_if_exists "$main_worktree/iosApp/Configuration/Secrets.xcconfig" "$worktree_path/iosApp/Configuration/Secrets.xcconfig"
 
 # Output the worktree path for the caller
 echo "$worktree_path"
