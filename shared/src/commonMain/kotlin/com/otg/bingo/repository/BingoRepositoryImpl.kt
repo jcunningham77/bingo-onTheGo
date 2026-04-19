@@ -6,7 +6,7 @@ import com.otg.bingo.model.GameTheme
 import com.otg.bingo.model.LeaderboardUser
 import com.otg.bingo.repository.internal.CardCompletedDto
 import com.otg.bingo.repository.internal.CardIdDto
-import com.otg.bingo.repository.internal.CompletedTileIndexDto
+import com.otg.bingo.repository.internal.CompletedTileWithMediaDto
 import com.otg.bingo.repository.internal.SUPABASE_HOST
 import com.otg.bingo.repository.internal.SupabaseRealtimeClient
 import com.otg.bingo.repository.internal.isSuccess
@@ -22,10 +22,11 @@ import io.ktor.http.ContentType
 import io.ktor.http.HttpHeaders
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.flow.Flow
+import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.flatMapLatest
 import kotlinx.coroutines.flow.flow
-import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.flowOf
+
 class BingoRepositoryImpl(
     val httpClient: HttpClient,
     val authRepository: AuthRepository,
@@ -68,10 +69,14 @@ class BingoRepositoryImpl(
         return getCardTilesForTheme(card.gameTheme.id)
     }
 
-    override suspend fun getCompletedTileIndices(cardId: Int): Result<Set<Int>> {
-        val response = httpClient.get("${SUPABASE_HOST}/rest/v1/CompletedTiles?card_id=eq.$cardId&select=tile_index")
+    override suspend fun getCompletedTileIndices(cardId: Int): Result<Map<Int, String?>> {
+        val response = httpClient.get("${SUPABASE_HOST}/rest/v1/CompletedTiles?card_id=eq.$cardId&select=tile_index,media(public_url)")
         return if (response.isSuccess()) {
-            Result.success(response.body<List<CompletedTileIndexDto>>().map { it.tileIndex }.toSet())
+            Result.success(
+                response
+                    .body<List<CompletedTileWithMediaDto>>()
+                    .associate { it.tileIndex to it.media?.publicUrl },
+            )
         } else {
             Result.failure(Exception("GET completed tiles failed"))
         }
@@ -107,11 +112,13 @@ class BingoRepositoryImpl(
     }
 
     override suspend fun hasIncompleteCardForTheme(gameThemeId: Int): Result<Boolean> {
-        val userId = authRepository.currentUser().first()?.userId
-            ?: return Result.failure(Exception("No user logged in"))
-        val response = httpClient.get(
-            "${SUPABASE_HOST}/rest/v1/Card?game_theme_id=eq.$gameThemeId&completed=eq.false&user_id=eq.$userId&select=id",
-        )
+        val userId =
+            authRepository.currentUser().first()?.userId
+                ?: return Result.failure(Exception("No user logged in"))
+        val response =
+            httpClient.get(
+                "${SUPABASE_HOST}/rest/v1/Card?game_theme_id=eq.$gameThemeId&completed=eq.false&user_id=eq.$userId&select=id",
+            )
         return if (response.isSuccess()) {
             Result.success(response.body<List<CardIdDto>>().isNotEmpty())
         } else {
@@ -173,8 +180,8 @@ class BingoRepositoryImpl(
     }
 
     @OptIn(ExperimentalCoroutinesApi::class)
-    override fun leaderboard(): Flow<Result<List<LeaderboardUser>>> {
-        return authRepository
+    override fun leaderboard(): Flow<Result<List<LeaderboardUser>>> =
+        authRepository
             .currentUser()
             .flatMapLatest { userProfile ->
                 if (userProfile == null) {
@@ -191,7 +198,6 @@ class BingoRepositoryImpl(
                     }
                 }
             }
-    }
 
     private suspend fun fetchLeaderboard(): Result<List<LeaderboardUser>> {
         val response =

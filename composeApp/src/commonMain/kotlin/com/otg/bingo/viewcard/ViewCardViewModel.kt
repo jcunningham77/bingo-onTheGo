@@ -66,24 +66,40 @@ class ViewCardViewModel(
 
     fun canDelete(mode: ViewCardMode) = mode is ViewCardMode.ViewOwn
 
-    suspend fun loadTiles(mode: ViewCardMode): Result<List<CardTile>> =
-        when (mode) {
+    suspend fun loadTiles(mode: ViewCardMode): Result<List<CardTile>> {
+        _completedIndices.value = emptySet()
+        _tileUploadState.value = emptyMap()
+        return when (mode) {
             is ViewCardMode.Create -> {
-                repository.hasIncompleteCardForTheme(mode.gameTheme.id)
+                repository
+                    .hasIncompleteCardForTheme(mode.gameTheme.id)
                     .onSuccess { _hasExistingIncompleteCard.value = it }
                 repository.getCardTilesForTheme(mode.gameTheme.id)
             }
 
             is ViewCardMode.ViewOwn -> {
                 val tilesResult = repository.getCardTilesForCard(mode.cardId)
-                repository
-                    .getCompletedTileIndices(mode.cardId)
-                    .onSuccess { _completedIndices.value = it }
+                loadCompletedTilesWithMedia(mode.cardId)
                 tilesResult
             }
 
-            is ViewCardMode.ViewOther -> repository.getCardTilesForCard(mode.cardId)
+            is ViewCardMode.ViewOther -> {
+                val tilesResult = repository.getCardTilesForCard(mode.cardId)
+                loadCompletedTilesWithMedia(mode.cardId)
+                tilesResult
+            }
         }
+    }
+
+    private suspend fun loadCompletedTilesWithMedia(cardId: Int) {
+        repository.getCompletedTileIndices(cardId).onSuccess { tileMediaMap ->
+            _completedIndices.value = tileMediaMap.keys
+            _tileUploadState.value =
+                tileMediaMap.entries
+                    .mapNotNull { (index, url) -> url?.let { index to TileUploadState.Done(it) } }
+                    .toMap()
+        }
+    }
 
     suspend fun playCard(gameThemeId: Int) {
         val result = repository.saveCard(gameThemeId)
