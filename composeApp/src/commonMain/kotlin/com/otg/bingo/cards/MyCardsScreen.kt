@@ -48,7 +48,7 @@ import kotlin.time.Duration.Companion.seconds
 import kotlin.time.Instant
 
 @Composable
-fun MyCardsScreen(myCardsViewModel: MyCardsViewModel = LocalAppComponent.current.myCardsViewModel) {
+fun MyCardsScreen(viewCardsViewModel: ViewCardsViewModel = LocalAppComponent.current.viewCardsViewModel) {
     var viewingCardId by remember { mutableStateOf<Int?>(null) }
     var refreshKey by remember { mutableStateOf(0) }
 
@@ -67,7 +67,7 @@ fun MyCardsScreen(myCardsViewModel: MyCardsViewModel = LocalAppComponent.current
     var uiState by remember { mutableStateOf<UiState>(UiState.Loading) }
 
     LaunchedEffect(refreshKey) {
-        myCardsViewModel.myCards().collect { result ->
+        viewCardsViewModel.cards(ViewCardsMode.ViewOwn).collect { result ->
             uiState = result.toUIState()
         }
     }
