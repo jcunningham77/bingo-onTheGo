@@ -182,6 +182,24 @@ class BingoRepositoryImpl(
             }
     }
 
+    override fun cardsForUser(userId: String): Flow<Result<List<Card>>> =
+        flow {
+            val url =
+                "$SUPABASE_HOST/rest/v1/Card" +
+                    "?select=id,created_at,GameTheme(*)" +
+                    "&user_id=eq.$userId" +
+                    "&order=created_at.desc"
+            val response = httpClient.get(urlString = url)
+            emit(
+                if (response.isSuccess()) {
+                    Result.success(response.body<List<Card>>())
+                } else {
+                    loggi("get cards for user $userId failed with $response")
+                    Result.failure(Exception("GET cards for user failed"))
+                },
+            )
+        }
+
     @OptIn(ExperimentalCoroutinesApi::class)
     override fun leaderboard(): Flow<Result<List<LeaderboardUser>>> =
         authRepository
