@@ -25,7 +25,6 @@ import androidx.compose.ui.unit.dp
 import com.otg.bingo.auth.EmailSignInButton
 import com.otg.bingo.auth.EmailSignInScreen
 import com.otg.bingo.auth.FacebookSignInButton
-import com.otg.bingo.auth.GoogleSignInButton
 import com.otg.bingo.navigation.BrandingTopBar
 
 @Composable

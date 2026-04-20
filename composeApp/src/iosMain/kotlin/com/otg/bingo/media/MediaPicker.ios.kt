@@ -20,5 +20,4 @@ actual class MediaPicker(
 }
 
 @Composable
-actual fun rememberMediaPicker(onResult: (ByteArray?) -> Unit): MediaPicker =
-    remember { MediaPicker(onResult) }
+actual fun rememberMediaPicker(onResult: (ByteArray?) -> Unit): MediaPicker = remember { MediaPicker(onResult) }

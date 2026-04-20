@@ -17,3 +17,14 @@ internal data class CompletedTileIndexDto(
 internal data class CardCompletedDto(
     @SerialName("completed") val completed: Boolean,
 )
+
+@Serializable
+internal data class CompletedTileWithMediaDto(
+    @SerialName("tile_index") val tileIndex: Int,
+    @SerialName("media") val media: TileMediaUrlDto? = null,
+)
+
+@Serializable
+internal data class TileMediaUrlDto(
+    @SerialName("public_url") val publicUrl: String,
+)

@@ -166,9 +166,10 @@ fun ViewCardContent(
                     Text(
                         text = mode.gameTheme.name,
                         style = MaterialTheme.typography.titleLarge,
-                        modifier = Modifier
-                            .align(Alignment.CenterHorizontally)
-                            .padding(top = 16.dp, bottom = 4.dp),
+                        modifier =
+                            Modifier
+                                .align(Alignment.CenterHorizontally)
+                                .padding(top = 16.dp, bottom = 4.dp),
                     )
                 }
                 CardTileGrid(
@@ -201,9 +202,10 @@ fun ViewCardContent(
                             style = MaterialTheme.typography.bodyMedium,
                             color = MaterialTheme.colorScheme.onSurfaceVariant,
                             textAlign = TextAlign.Center,
-                            modifier = Modifier
-                                .align(Alignment.CenterHorizontally)
-                                .padding(horizontal = 24.dp, vertical = 8.dp),
+                            modifier =
+                                Modifier
+                                    .align(Alignment.CenterHorizontally)
+                                    .padding(horizontal = 24.dp, vertical = 8.dp),
                         )
                     } else {
                         Button(

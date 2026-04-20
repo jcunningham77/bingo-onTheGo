@@ -15,7 +15,7 @@ interface BingoRepository {
 
     suspend fun getCardTilesForCard(cardId: Int): Result<List<CardTile>>
 
-    suspend fun getCompletedTileIndices(cardId: Int): Result<Set<Int>>
+    suspend fun getCompletedTileIndices(cardId: Int): Result<Map<Int, String?>>
 
     suspend fun setTileCompleted(
         cardId: Int,

@@ -50,10 +50,11 @@ private data class JoinPayload(
     @SerialName("access_token") val accessToken: String? = null,
 )
 
-private val realtimeJson = Json {
-    ignoreUnknownKeys = true
-    encodeDefaults = true
-}
+private val realtimeJson =
+    Json {
+        ignoreUnknownKeys = true
+        encodeDefaults = true
+    }
 
 // ---------------------------------------------------------------------------
 // Client
@@ -85,71 +86,78 @@ class SupabaseRealtimeClient(
      * for any of the given [tables] in the `public` schema.
      * Reconnects automatically after disconnections with a 5-second back-off.
      */
-    fun tableChanges(vararg tables: String): Flow<Unit> = channelFlow {
-        while (true) {
-            try {
-                loggi("Realtime: connecting to $wsUrl")
-                val session = httpClient.webSocketSession(wsUrl)
-
-                // Join one channel per table
-                tables.forEachIndexed { index, table ->
-                    val ref = "${index + 1}"
-                    val joinPayload = JoinPayload(
-                        config = RealtimeConfig(
-                            postgresChanges = listOf(PostgresChangesConfig(table = table)),
-                        ),
-                        accessToken = tokenProvider(),
-                    )
-                    val msg = PhxMessage(
-                        event = "phx_join",
-                        topic = "realtime:public:$table",
-                        payload = realtimeJson.parseToJsonElement(
-                            realtimeJson.encodeToString(joinPayload),
-                        ) as JsonObject,
-                        ref = ref,
-                        joinRef = ref,
-                    )
-                    session.send(Frame.Text(realtimeJson.encodeToString(msg)))
-                    loggi("Realtime: joined channel for table=$table (ref=$ref)")
-                }
-
-                // Heartbeat loop — keeps the connection alive (server closes after ~60 s silence)
-                val heartbeatJob = launch {
-                    var hbRef = tables.size + 1
-                    while (true) {
-                        delay(25.seconds)
-                        val hb = PhxMessage(
-                            event = "heartbeat",
-                            topic = "phoenix",
-                            payload = realtimeJson.parseToJsonElement("{}") as JsonObject,
-                            ref = "${hbRef++}",
-                        )
-                        runCatching { session.send(Frame.Text(realtimeJson.encodeToString(hb))) }
-                            .onFailure { loggi("Realtime: heartbeat send failed: ${it.message}") }
-                    }
-                }
-
+    fun tableChanges(vararg tables: String): Flow<Unit> =
+        channelFlow {
+            while (true) {
                 try {
-                    for (frame in session.incoming) {
-                        val text = (frame as? Frame.Text)?.readText() ?: continue
-                        loggi("Realtime: received frame: $text")
-                        if (isPostgresChangeEvent(text)) {
-                            loggi("Realtime: postgres_changes event — triggering leaderboard refresh")
-                            send(Unit)
-                        }
-                    }
-                    loggi("Realtime: incoming channel closed, reconnecting")
-                } finally {
-                    heartbeatJob.cancel()
-                    runCatching { session.close() }
-                }
-            } catch (e: Exception) {
-                loggi("Realtime: connection error: ${e.message}, retrying in 5s")
-            }
+                    loggi("Realtime: connecting to $wsUrl")
+                    val session = httpClient.webSocketSession(wsUrl)
 
-            delay(5.seconds)
+                    // Join one channel per table
+                    tables.forEachIndexed { index, table ->
+                        val ref = "${index + 1}"
+                        val joinPayload =
+                            JoinPayload(
+                                config =
+                                    RealtimeConfig(
+                                        postgresChanges = listOf(PostgresChangesConfig(table = table)),
+                                    ),
+                                accessToken = tokenProvider(),
+                            )
+                        val msg =
+                            PhxMessage(
+                                event = "phx_join",
+                                topic = "realtime:public:$table",
+                                payload =
+                                    realtimeJson.parseToJsonElement(
+                                        realtimeJson.encodeToString(joinPayload),
+                                    ) as JsonObject,
+                                ref = ref,
+                                joinRef = ref,
+                            )
+                        session.send(Frame.Text(realtimeJson.encodeToString(msg)))
+                        loggi("Realtime: joined channel for table=$table (ref=$ref)")
+                    }
+
+                    // Heartbeat loop — keeps the connection alive (server closes after ~60 s silence)
+                    val heartbeatJob =
+                        launch {
+                            var hbRef = tables.size + 1
+                            while (true) {
+                                delay(25.seconds)
+                                val hb =
+                                    PhxMessage(
+                                        event = "heartbeat",
+                                        topic = "phoenix",
+                                        payload = realtimeJson.parseToJsonElement("{}") as JsonObject,
+                                        ref = "${hbRef++}",
+                                    )
+                                runCatching { session.send(Frame.Text(realtimeJson.encodeToString(hb))) }
+                                    .onFailure { loggi("Realtime: heartbeat send failed: ${it.message}") }
+                            }
+                        }
+
+                    try {
+                        for (frame in session.incoming) {
+                            val text = (frame as? Frame.Text)?.readText() ?: continue
+                            loggi("Realtime: received frame: $text")
+                            if (isPostgresChangeEvent(text)) {
+                                loggi("Realtime: postgres_changes event — triggering leaderboard refresh")
+                                send(Unit)
+                            }
+                        }
+                        loggi("Realtime: incoming channel closed, reconnecting")
+                    } finally {
+                        heartbeatJob.cancel()
+                        runCatching { session.close() }
+                    }
+                } catch (e: Exception) {
+                    loggi("Realtime: connection error: ${e.message}, retrying in 5s")
+                }
+
+                delay(5.seconds)
+            }
         }
-    }
 }
 
 // ---------------------------------------------------------------------------
@@ -162,7 +170,8 @@ class SupabaseRealtimeClient(
  */
 private fun isPostgresChangeEvent(json: String): Boolean =
     runCatching {
-        realtimeJson.parseToJsonElement(json)
+        realtimeJson
+            .parseToJsonElement(json)
             .let { it as? JsonObject }
             ?.get("event")
             ?.jsonPrimitive

@@ -7,9 +7,9 @@ import io.ktor.client.engine.okhttp.OkHttpConfig
 import io.ktor.http.URLBuilder
 import io.ktor.http.URLProtocol
 import io.ktor.http.Url
+import okhttp3.Protocol
 import java.net.InetSocketAddress
 import java.net.Socket
-import okhttp3.Protocol
 
 actual fun HttpClientConfig<*>.applyPlatformEngineConfig() {
     engine {
