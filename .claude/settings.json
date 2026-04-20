@@ -1,5 +1,15 @@
 {
   "hooks": {
+    "Stop": [
+      {
+        "hooks": [
+          {
+            "type": "command",
+            "command": "bash -c 'git diff --name-only HEAD | grep -q \"\\.kt$\" && ./gradlew ktlintFormat || true'"
+          }
+        ]
+      }
+    ],
     "WorktreeCreate": [
       {
         "hooks": [

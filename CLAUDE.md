@@ -24,6 +24,8 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 ./gradlew ktlintFormat   # auto-fix code style
 ```
 
+**Formatting rule:** Always run `./gradlew ktlintFormat` before committing any Kotlin changes. This applies to both `shared` and `composeApp` modules — a single root-level invocation covers both. A `Stop` hook in `.claude/settings.json` runs this automatically after each turn where `.kt` files were modified.
+
 **Charles Proxy (Android):** Set `charles.host` and `charles.port` in `local.properties` to route traffic through Charles.
 
 ## Architecture
