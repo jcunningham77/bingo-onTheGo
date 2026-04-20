@@ -22,7 +22,6 @@ import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.shape.CircleShape
-import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -37,6 +36,7 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.draw.drawBehind
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.layout.ContentScale.Companion.Crop
 import androidx.compose.ui.unit.dp
 import coil3.compose.AsyncImage
 import com.otg.bingo.di.LocalAppComponent
@@ -162,9 +162,10 @@ fun SavedCardItem(
             modifier =
                 Modifier
                     .size(30.dp)
-                    .border(1.dp, Color.Black, RoundedCornerShape(16.dp))
-                    .clip(CircleShape),
+                    .clip(CircleShape)
+                    .border(width = 2.dp, color = Color.LightGray, shape = CircleShape),
             model = card.gameTheme.imgUrl,
+            contentScale = Crop,
             contentDescription = "Theme URI",
         )
         Spacer(modifier = Modifier.width(8.dp))
