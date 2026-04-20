@@ -14,6 +14,7 @@ import kotlinx.coroutines.launch
 import platform.Foundation.NSLog
 import platform.UIKit.UIViewController
 
+@Suppress("ktlint:standard:function-naming")
 fun MainViewController(
     onAppleSignInRequested: () -> Unit,
     onGoogleSignInRequested: () -> Unit,
