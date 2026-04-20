@@ -21,12 +21,12 @@
  * We guard against the phantom by checking `record.metadata !== null`.
  */
 
-import { createClient } from "https://esm.sh/@supabase/supabase-js@2";
+import { createClient } from "jsr:@supabase/supabase-js";
 
 const SUPABASE_URL = Deno.env.get("SUPABASE_URL")!;
 const SUPABASE_SERVICE_ROLE_KEY = Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")!;
 const HIVE_API_KEY = Deno.env.get("HIVE_API_KEY")!;
-const ANTHROPIC_API_KEY = Deno.env.get("ANTHROPIC_API_KEY")!;
+const ANTHROPIC_API_KEY = Deno.env.get("ANTHROPIC_API_KEY")?? "";
 
 const TILE_PHOTO_PATH_PREFIX = "tiles/";
 const TILE_PHOTO_BUCKET = "bingo-media";
@@ -44,20 +44,18 @@ Deno.serve(async (req: Request) => {
     const payload = await req.json();
     const record = payload?.record;
 
-    // Filter: real rows only (guard against Supabase phantom-row double-insert)
-    if (!record?.metadata) {
-      return new Response("skipped: phantom row", { status: 200 });
-    }
-
-    // Filter: only process tile proof photos in the correct bucket
-    if (
-      record.bucket_id !== TILE_PHOTO_BUCKET ||
-      !String(record.name ?? "").startsWith(TILE_PHOTO_PATH_PREFIX)
-    ) {
+    // Filter: only process tile proof photos (avatars go to avatars/, tiles go to tiles/)
+    if (!String(record?.storage_path ?? "").startsWith(TILE_PHOTO_PATH_PREFIX)) {
       return new Response("skipped: not a tile photo", { status: 200 });
     }
 
-    const storagePath: string = record.name;
+    // Idempotency guard — skip if already processed (shouldn't happen on INSERT, but be safe)
+    if (record.status !== "pending") {
+      return new Response("skipped: already processed", { status: 200 });
+    }
+
+    const mediaId: number = record.id;
+    const storagePath: string = record.storage_path;
 
     // Look up the media row by storage_path to get its id and check status
     const { data: mediaRow, error: mediaLookupError } = await supabase
@@ -112,6 +110,7 @@ Deno.serve(async (req: Request) => {
     if (!tileName) {
       // No tile association yet or tile name lookup failed — mark approved and move on
       await setMediaStatus(mediaRow.id, "approved");
+      console.log("no tile name, marking approved for now, nsfwResult = ", nsfwResult);
       return new Response("approved (no tile association)", { status: 200 });
     }
 
@@ -183,24 +182,22 @@ interface HiveModerationResult {
  * Calls the Hive Moderation V3 API.
  * Returns null on network / parse failure (caller should fail open).
  *
- * TODO: Replace stub with real Hive API call once HIVE_API_KEY is provisioned.
  * Docs: https://docs.thehive.ai/docs/visual-content-moderation
  *
- * Example implementation:
- *   const resp = await fetch("https://api.thehive.ai/api/v2/task/sync", {
- *     method: "POST",
- *     headers: { "Authorization": `token ${HIVE_API_KEY}`, "Content-Type": "application/json" },
- *     body: JSON.stringify({ url: imageUrl }),
- *   });
- *   const json = await resp.json();
- *   const classes = json?.status?.[0]?.response?.output?.[0]?.classes ?? [];
- *   const nsfwScore = classes.find((c: any) => c.class === "general_nsfw")?.score ?? 0;
- *   return { isNsfw: nsfwScore >= NSFW_REJECT_THRESHOLD, score: nsfwScore };
  */
 async function runHiveModeration(_imageUrl: string): Promise<HiveModerationResult | null> {
-  // TODO: implement Hive API call (see JSDoc above)
-  console.log("Hive moderation: stub — treating all images as safe");
-  return { isNsfw: false, score: 0 };
+    const resp = await fetch("https://api.thehive.ai/api/v3/task/sync", {
+      method: "POST",
+      headers: {
+        "Authorization": `Bearer ${HIVE_API_KEY}`,
+        "Content-Type": "application/json",
+      },
+      body: JSON.stringify({ url: _imageUrl }),
+    });
+    const json = await resp.json();
+    const classes = json?.output?.[0]?.classes ?? [];
+    const nsfwScore = classes.find((c: any) => c.class === "general_nsfw")?.score ?? 0;
+    return { isNsfw: nsfwScore >= NSFW_REJECT_THRESHOLD, score: nsfwScore };
 }
 
 interface ClaudeVerificationResult {
