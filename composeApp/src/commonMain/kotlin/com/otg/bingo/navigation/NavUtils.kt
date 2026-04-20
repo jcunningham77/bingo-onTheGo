@@ -7,7 +7,6 @@ import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.shape.CircleShape
-import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.CenterAlignedTopAppBar
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.runtime.Composable
@@ -15,6 +14,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.layout.ContentScale
+import androidx.compose.ui.layout.ContentScale.Companion.Crop
 import androidx.compose.ui.unit.dp
 import com.otg.bingo.icons.defaultAvatarPainter
 import com.otg.bingo.util.loggi
@@ -65,19 +65,16 @@ fun Avatar(
 
     Box(
         modifier =
-            Modifier
-                .size(40.dp)
-                .border(1.dp, Color.Black, RoundedCornerShape(16.dp))
-                .clip(CircleShape)
-                .clickable { onClick() },
+            Modifier.clickable { onClick() },
     ) {
         coil3.compose.AsyncImage(
             modifier =
                 Modifier
                     .size(40.dp)
-                    .border(1.dp, Color.Black, RoundedCornerShape(16.dp))
-                    .clip(CircleShape),
+                    .clip(CircleShape)
+                    .border(width = 2.dp, color = Color.LightGray, shape = CircleShape),
             model = avatarUrl,
+            contentScale = Crop,
             fallback = defaultAvatarPainter(),
             contentDescription = "User avatar",
         )
