@@ -41,6 +41,7 @@ class AuthRepositoryImpl(
     val userProfileStore: UserProfileStore,
     scope: CoroutineScope,
 ) : AuthRepository {
+    @Suppress("ktlint:standard:backing-property-naming")
     private val _currentUser = MutableStateFlow<UserProfile?>(null)
 
     init {

@@ -161,10 +161,13 @@ class BingoRepositoryImpl(
                     flowOf(Result.failure(Exception("No user logged in")))
                 } else {
                     flow {
+                        val url =
+                            "$SUPABASE_HOST/rest/v1/Card" +
+                                "?select=id,created_at,GameTheme(*)" +
+                                "&user_id=eq.${userProfile.userId}" +
+                                "&order=created_at.desc"
                         val response =
-                            httpClient.get(
-                                urlString = "$SUPABASE_HOST/rest/v1/Card?select=id,created_at,GameTheme(*)&user_id=eq.${userProfile.userId}&order=created_at.desc",
-                            )
+                            httpClient.get(urlString = url)
                         emit(
                             if (response.isSuccess()) {
                                 val body = response.body<List<Card>>()
@@ -200,10 +203,11 @@ class BingoRepositoryImpl(
             }
 
     private suspend fun fetchLeaderboard(): Result<List<LeaderboardUser>> {
+        val url =
+            "$SUPABASE_HOST/rest/v1/leaderboard_summary" +
+                "?select=user_id,username,avatar_url,card_count,completed_card_count,avg_progress_percent"
         val response =
-            httpClient.get(
-                urlString = "$SUPABASE_HOST/rest/v1/leaderboard_summary?select=user_id,username,avatar_url,card_count,completed_card_count,avg_progress_percent",
-            )
+            httpClient.get(urlString = url)
         return if (response.isSuccess()) {
             Result.success(response.body<List<LeaderboardUser>>())
         } else {

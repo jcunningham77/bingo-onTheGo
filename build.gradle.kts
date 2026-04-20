@@ -14,6 +14,9 @@ subprojects {
         version.set("1.5.0")
         android.set(true)
         ignoreFailures.set(false)
+        reporters {
+            reporter(org.jlleitschuh.gradle.ktlint.reporter.ReporterType.HTML)
+        }
         filter {
             exclude("**/generated/**")
             exclude("**/build/**")
