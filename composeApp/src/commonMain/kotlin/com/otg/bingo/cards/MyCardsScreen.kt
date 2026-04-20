@@ -22,6 +22,8 @@ import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.material3.LinearProgressIndicator
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -129,7 +131,12 @@ fun MyCardsScreen(myCardsViewModel: MyCardsViewModel = LocalAppComponent.current
                         LazyColumn(modifier = Modifier.fillMaxSize()) {
                             items(state.items) { savedCard ->
                                 val card = savedCard as Card
-                                SavedCardItem(card, onClick = { viewingCardId = card.id })
+                                CardItem(
+                                    card = card,
+                                    isComplete = card.isComplete,
+                                    percentageCompletion = card.percentageCompletion,
+                                    onClick = { viewingCardId = card.id },
+                                )
                             }
                         }
                     }
@@ -139,11 +146,13 @@ fun MyCardsScreen(myCardsViewModel: MyCardsViewModel = LocalAppComponent.current
 }
 
 @Composable
-fun SavedCardItem(
+fun CardItem(
     card: Card,
+    isComplete: Boolean,
+    percentageCompletion: Float,
     onClick: () -> Unit,
 ) {
-    Row(
+    Column(
         modifier =
             Modifier
                 .fillMaxWidth()
@@ -156,29 +165,50 @@ fun SavedCardItem(
                         strokeWidth = 1.dp.toPx(),
                     )
                 }.padding(horizontal = 16.dp, vertical = 8.dp),
-        verticalAlignment = Alignment.CenterVertically,
     ) {
-        AsyncImage(
-            modifier =
-                Modifier
-                    .size(30.dp)
-                    .clip(CircleShape)
-                    .border(width = 2.dp, color = MaterialTheme.colorScheme.surfaceVariant, shape = CircleShape),
-            model = card.gameTheme.imgUrl,
-            contentScale = Crop,
-            contentDescription = "Theme URI",
-        )
-        Spacer(modifier = Modifier.width(8.dp))
-        Text(
-            modifier = Modifier.weight(1f),
-            text = "${card.gameTheme.name} card",
-            style = MaterialTheme.typography.bodyMedium,
-            color = MaterialTheme.colorScheme.onSurfaceVariant,
-        )
-        TimeAgoText(
-            card.createdAt,
-            modifier = Modifier.align(Alignment.Top),
-        )
+        Row(verticalAlignment = Alignment.CenterVertically) {
+            AsyncImage(
+                modifier =
+                    Modifier
+                        .size(30.dp)
+                        .clip(CircleShape)
+                        .border(width = 2.dp, color = MaterialTheme.colorScheme.surfaceVariant, shape = CircleShape),
+                model = card.gameTheme.imgUrl,
+                contentScale = Crop,
+                contentDescription = "Theme URI",
+            )
+            Spacer(modifier = Modifier.width(8.dp))
+            Text(
+                modifier = Modifier.weight(1f),
+                text = "${card.gameTheme.name} card",
+                style = MaterialTheme.typography.bodyMedium,
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
+            )
+            TimeAgoText(
+                card.createdAt,
+                modifier = Modifier.align(Alignment.Top),
+            )
+        }
+        Row(
+            modifier = Modifier.fillMaxWidth().padding(top = 6.dp),
+            verticalAlignment = Alignment.CenterVertically,
+        ) {
+            LinearProgressIndicator(
+                progress = { percentageCompletion / 100f },
+                modifier = Modifier.weight(1f),
+            )
+            Spacer(modifier = Modifier.width(8.dp))
+            Text(
+                text = if (isComplete) "Complete" else "${percentageCompletion.toInt()}%",
+                style = MaterialTheme.typography.labelSmall,
+                color =
+                    if (isComplete) {
+                        MaterialTheme.colorScheme.primary
+                    } else {
+                        MaterialTheme.colorScheme.onSurfaceVariant
+                    },
+            )
+        }
     }
 }
 
