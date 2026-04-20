@@ -1,26 +1,14 @@
 package com.otg.bingo.cards
 
-import androidx.compose.animation.AnimatedContent
-import androidx.compose.animation.core.tween
-import androidx.compose.animation.fadeIn
-import androidx.compose.animation.fadeOut
-import androidx.compose.animation.scaleIn
-import androidx.compose.animation.togetherWith
-import androidx.compose.foundation.Image
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
-import androidx.compose.foundation.layout.Arrangement
-import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
-import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
-import androidx.compose.foundation.lazy.LazyColumn
-import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.LinearProgressIndicator
@@ -51,9 +39,6 @@ import com.otg.bingo.views.toUIState
 import kotlinx.coroutines.delay
 import kotlinx.datetime.TimeZone
 import kotlinx.datetime.toLocalDateTime
-import onthegobingo.composeapp.generated.resources.Res
-import onthegobingo.composeapp.generated.resources.bingo_empty
-import org.jetbrains.compose.resources.painterResource
 import kotlin.time.Clock
 import kotlin.time.Duration
 import kotlin.time.Duration.Companion.days
@@ -89,60 +74,11 @@ fun MyCardsScreen(myCardsViewModel: MyCardsViewModel = LocalAppComponent.current
 
     loggi("MyCardsScreen: uiState = $uiState")
 
-    AnimatedContent(
-        targetState = uiState,
-        transitionSpec = {
-            (fadeIn(tween(220)) + scaleIn(initialScale = 0.98f)) togetherWith fadeOut(tween(180))
-        },
-        label = "loading-to-content",
-    ) { state ->
-        when (state) {
-            UiState.Loading ->
-                Box(Modifier.fillMaxSize()) {
-                    Text(
-                        modifier = Modifier.align(Alignment.Center),
-                        text = "Loading...",
-                    )
-                }
-
-            UiState.Error ->
-                Box(Modifier.fillMaxSize()) {
-                    Text(
-                        "Error loading data...",
-                    )
-                }
-
-            is UiState.Content ->
-                if (state.items.isEmpty()) {
-                    Column(modifier = Modifier.fillMaxSize(), verticalArrangement = Arrangement.Center) {
-                        Image(
-                            painter = painterResource(Res.drawable.bingo_empty),
-                            modifier = Modifier.align(Alignment.CenterHorizontally),
-                            contentDescription = "No bingo cards",
-                        )
-
-                        Text(
-                            modifier = Modifier.align(Alignment.CenterHorizontally),
-                            text = "No cards to see... \n\nPlease create new Bingo Cards!",
-                        )
-                    }
-                } else {
-                    Box(Modifier.fillMaxSize()) {
-                        LazyColumn(modifier = Modifier.fillMaxSize()) {
-                            items(state.items) { savedCard ->
-                                val card = savedCard as Card
-                                CardItem(
-                                    card = card,
-                                    isComplete = card.isComplete,
-                                    percentageCompletion = card.percentageCompletion,
-                                    onClick = { viewingCardId = card.id },
-                                )
-                            }
-                        }
-                    }
-                }
-        }
-    }
+    ViewCardsContent(
+        mode = ViewCardsMode.ViewOwn,
+        uiState = uiState,
+        onCardClick = { card -> viewingCardId = card.id },
+    )
 }
 
 @Composable
