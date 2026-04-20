@@ -17,6 +17,7 @@ import androidx.compose.material.icons.filled.Edit
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
+import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.SnackbarDuration
 import androidx.compose.material3.SnackbarHost
@@ -34,7 +35,6 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
-import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.layout.ContentScale.Companion.Crop
 import androidx.compose.ui.unit.dp
 import com.otg.bingo.di.LocalAppComponent
@@ -152,7 +152,7 @@ internal fun SettingsContent(
                         Modifier
                             .size(96.dp)
                             .clip(CircleShape)
-                            .border(width = 2.dp, color = Color.LightGray, shape = CircleShape),
+                            .border(width = 2.dp, color = MaterialTheme.colorScheme.primary, shape = CircleShape),
                     contentScale = Crop,
                     model = avatarUrl,
                     fallback =

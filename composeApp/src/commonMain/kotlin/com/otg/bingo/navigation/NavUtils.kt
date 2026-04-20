@@ -9,10 +9,10 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.material3.CenterAlignedTopAppBar
 import androidx.compose.material3.ExperimentalMaterial3Api
+import androidx.compose.material3.MaterialTheme
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
-import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.layout.ContentScale.Companion.Crop
 import androidx.compose.ui.unit.dp
@@ -72,7 +72,7 @@ fun Avatar(
                 Modifier
                     .size(40.dp)
                     .clip(CircleShape)
-                    .border(width = 2.dp, color = Color.LightGray, shape = CircleShape),
+                    .border(width = 2.dp, color = MaterialTheme.colorScheme.primary, shape = CircleShape),
             model = avatarUrl,
             contentScale = Crop,
             fallback = defaultAvatarPainter(),

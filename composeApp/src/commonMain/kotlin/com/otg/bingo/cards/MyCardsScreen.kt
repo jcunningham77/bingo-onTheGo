@@ -163,7 +163,7 @@ fun SavedCardItem(
                 Modifier
                     .size(30.dp)
                     .clip(CircleShape)
-                    .border(width = 2.dp, color = Color.LightGray, shape = CircleShape),
+                    .border(width = 2.dp, color = MaterialTheme.colorScheme.surfaceVariant, shape = CircleShape),
             model = card.gameTheme.imgUrl,
             contentScale = Crop,
             contentDescription = "Theme URI",
