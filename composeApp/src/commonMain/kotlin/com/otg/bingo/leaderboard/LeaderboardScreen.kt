@@ -9,6 +9,7 @@ import androidx.compose.animation.fadeOut
 import androidx.compose.animation.scaleIn
 import androidx.compose.animation.togetherWith
 import androidx.compose.foundation.border
+import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
@@ -41,6 +42,8 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.IntOffset
 import androidx.compose.ui.unit.dp
 import coil3.compose.AsyncImage
+import com.otg.bingo.cards.ViewCardsDialog
+import com.otg.bingo.cards.ViewCardsMode
 import com.otg.bingo.di.LocalAppComponent
 import com.otg.bingo.model.LeaderboardUser
 import com.otg.bingo.views.UiState
@@ -56,6 +59,7 @@ fun LeaderboardScreen(leaderboardViewModel: LeaderboardViewModel = LocalAppCompo
     // Keyed by userId so we can diff incoming updates against the last-seen values.
     var previousUsers by remember { mutableStateOf<Map<String, LeaderboardUser>>(emptyMap()) }
     var activeDeltasByUser by remember { mutableStateOf<Map<String, String>>(emptyMap()) }
+    var viewingUserCards by remember { mutableStateOf<LeaderboardUser?>(null) }
 
     LaunchedEffect(Unit) {
         leaderboardViewModel.leaderboardUsers().collect { result ->
@@ -98,10 +102,23 @@ fun LeaderboardScreen(leaderboardViewModel: LeaderboardViewModel = LocalAppCompo
         }
     }
 
+    viewingUserCards?.let { user ->
+        ViewCardsDialog(
+            mode =
+                ViewCardsMode.ViewOther(
+                    userId = user.userId,
+                    username = user.username,
+                    avatarUrl = user.avatarUrl,
+                ),
+            onClose = { viewingUserCards = null },
+        )
+    }
+
     LeaderboardContent(
         uiState = uiState,
         activeDeltasByUser = activeDeltasByUser,
         onDeltaDismissed = { userId -> activeDeltasByUser = activeDeltasByUser - userId },
+        onUserClick = { user -> viewingUserCards = user },
     )
 }
 
@@ -110,6 +127,7 @@ fun LeaderboardContent(
     uiState: UiState,
     activeDeltasByUser: Map<String, String> = emptyMap(),
     onDeltaDismissed: (userId: String) -> Unit = {},
+    onUserClick: (LeaderboardUser) -> Unit = {},
 ) {
     AnimatedContent(
         targetState = uiState,
@@ -145,6 +163,7 @@ fun LeaderboardContent(
                             user = user,
                             deltaLabel = activeDeltasByUser[user.userId],
                             onDeltaDismissed = { onDeltaDismissed(user.userId) },
+                            onClick = { onUserClick(user) },
                         )
                     }
                 }
@@ -157,12 +176,14 @@ fun LeaderboardUserRow(
     user: LeaderboardUser,
     deltaLabel: String? = null,
     onDeltaDismissed: () -> Unit = {},
+    onClick: () -> Unit = {},
 ) {
     Box {
         Row(
             modifier =
                 Modifier
                     .fillMaxWidth()
+                    .clickable { onClick() }
                     .drawBehind {
                         drawLine(
                             color = Color.LightGray.copy(alpha = 0.4f),
