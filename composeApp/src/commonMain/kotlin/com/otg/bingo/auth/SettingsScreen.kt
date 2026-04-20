@@ -144,10 +144,7 @@ internal fun SettingsContent(
         Box(contentAlignment = Alignment.BottomEnd) {
             Box(
                 modifier =
-                    Modifier
-                        .size(96.dp)
-                        .clip(CircleShape)
-                        .clickable { onAvatarClick() },
+                    Modifier.clickable { onAvatarClick() },
                 contentAlignment = Alignment.Center,
             ) {
                 coil3.compose.AsyncImage(
