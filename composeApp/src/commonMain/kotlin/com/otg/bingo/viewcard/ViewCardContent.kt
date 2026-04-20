@@ -216,7 +216,7 @@ fun ViewCardContent(
                                 }
                             },
                         ) {
-                            Text("Play card!")
+                            Text(text = "Play card!", color = MaterialTheme.colorScheme.onPrimary)
                         }
                     }
                 } else if (mode is ViewCardMode.ViewOwn && tiles != null) {
