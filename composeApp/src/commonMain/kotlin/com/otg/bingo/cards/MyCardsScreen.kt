@@ -1,27 +1,17 @@
 package com.otg.bingo.cards
 
-import androidx.compose.animation.AnimatedContent
-import androidx.compose.animation.core.tween
-import androidx.compose.animation.fadeIn
-import androidx.compose.animation.fadeOut
-import androidx.compose.animation.scaleIn
-import androidx.compose.animation.togetherWith
-import androidx.compose.foundation.Image
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
-import androidx.compose.foundation.layout.Arrangement
-import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
-import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
-import androidx.compose.foundation.lazy.LazyColumn
-import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.material3.LinearProgressIndicator
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -49,9 +39,6 @@ import com.otg.bingo.views.toUIState
 import kotlinx.coroutines.delay
 import kotlinx.datetime.TimeZone
 import kotlinx.datetime.toLocalDateTime
-import onthegobingo.composeapp.generated.resources.Res
-import onthegobingo.composeapp.generated.resources.bingo_empty
-import org.jetbrains.compose.resources.painterResource
 import kotlin.time.Clock
 import kotlin.time.Duration
 import kotlin.time.Duration.Companion.days
@@ -61,7 +48,7 @@ import kotlin.time.Duration.Companion.seconds
 import kotlin.time.Instant
 
 @Composable
-fun MyCardsScreen(myCardsViewModel: MyCardsViewModel = LocalAppComponent.current.myCardsViewModel) {
+fun MyCardsScreen(viewCardsViewModel: ViewCardsViewModel = LocalAppComponent.current.viewCardsViewModel) {
     var viewingCardId by remember { mutableStateOf<Int?>(null) }
     var refreshKey by remember { mutableStateOf(0) }
 
@@ -80,70 +67,28 @@ fun MyCardsScreen(myCardsViewModel: MyCardsViewModel = LocalAppComponent.current
     var uiState by remember { mutableStateOf<UiState>(UiState.Loading) }
 
     LaunchedEffect(refreshKey) {
-        myCardsViewModel.myCards().collect { result ->
+        viewCardsViewModel.cards(ViewCardsMode.ViewOwn).collect { result ->
             uiState = result.toUIState()
         }
     }
 
     loggi("MyCardsScreen: uiState = $uiState")
 
-    AnimatedContent(
-        targetState = uiState,
-        transitionSpec = {
-            (fadeIn(tween(220)) + scaleIn(initialScale = 0.98f)) togetherWith fadeOut(tween(180))
-        },
-        label = "loading-to-content",
-    ) { state ->
-        when (state) {
-            UiState.Loading ->
-                Box(Modifier.fillMaxSize()) {
-                    Text(
-                        modifier = Modifier.align(Alignment.Center),
-                        text = "Loading...",
-                    )
-                }
-
-            UiState.Error ->
-                Box(Modifier.fillMaxSize()) {
-                    Text(
-                        "Error loading data...",
-                    )
-                }
-
-            is UiState.Content ->
-                if (state.items.isEmpty()) {
-                    Column(modifier = Modifier.fillMaxSize(), verticalArrangement = Arrangement.Center) {
-                        Image(
-                            painter = painterResource(Res.drawable.bingo_empty),
-                            modifier = Modifier.align(Alignment.CenterHorizontally),
-                            contentDescription = "No bingo cards",
-                        )
-
-                        Text(
-                            modifier = Modifier.align(Alignment.CenterHorizontally),
-                            text = "No cards to see... \n\nPlease create new Bingo Cards!",
-                        )
-                    }
-                } else {
-                    Box(Modifier.fillMaxSize()) {
-                        LazyColumn(modifier = Modifier.fillMaxSize()) {
-                            items(state.items) { savedCard ->
-                                val card = savedCard as Card
-                                SavedCardItem(card, onClick = { viewingCardId = card.id })
-                            }
-                        }
-                    }
-                }
-        }
-    }
+    ViewCardsContent(
+        mode = ViewCardsMode.ViewOwn,
+        uiState = uiState,
+        onCardClick = { card -> viewingCardId = card.id },
+    )
 }
 
 @Composable
-fun SavedCardItem(
+fun CardItem(
     card: Card,
+    isComplete: Boolean,
+    percentageCompletion: Float,
     onClick: () -> Unit,
 ) {
-    Row(
+    Column(
         modifier =
             Modifier
                 .fillMaxWidth()
@@ -156,29 +101,50 @@ fun SavedCardItem(
                         strokeWidth = 1.dp.toPx(),
                     )
                 }.padding(horizontal = 16.dp, vertical = 8.dp),
-        verticalAlignment = Alignment.CenterVertically,
     ) {
-        AsyncImage(
-            modifier =
-                Modifier
-                    .size(30.dp)
-                    .clip(CircleShape)
-                    .border(width = 2.dp, color = MaterialTheme.colorScheme.surfaceVariant, shape = CircleShape),
-            model = card.gameTheme.imgUrl,
-            contentScale = Crop,
-            contentDescription = "Theme URI",
-        )
-        Spacer(modifier = Modifier.width(8.dp))
-        Text(
-            modifier = Modifier.weight(1f),
-            text = "${card.gameTheme.name} card",
-            style = MaterialTheme.typography.bodyMedium,
-            color = MaterialTheme.colorScheme.onSurfaceVariant,
-        )
-        TimeAgoText(
-            card.createdAt,
-            modifier = Modifier.align(Alignment.Top),
-        )
+        Row(verticalAlignment = Alignment.CenterVertically) {
+            AsyncImage(
+                modifier =
+                    Modifier
+                        .size(30.dp)
+                        .clip(CircleShape)
+                        .border(width = 2.dp, color = MaterialTheme.colorScheme.surfaceVariant, shape = CircleShape),
+                model = card.gameTheme.imgUrl,
+                contentScale = Crop,
+                contentDescription = "Theme URI",
+            )
+            Spacer(modifier = Modifier.width(8.dp))
+            Text(
+                modifier = Modifier.weight(1f),
+                text = "${card.gameTheme.name} card",
+                style = MaterialTheme.typography.bodyMedium,
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
+            )
+            TimeAgoText(
+                card.createdAt,
+                modifier = Modifier.align(Alignment.Top),
+            )
+        }
+        Row(
+            modifier = Modifier.fillMaxWidth().padding(top = 6.dp),
+            verticalAlignment = Alignment.CenterVertically,
+        ) {
+            LinearProgressIndicator(
+                progress = { percentageCompletion / 100f },
+                modifier = Modifier.weight(1f),
+            )
+            Spacer(modifier = Modifier.width(8.dp))
+            Text(
+                text = if (isComplete) "Complete" else "${percentageCompletion.toInt()}%",
+                style = MaterialTheme.typography.labelSmall,
+                color =
+                    if (isComplete) {
+                        MaterialTheme.colorScheme.primary
+                    } else {
+                        MaterialTheme.colorScheme.onSurfaceVariant
+                    },
+            )
+        }
     }
 }
 

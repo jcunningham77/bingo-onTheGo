@@ -2,7 +2,7 @@ package com.otg.bingo.di
 
 import com.otg.bingo.AppScaffoldViewModel
 import com.otg.bingo.auth.SettingsViewModel
-import com.otg.bingo.cards.MyCardsViewModel
+import com.otg.bingo.cards.ViewCardsViewModel
 import com.otg.bingo.createcard.gamethemes.GameThemesViewModel
 import com.otg.bingo.leaderboard.LeaderboardViewModel
 import com.otg.bingo.repository.AuthRepository
@@ -48,7 +48,7 @@ class AppComponentImpl : AppComponent {
 
     override val appScaffoldViewModel: AppScaffoldViewModel by lazy { AppScaffoldViewModel(authRepository) }
     override val viewCardViewModel: ViewCardViewModel by lazy { ViewCardViewModel(bingoRepository, mediaRepository) }
-    override val myCardsViewModel: MyCardsViewModel by lazy { MyCardsViewModel(bingoRepository) }
+    override val viewCardsViewModel: ViewCardsViewModel by lazy { ViewCardsViewModel(bingoRepository) }
     override val leaderboardViewModel: LeaderboardViewModel by lazy { LeaderboardViewModel(bingoRepository) }
     override val gameThemesViewModel: GameThemesViewModel by lazy { GameThemesViewModel(bingoRepository) }
     override val settingsViewModel: SettingsViewModel by lazy { SettingsViewModel(authRepository, mediaRepository) }

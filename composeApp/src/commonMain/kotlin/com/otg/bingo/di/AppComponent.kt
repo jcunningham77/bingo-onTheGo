@@ -2,7 +2,7 @@ package com.otg.bingo.di
 
 import com.otg.bingo.AppScaffoldViewModel
 import com.otg.bingo.auth.SettingsViewModel
-import com.otg.bingo.cards.MyCardsViewModel
+import com.otg.bingo.cards.ViewCardsViewModel
 import com.otg.bingo.createcard.gamethemes.GameThemesViewModel
 import com.otg.bingo.leaderboard.LeaderboardViewModel
 import com.otg.bingo.repository.AuthRepository
@@ -22,7 +22,7 @@ interface AppComponent {
 
     val appScaffoldViewModel: AppScaffoldViewModel
     val viewCardViewModel: ViewCardViewModel
-    val myCardsViewModel: MyCardsViewModel
+    val viewCardsViewModel: ViewCardsViewModel
     val leaderboardViewModel: LeaderboardViewModel
     val gameThemesViewModel: GameThemesViewModel
     val settingsViewModel: SettingsViewModel
