@@ -1,6 +1,7 @@
 package com.otg.bingo.repository
 
 import com.otg.bingo.model.Card
+import com.otg.bingo.model.CardOwnerInfo
 import com.otg.bingo.model.CardTile
 import com.otg.bingo.model.GameTheme
 import com.otg.bingo.model.LeaderboardUser
@@ -14,6 +15,8 @@ interface BingoRepository {
     suspend fun saveCard(gameThemeId: Int): Result<Unit>
 
     suspend fun getCardTilesForCard(cardId: Int): Result<List<CardTile>>
+
+    suspend fun getCardOwnerInfo(cardId: Int): Result<CardOwnerInfo>
 
     suspend fun getCompletedTileIndices(cardId: Int): Result<Map<Int, String?>>
 
