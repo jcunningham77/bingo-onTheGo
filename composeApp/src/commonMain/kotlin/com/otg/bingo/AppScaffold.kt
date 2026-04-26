@@ -47,15 +47,78 @@ fun AppScaffold(viewModel: AppScaffoldViewModel = LocalAppComponent.current.appS
         return
     }
 
-    val selectedTheme = createCardGameTheme
+    Scaffold(
+        modifier = Modifier.fillMaxSize(),
+        bottomBar = {
+            NavigationBar {
+                NavigationBarItem(
+                    icon = { Icon(Icons.Default.Add, null) },
+                    label = {
+                        Text(
+                            "Create",
+                            style = MaterialTheme.typography.bodySmall,
+                        )
+                    },
+                    selected = currentScreen is Screen.CreateCard,
+                    onClick = { currentScreen = Screen.CreateCard },
+                )
+                NavigationBarItem(
+                    icon = { Icon(Icons.Default.ViewList, null) },
+                    label = {
+                        Text(
+                            "Cards",
+                            style = MaterialTheme.typography.bodySmall,
+                        )
+                    },
+                    selected = currentScreen is Screen.MyCards,
+                    onClick = { currentScreen = Screen.MyCards },
+                )
+                NavigationBarItem(
+                    icon = { Icon(Icons.Default.EmojiEvents, null) },
+                    label = {
+                        Text(
+                            "Leaderboards",
+                            style = MaterialTheme.typography.bodySmall,
+                        )
+                    },
+                    selected = currentScreen is Screen.Leaderboard,
+                    onClick = { currentScreen = Screen.Leaderboard },
+                )
+            }
+        },
+        topBar = {
+            BrandingTopBarWithAvatar(currentUserProfile?.avatarUrl, onClick = { profileAvatarClicked = 1 })
+        },
+    ) { paddingValues ->
+        // FIXME top padding seems too large on Android 14
+        loggi("Composing AppScaffold Box, currentScreen = $currentScreen")
+        Box(
+            modifier =
+                Modifier
+                    .fillMaxSize()
+                    .padding(paddingValues),
+        ) {
+            when (currentScreen) {
+                Screen.CreateCard ->
+                    GameThemeScreen(
+                        onGameThemeSelected = { theme -> createCardGameTheme = theme },
+                    )
+
+                Screen.MyCards -> MyCardsScreen()
+                Screen.Leaderboard -> LeaderboardScreen()
+            }
+        }
+    }
+
     if (profileAvatarClicked != null) {
         SettingsScreen(
-            onClose = {
-                profileAvatarClicked = null
-            },
+            onClose = { profileAvatarClicked = null },
             onSignedOut = { signedOut = true },
         )
-    } else if (selectedTheme != null) {
+    }
+
+    val selectedTheme = createCardGameTheme
+    if (selectedTheme != null) {
         ViewCardDialog(
             ViewCardMode.Create(selectedTheme),
             onClose = { createCardGameTheme = null },
@@ -63,68 +126,5 @@ fun AppScaffold(viewModel: AppScaffoldViewModel = LocalAppComponent.current.appS
                 currentScreen = Screen.MyCards
             },
         )
-    } else {
-        Scaffold(
-            modifier = Modifier.fillMaxSize(),
-            bottomBar = {
-                NavigationBar {
-                    NavigationBarItem(
-                        icon = { Icon(Icons.Default.Add, null) },
-                        label = {
-                            Text(
-                                "Create",
-                                style = MaterialTheme.typography.bodySmall,
-                            )
-                        },
-                        selected = currentScreen is Screen.CreateCard,
-                        onClick = { currentScreen = Screen.CreateCard },
-                    )
-                    NavigationBarItem(
-                        icon = { Icon(Icons.Default.ViewList, null) },
-                        label = {
-                            Text(
-                                "Cards",
-                                style = MaterialTheme.typography.bodySmall,
-                            )
-                        },
-                        selected = currentScreen is Screen.MyCards,
-                        onClick = { currentScreen = Screen.MyCards },
-                    )
-                    NavigationBarItem(
-                        icon = { Icon(Icons.Default.EmojiEvents, null) },
-                        label = {
-                            Text(
-                                "Leaderboards",
-                                style = MaterialTheme.typography.bodySmall,
-                            )
-                        },
-                        selected = currentScreen is Screen.Leaderboard,
-                        onClick = { currentScreen = Screen.Leaderboard },
-                    )
-                }
-            },
-            topBar = {
-                BrandingTopBarWithAvatar(currentUserProfile?.avatarUrl, onClick = { profileAvatarClicked = 1 })
-            },
-        ) { paddingValues ->
-            // FIXME top padding seems too large on Android 14
-            loggi("Composing AppScaffold Box, currentScreen = $currentScreen")
-            Box(
-                modifier =
-                    Modifier
-                        .fillMaxSize()
-                        .padding(paddingValues),
-            ) {
-                when (currentScreen) {
-                    Screen.CreateCard ->
-                        GameThemeScreen(
-                            onGameThemeSelected = { theme -> createCardGameTheme = theme },
-                        )
-
-                    Screen.MyCards -> MyCardsScreen()
-                    Screen.Leaderboard -> LeaderboardScreen()
-                }
-            }
-        }
     }
 }
