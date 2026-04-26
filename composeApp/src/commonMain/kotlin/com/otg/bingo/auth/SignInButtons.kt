@@ -18,6 +18,7 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.painter.Painter
 import androidx.compose.ui.unit.dp
 import onthegobingo.composeapp.generated.resources.Res
+import onthegobingo.composeapp.generated.resources.apple_icon
 import onthegobingo.composeapp.generated.resources.facebook_icon
 import org.jetbrains.compose.resources.painterResource
 
@@ -68,6 +69,31 @@ fun EmailSignInButton(
         Icon(Icons.Default.Mail, null)
         Spacer(Modifier.width(6.dp))
         Text("Sign in with Email")
+    }
+}
+
+@Composable
+fun AppleSignInButton(
+    modifier: Modifier = Modifier,
+    onClick: () -> Unit = {},
+) {
+    Button(
+        onClick = onClick,
+        modifier = modifier,
+        colors =
+            ButtonDefaults.buttonColors(
+                containerColor = Color.Black,
+                contentColor = Color.White,
+            ),
+        shape = RoundedCornerShape(4.dp),
+    ) {
+        Icon(
+            painter = painterResource(Res.drawable.apple_icon),
+            contentDescription = null,
+            tint = Color.White,
+        )
+        Spacer(Modifier.width(6.dp))
+        Text("Sign in with Apple")
     }
 }
 
