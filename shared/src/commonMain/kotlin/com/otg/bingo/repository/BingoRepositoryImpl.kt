@@ -187,8 +187,8 @@ class BingoRepositoryImpl(
                 } else {
                     flow {
                         val url =
-                            "$SUPABASE_HOST/rest/v1/Card" +
-                                "?select=id,created_at,GameTheme(*)" +
+                            "$SUPABASE_HOST/rest/v1/card_progress" +
+                                "?select=id,created_at,completed,percentage_completion,GameTheme(*)" +
                                 "&user_id=eq.${userProfile.userId}" +
                                 "&order=created_at.desc"
                         val response =
@@ -210,8 +210,8 @@ class BingoRepositoryImpl(
     override fun cardsForUser(userId: String): Flow<Result<List<Card>>> =
         flow {
             val url =
-                "$SUPABASE_HOST/rest/v1/Card" +
-                    "?select=id,created_at,GameTheme(*)" +
+                "$SUPABASE_HOST/rest/v1/card_progress" +
+                    "?select=id,created_at,completed,percentage_completion,GameTheme(*)" +
                     "&user_id=eq.$userId" +
                     "&order=created_at.desc"
             val response = httpClient.get(urlString = url)
