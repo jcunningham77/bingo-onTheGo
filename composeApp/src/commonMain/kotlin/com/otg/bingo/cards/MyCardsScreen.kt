@@ -128,8 +128,9 @@ fun CardItem(
             modifier = Modifier.fillMaxWidth().padding(top = 6.dp),
             verticalAlignment = Alignment.CenterVertically,
         ) {
+            val completionProgress = if (isComplete) 100f else percentageCompletion / 100f
             LinearProgressIndicator(
-                progress = { percentageCompletion / 100f },
+                progress = { completionProgress },
                 modifier = Modifier.weight(1f),
             )
             Spacer(modifier = Modifier.width(8.dp))
