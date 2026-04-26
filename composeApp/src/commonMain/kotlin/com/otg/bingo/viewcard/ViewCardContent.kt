@@ -18,11 +18,14 @@ import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.aspectRatio
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.layout.wrapContentSize
+import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.CameraAlt
 import androidx.compose.material3.AlertDialog
@@ -44,8 +47,10 @@ import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
+import coil3.compose.AsyncImage
 import com.otg.bingo.di.LocalAppComponent
 import com.otg.bingo.icons.toIcon
 import com.otg.bingo.icons.toPainter
@@ -56,6 +61,8 @@ import com.otg.bingo.navigation.SystemBackHandler
 import com.otg.bingo.util.loggi
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withTimeoutOrNull
+import kotlinx.datetime.TimeZone
+import kotlinx.datetime.toLocalDateTime
 
 @Composable
 fun ViewCardContent(
@@ -69,6 +76,7 @@ fun ViewCardContent(
 ) {
     val playCardScope = rememberCoroutineScope()
     val tileUploadState by viewCardViewModel.tileUploadState.collectAsState()
+    val cardOwnerInfo by viewCardViewModel.cardOwnerInfo.collectAsState()
 
     var longPressedTileIndex by remember { mutableStateOf<Int?>(null) }
     var showMediaSheet by remember { mutableStateOf(false) }
@@ -172,19 +180,25 @@ fun ViewCardContent(
                                 .padding(top = 16.dp, bottom = 4.dp),
                     )
                 }
+                if (mode is ViewCardMode.ViewOther) {
+                    CardOwnerHeader(
+                        username = cardOwnerInfo?.username,
+                        avatarUrl = cardOwnerInfo?.avatarUrl,
+                        createdAt = cardOwnerInfo?.createdAt,
+                        completedCount = completedIndices.size,
+                        totalCount = tiles?.size ?: 9,
+                        modifier = Modifier.padding(horizontal = 16.dp, vertical = 12.dp),
+                    )
+                }
                 CardTileGrid(
                     tiles = tiles,
-                    selectedIndices = if (mode is ViewCardMode.ViewOwn) completedIndices else selectedIndices,
+                    selectedIndices = if (mode is ViewCardMode.Create) selectedIndices else completedIndices,
                     tileUploadState = tileUploadState,
                     onTileClick = { index ->
-                        when {
-                            mode is ViewCardMode.ViewOwn ->
-                                playCardScope.launch {
-                                    viewCardViewModel.markTileComplete(mode.cardId, index, index !in completedIndices)
-                                }
-                            mode is ViewCardMode.ViewOther ->
-                                selectedIndices =
-                                    if (index in selectedIndices) selectedIndices - index else selectedIndices + index
+                        if (mode is ViewCardMode.ViewOwn) {
+                            playCardScope.launch {
+                                viewCardViewModel.markTileComplete(mode.cardId, index, index !in completedIndices)
+                            }
                         }
                     },
                     onTileLongClick = { index ->
@@ -288,6 +302,57 @@ fun CardTileGrid(
                     }
                 }
             }
+        }
+    }
+}
+
+@Composable
+fun CardOwnerHeader(
+    username: String?,
+    avatarUrl: String?,
+    createdAt: kotlin.time.Instant?,
+    completedCount: Int,
+    totalCount: Int,
+    modifier: Modifier = Modifier,
+) {
+    Row(
+        modifier = modifier.fillMaxWidth(),
+        verticalAlignment = Alignment.CenterVertically,
+    ) {
+        AsyncImage(
+            model = avatarUrl,
+            contentDescription = "$username avatar",
+            modifier =
+                Modifier
+                    .size(40.dp)
+                    .clip(CircleShape)
+                    .border(1.dp, MaterialTheme.colorScheme.outline, CircleShape),
+        )
+        Spacer(modifier = Modifier.width(12.dp))
+        Column(verticalArrangement = Arrangement.spacedBy(2.dp)) {
+            Text(
+                text = username ?: "",
+                style = MaterialTheme.typography.titleSmall,
+                color = MaterialTheme.colorScheme.onSurface,
+            )
+            val months = listOf("Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec")
+            val dateText =
+                createdAt?.let {
+                    val local = it.toLocalDateTime(TimeZone.currentSystemDefault())
+                    "Created ${months[local.monthNumber - 1]} ${local.day}, ${local.year}"
+                } ?: ""
+            if (dateText.isNotEmpty()) {
+                Text(
+                    text = dateText,
+                    style = MaterialTheme.typography.bodySmall,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                )
+            }
+            Text(
+                text = "$completedCount / $totalCount tiles completed",
+                style = MaterialTheme.typography.bodySmall,
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
+            )
         }
     }
 }

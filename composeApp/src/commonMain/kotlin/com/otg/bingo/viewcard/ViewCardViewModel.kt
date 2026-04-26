@@ -1,5 +1,6 @@
 package com.otg.bingo.viewcard
 
+import com.otg.bingo.model.CardOwnerInfo
 import com.otg.bingo.model.CardTile
 import com.otg.bingo.repository.BingoRepository
 import com.otg.bingo.repository.MediaRepository
@@ -61,6 +62,9 @@ class ViewCardViewModel(
     private val _hasExistingIncompleteCard = MutableStateFlow(false)
     val hasExistingIncompleteCard: StateFlow<Boolean> = _hasExistingIncompleteCard.asStateFlow()
 
+    private val _cardOwnerInfo = MutableStateFlow<CardOwnerInfo?>(null)
+    val cardOwnerInfo: StateFlow<CardOwnerInfo?> = _cardOwnerInfo.asStateFlow()
+
     // TODO can we inject?
     fun isEditable(mode: ViewCardMode) = mode is ViewCardMode.ViewOwn
 
@@ -69,6 +73,7 @@ class ViewCardViewModel(
     suspend fun loadTiles(mode: ViewCardMode): Result<List<CardTile>> {
         _completedIndices.value = emptySet()
         _tileUploadState.value = emptyMap()
+        _cardOwnerInfo.value = null
         return when (mode) {
             is ViewCardMode.Create -> {
                 repository
@@ -86,6 +91,7 @@ class ViewCardViewModel(
             is ViewCardMode.ViewOther -> {
                 val tilesResult = repository.getCardTilesForCard(mode.cardId)
                 loadCompletedTilesWithMedia(mode.cardId)
+                repository.getCardOwnerInfo(mode.cardId).onSuccess { _cardOwnerInfo.value = it }
                 tilesResult
             }
         }

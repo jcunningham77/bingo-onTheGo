@@ -1,12 +1,15 @@
 package com.otg.bingo.repository
 
 import com.otg.bingo.model.Card
+import com.otg.bingo.model.CardOwnerInfo
 import com.otg.bingo.model.CardTile
 import com.otg.bingo.model.GameTheme
 import com.otg.bingo.model.LeaderboardUser
 import com.otg.bingo.repository.internal.CardCompletedDto
 import com.otg.bingo.repository.internal.CardIdDto
+import com.otg.bingo.repository.internal.CardUserDto
 import com.otg.bingo.repository.internal.CompletedTileWithMediaDto
+import com.otg.bingo.repository.internal.ProfileDto
 import com.otg.bingo.repository.internal.SUPABASE_HOST
 import com.otg.bingo.repository.internal.SupabaseRealtimeClient
 import com.otg.bingo.repository.internal.isSuccess
@@ -67,6 +70,28 @@ class BingoRepositoryImpl(
 
         // TODO replace this when we have card tiles per card persisted
         return getCardTilesForTheme(card.gameTheme.id)
+    }
+
+    override suspend fun getCardOwnerInfo(cardId: Int): Result<CardOwnerInfo> {
+        val cardResponse = httpClient.get("${SUPABASE_HOST}/rest/v1/Card?select=user_id,created_at&id=eq.$cardId")
+        if (!cardResponse.isSuccess()) return Result.failure(Exception("GET card failed"))
+        val cardDto =
+            cardResponse.body<List<CardUserDto>>().firstOrNull()
+                ?: return Result.failure(Exception("Card not found"))
+
+        val profileResponse = httpClient.get("${SUPABASE_HOST}/rest/v1/profiles?select=username,avatar_url&id=eq.${cardDto.userId}")
+        if (!profileResponse.isSuccess()) return Result.failure(Exception("GET profile failed"))
+        val profileDto =
+            profileResponse.body<List<ProfileDto>>().firstOrNull()
+                ?: return Result.failure(Exception("Profile not found"))
+
+        return Result.success(
+            CardOwnerInfo(
+                username = profileDto.username,
+                avatarUrl = profileDto.avatarUrl,
+                createdAt = cardDto.createdAt,
+            ),
+        )
     }
 
     override suspend fun getCompletedTileIndices(cardId: Int): Result<Map<Int, String?>> {
