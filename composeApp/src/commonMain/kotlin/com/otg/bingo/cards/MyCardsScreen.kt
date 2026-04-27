@@ -24,7 +24,6 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.draw.drawBehind
 import androidx.compose.ui.geometry.Offset
-import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.layout.ContentScale.Companion.Crop
 import androidx.compose.ui.unit.dp
 import coil3.compose.AsyncImage
@@ -87,6 +86,7 @@ fun CardItem(
     percentageCompletion: Float,
     onClick: () -> Unit,
 ) {
+    val dividerColor = MaterialTheme.colorScheme.outlineVariant
     Column(
         modifier =
             Modifier
@@ -94,7 +94,7 @@ fun CardItem(
                 .clickable { onClick() }
                 .drawBehind {
                     drawLine(
-                        color = Color.LightGray.copy(alpha = 0.4f),
+                        color = dividerColor,
                         start = Offset(0f, size.height),
                         end = Offset(size.width, size.height),
                         strokeWidth = 1.dp.toPx(),
