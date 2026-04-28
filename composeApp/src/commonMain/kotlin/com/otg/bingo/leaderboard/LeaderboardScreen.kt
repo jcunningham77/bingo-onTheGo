@@ -10,6 +10,7 @@ import androidx.compose.animation.scaleIn
 import androidx.compose.animation.togetherWith
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
+import androidx.compose.foundation.isSystemInDarkTheme
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
@@ -37,7 +38,6 @@ import androidx.compose.ui.draw.alpha
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.draw.drawBehind
 import androidx.compose.ui.geometry.Offset
-import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.IntOffset
 import androidx.compose.ui.unit.dp
@@ -46,6 +46,8 @@ import com.otg.bingo.cards.ViewCardsDialog
 import com.otg.bingo.cards.ViewCardsMode
 import com.otg.bingo.di.LocalAppComponent
 import com.otg.bingo.model.LeaderboardUser
+import com.otg.bingo.theme.PositiveGreen40
+import com.otg.bingo.theme.PositiveGreen80
 import com.otg.bingo.views.UiState
 import com.otg.bingo.views.toUIState
 import kotlinx.coroutines.delay
@@ -178,6 +180,7 @@ fun LeaderboardUserRow(
     onDeltaDismissed: () -> Unit = {},
     onClick: () -> Unit = {},
 ) {
+    val dividerColor = MaterialTheme.colorScheme.outlineVariant
     Box {
         Row(
             modifier =
@@ -186,7 +189,7 @@ fun LeaderboardUserRow(
                     .clickable { onClick() }
                     .drawBehind {
                         drawLine(
-                            color = Color.LightGray.copy(alpha = 0.4f),
+                            color = dividerColor,
                             start = Offset(0f, size.height),
                             end = Offset(size.width, size.height),
                             strokeWidth = 1.dp.toPx(),
@@ -198,7 +201,7 @@ fun LeaderboardUserRow(
                 modifier =
                     Modifier
                         .size(30.dp)
-                        .border(1.dp, Color.Black, CircleShape)
+                        .border(1.dp, MaterialTheme.colorScheme.outlineVariant, CircleShape)
                         .clip(CircleShape),
                 model = user.avatarUrl,
                 contentDescription = "${user.username} avatar",
@@ -274,7 +277,7 @@ fun FloatingDeltaLabel(
             modifier
                 .offset { IntOffset(0, yOffset.value.roundToInt()) }
                 .alpha(alpha.value),
-        color = Color(0xFF4CAF50), // green — positive momentum
+        color = if (isSystemInDarkTheme()) PositiveGreen80 else PositiveGreen40,
         style = MaterialTheme.typography.labelSmall,
         fontWeight = FontWeight.Bold,
     )

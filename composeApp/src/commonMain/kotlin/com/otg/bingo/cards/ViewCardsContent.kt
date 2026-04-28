@@ -28,7 +28,6 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
-import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.unit.dp
 import coil3.compose.AsyncImage
 import com.otg.bingo.model.Card
@@ -122,7 +121,7 @@ private fun UserHeader(mode: ViewCardsMode.ViewOther) {
                 modifier =
                     Modifier
                         .size(40.dp)
-                        .border(1.dp, Color.Black, CircleShape)
+                        .border(1.dp, MaterialTheme.colorScheme.outlineVariant, CircleShape)
                         .clip(CircleShape),
                 model = mode.avatarUrl,
                 contentDescription = "${mode.username} avatar",
