@@ -18,9 +18,12 @@ import androidx.compose.material3.SnackbarHostState
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.text.style.TextAlign
@@ -35,10 +38,12 @@ fun ViewCardDialog(
     onClose: () -> Unit,
     onCreateCardSuccess: () -> Unit = {},
     onCardDeleted: () -> Unit = {},
+    onNavigateToLeaderboard: () -> Unit = {},
 ) {
     val snackbarHostState = remember { SnackbarHostState() }
     val viewCardViewModel = LocalAppComponent.current.viewCardViewModel
     val gameThemeName by viewCardViewModel.gameThemeName.collectAsState()
+    var showBingoCelebration by remember { mutableStateOf(false) }
 
     Dialog(
         onDismissRequest = onClose,
@@ -65,6 +70,7 @@ fun ViewCardDialog(
                         onClose,
                         onCreateCardSuccess,
                         onCardDeleted,
+                        onBingoAchieved = { showBingoCelebration = true },
                         snackbarHostState = snackbarHostState,
                         modifier = Modifier.padding(top = 48.dp),
                     )
@@ -89,6 +95,16 @@ fun ViewCardDialog(
                                 contentDescription = "Close",
                             )
                         }
+                    }
+                    if (showBingoCelebration) {
+                        BingoCelebrationOverlay(
+                            onNavigateToLeaderboard = {
+                                showBingoCelebration = false
+                                onNavigateToLeaderboard()
+                            },
+                            onDismiss = { showBingoCelebration = false },
+                            modifier = Modifier.matchParentSize(),
+                        )
                     }
                 }
             }
