@@ -56,6 +56,16 @@ class BingoRepositoryImpl(
         }
     }
 
+    override suspend fun getCard(cardId: Int): Result<Card> {
+        val response = httpClient.get("${SUPABASE_HOST}/rest/v1/Card?select=id,created_at,GameTheme(*)&id=eq.$cardId")
+        if (!response.isSuccess()) return Result.failure(Exception("GET card failed"))
+        return response
+            .body<List<Card>>()
+            .firstOrNull()
+            ?.let { Result.success(it) }
+            ?: Result.failure(Exception("Card not found"))
+    }
+
     override suspend fun getCardTilesForCard(cardId: Int): Result<List<CardTile>> {
         val cardResponse =
             httpClient.get("${SUPABASE_HOST}/rest/v1/Card?select=id,created_at,GameTheme(*)&id=eq.$cardId")

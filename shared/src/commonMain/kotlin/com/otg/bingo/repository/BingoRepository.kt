@@ -14,6 +14,8 @@ interface BingoRepository {
 
     suspend fun saveCard(gameThemeId: Int): Result<Unit>
 
+    suspend fun getCard(cardId: Int): Result<Card>
+
     suspend fun getCardTilesForCard(cardId: Int): Result<List<CardTile>>
 
     suspend fun getCardOwnerInfo(cardId: Int): Result<CardOwnerInfo>
