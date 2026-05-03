@@ -35,6 +35,7 @@ import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.SnackbarHostState
+import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
@@ -170,16 +171,6 @@ fun ViewCardContent(
             }
         } else {
             Column(modifier = Modifier.wrapContentSize()) {
-                if (mode is ViewCardMode.Create) {
-                    Text(
-                        text = mode.gameTheme.name,
-                        style = MaterialTheme.typography.titleLarge,
-                        modifier =
-                            Modifier
-                                .align(Alignment.CenterHorizontally)
-                                .padding(top = 16.dp, bottom = 4.dp),
-                    )
-                }
                 if (mode is ViewCardMode.ViewOther) {
                     CardOwnerHeader(
                         username = cardOwnerInfo?.username,
@@ -395,38 +386,41 @@ fun CardTileItem(
     onLongClick: () -> Unit = {},
 ) {
     val backgroundColor =
-        if (isSelected) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.surface
+        if (isSelected) MaterialTheme.colorScheme.primaryContainer else MaterialTheme.colorScheme.surface
     val contentColor =
-        if (isSelected) MaterialTheme.colorScheme.onPrimary else MaterialTheme.colorScheme.onSurface
+        if (isSelected) MaterialTheme.colorScheme.onPrimaryContainer else MaterialTheme.colorScheme.onSurface
 
     Box(modifier = Modifier.aspectRatio(1f)) {
-        Column(
-            modifier =
-                Modifier
-                    .matchParentSize()
-                    .background(backgroundColor, MaterialTheme.shapes.medium)
-                    .border(
-                        width = 1.dp,
-                        color = MaterialTheme.colorScheme.outline,
-                        shape = MaterialTheme.shapes.medium,
-                    ).combinedClickable(onClick = onClick, onLongClick = onLongClick),
-            verticalArrangement = Arrangement.Center,
-            horizontalAlignment = Alignment.CenterHorizontally,
+        Surface(
+            modifier = Modifier.matchParentSize(),
+            shape = MaterialTheme.shapes.medium,
+            color = backgroundColor,
+            contentColor = contentColor,
+            shadowElevation = 4.dp,
         ) {
-            Icon(
-                modifier = Modifier.size(40.dp),
-                painter = tile.toIcon().toPainter(),
-                contentDescription = tile.tileName,
-                tint = contentColor,
-            )
-            Text(
-                text = tile.tileName,
-                style = MaterialTheme.typography.labelSmall,
-                color = contentColor,
-                modifier = Modifier.padding(top = 8.dp),
-                textAlign = TextAlign.Center,
-                maxLines = 2,
-            )
+            Column(
+                modifier =
+                    Modifier
+                        .matchParentSize()
+                        .combinedClickable(onClick = onClick, onLongClick = onLongClick),
+                verticalArrangement = Arrangement.Center,
+                horizontalAlignment = Alignment.CenterHorizontally,
+            ) {
+                Icon(
+                    modifier = Modifier.size(40.dp),
+                    painter = tile.toIcon().toPainter(),
+                    contentDescription = tile.tileName,
+                    tint = contentColor,
+                )
+                Text(
+                    text = tile.tileName,
+                    style = MaterialTheme.typography.labelSmall,
+                    color = contentColor,
+                    modifier = Modifier.padding(top = 8.dp),
+                    textAlign = TextAlign.Center,
+                    maxLines = 2,
+                )
+            }
         }
         when (uploadState) {
             is ViewCardViewModel.TileUploadState.Loading ->
