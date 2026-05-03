@@ -1,7 +1,10 @@
 package com.otg.bingo.viewcard
 
 import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.width
@@ -13,13 +16,18 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.SnackbarHost
 import androidx.compose.material3.SnackbarHostState
 import androidx.compose.material3.Surface
+import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.collectAsState
+import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.window.Dialog
 import androidx.compose.ui.window.DialogProperties
+import com.otg.bingo.di.LocalAppComponent
 
 @Composable
 fun ViewCardDialog(
@@ -29,6 +37,8 @@ fun ViewCardDialog(
     onCardDeleted: () -> Unit = {},
 ) {
     val snackbarHostState = remember { SnackbarHostState() }
+    val viewCardViewModel = LocalAppComponent.current.viewCardViewModel
+    val gameThemeName by viewCardViewModel.gameThemeName.collectAsState()
 
     Dialog(
         onDismissRequest = onClose,
@@ -58,14 +68,27 @@ fun ViewCardDialog(
                         snackbarHostState = snackbarHostState,
                         modifier = Modifier.padding(top = 48.dp),
                     )
-                    IconButton(
-                        onClick = onClose,
-                        modifier = Modifier.align(Alignment.TopEnd),
+                    Row(
+                        modifier =
+                            Modifier
+                                .fillMaxWidth()
+                                .align(Alignment.TopStart)
+                                .height(48.dp),
+                        verticalAlignment = Alignment.CenterVertically,
                     ) {
-                        Icon(
-                            imageVector = Icons.Filled.Close,
-                            contentDescription = "Close",
+                        Spacer(Modifier.width(48.dp))
+                        Text(
+                            text = gameThemeName ?: "",
+                            style = MaterialTheme.typography.titleMedium,
+                            modifier = Modifier.weight(1f),
+                            textAlign = TextAlign.Center,
                         )
+                        IconButton(onClick = onClose) {
+                            Icon(
+                                imageVector = Icons.Filled.Close,
+                                contentDescription = "Close",
+                            )
+                        }
                     }
                 }
             }

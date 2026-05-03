@@ -65,6 +65,9 @@ class ViewCardViewModel(
     private val _cardOwnerInfo = MutableStateFlow<CardOwnerInfo?>(null)
     val cardOwnerInfo: StateFlow<CardOwnerInfo?> = _cardOwnerInfo.asStateFlow()
 
+    private val _gameThemeName = MutableStateFlow<String?>(null)
+    val gameThemeName: StateFlow<String?> = _gameThemeName.asStateFlow()
+
     // TODO can we inject?
     fun isEditable(mode: ViewCardMode) = mode is ViewCardMode.ViewOwn
 
@@ -74,8 +77,10 @@ class ViewCardViewModel(
         _completedIndices.value = emptySet()
         _tileUploadState.value = emptyMap()
         _cardOwnerInfo.value = null
+        _gameThemeName.value = null
         return when (mode) {
             is ViewCardMode.Create -> {
+                _gameThemeName.value = mode.gameTheme.name
                 repository
                     .hasIncompleteCardForTheme(mode.gameTheme.id)
                     .onSuccess { _hasExistingIncompleteCard.value = it }
@@ -83,12 +88,14 @@ class ViewCardViewModel(
             }
 
             is ViewCardMode.ViewOwn -> {
+                repository.getCard(mode.cardId).onSuccess { _gameThemeName.value = it.gameTheme.name }
                 val tilesResult = repository.getCardTilesForCard(mode.cardId)
                 loadCompletedTilesWithMedia(mode.cardId)
                 tilesResult
             }
 
             is ViewCardMode.ViewOther -> {
+                repository.getCard(mode.cardId).onSuccess { _gameThemeName.value = it.gameTheme.name }
                 val tilesResult = repository.getCardTilesForCard(mode.cardId)
                 loadCompletedTilesWithMedia(mode.cardId)
                 repository.getCardOwnerInfo(mode.cardId).onSuccess { _cardOwnerInfo.value = it }
