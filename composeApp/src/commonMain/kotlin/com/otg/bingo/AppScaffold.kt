@@ -104,7 +104,10 @@ fun AppScaffold(viewModel: AppScaffoldViewModel = LocalAppComponent.current.appS
                         onGameThemeSelected = { theme -> createCardGameTheme = theme },
                     )
 
-                Screen.MyCards -> MyCardsScreen()
+                Screen.MyCards ->
+                    MyCardsScreen(
+                        onNavigateToLeaderboard = { currentScreen = Screen.Leaderboard },
+                    )
                 Screen.Leaderboard -> LeaderboardScreen()
             }
         }

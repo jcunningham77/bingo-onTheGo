@@ -46,7 +46,10 @@ import kotlin.time.Duration.Companion.seconds
 import kotlin.time.Instant
 
 @Composable
-fun MyCardsScreen(viewCardsViewModel: ViewCardsViewModel = LocalAppComponent.current.viewCardsViewModel) {
+fun MyCardsScreen(
+    onNavigateToLeaderboard: () -> Unit = {},
+    viewCardsViewModel: ViewCardsViewModel = LocalAppComponent.current.viewCardsViewModel,
+) {
     var viewingCardId by remember { mutableStateOf<Int?>(null) }
     var refreshKey by remember { mutableStateOf(0) }
 
@@ -57,6 +60,10 @@ fun MyCardsScreen(viewCardsViewModel: ViewCardsViewModel = LocalAppComponent.cur
             onCardDeleted = {
                 viewingCardId = null
                 refreshKey++
+            },
+            onNavigateToLeaderboard = {
+                viewingCardId = null
+                onNavigateToLeaderboard()
             },
         )
     }

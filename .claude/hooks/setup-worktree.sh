@@ -15,8 +15,12 @@ worktree_path="$project_dir/.claude/worktrees/$worktree_name"
 # so we can't use it as the source for gitignored config files).
 main_worktree=$(git -C "$project_dir" worktree list --porcelain | grep '^worktree ' | head -1 | awk '{print $2}')
 
-# Create the git worktree on a new branch
-git -C "$project_dir" worktree add "$worktree_path" -b "$worktree_name" HEAD >&2
+# Create the git worktree on a new branch (idempotent: skip if it already exists)
+if [ -d "$worktree_path" ]; then
+  echo "setup-worktree: worktree already exists at $worktree_path, skipping git worktree add" >&2
+else
+  git -C "$project_dir" worktree add "$worktree_path" -b "$worktree_name" HEAD >&2
+fi
 
 copy_if_exists() {
   local src="$1"

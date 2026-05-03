@@ -71,6 +71,7 @@ fun ViewCardContent(
     onClose: () -> Unit,
     onCreateCardSuccess: () -> Unit = {},
     onCardDeleted: () -> Unit = {},
+    onBingoAchieved: () -> Unit = {},
     snackbarHostState: SnackbarHostState = remember { SnackbarHostState() },
     modifier: Modifier = Modifier,
     viewCardViewModel: ViewCardViewModel = LocalAppComponent.current.viewCardViewModel,
@@ -116,7 +117,7 @@ fun ViewCardContent(
                         snackbarHostState.showSnackbar(event.message)
 
                     is ViewCardViewModel.ViewCardUiEvent.BingoAchieved ->
-                        snackbarHostState.showSnackbar("Bingo!")
+                        onBingoAchieved()
 
                     is ViewCardViewModel.ViewCardUiEvent.CardDeleted -> onCardDeleted()
                 }
