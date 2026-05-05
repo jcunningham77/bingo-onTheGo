@@ -21,12 +21,15 @@ jobs:
           echo "google.web.client.id=${{ secrets.GOOGLE_WEB_CLIENT_ID }}" >> local.properties
 
       - name: Inject iOS secrets into Secrets.xcconfig
+        env:
+          SUPABASE_URL: ${{ secrets.SUPABASE_URL }}
+          SUPABASE_ANON_KEY: ${{ secrets.SUPABASE_ANON_KEY }}
+          GOOGLE_WEB_CLIENT_ID: ${{ secrets.GOOGLE_WEB_CLIENT_ID }}
         run: |
-          cat > iosApp/Configuration/Secrets.xcconfig << 'EOF'
-          SUPABASE_URL=$(echo "${{ secrets.SUPABASE_URL }}" | sed 's|://|:/$()/|')
-          SUPABASE_ANON_KEY=${{ secrets.SUPABASE_ANON_KEY }}
-          GOOGLE_WEB_CLIENT_ID=${{ secrets.GOOGLE_WEB_CLIENT_ID }}
-          EOF
+          SUPABASE_URL_XCCONFIG=$(echo "$SUPABASE_URL" | sed 's|://|:/$()/|')
+          echo "SUPABASE_URL=$SUPABASE_URL_XCCONFIG" > iosApp/Configuration/Secrets.xcconfig
+          echo "SUPABASE_ANON_KEY=$SUPABASE_ANON_KEY" >> iosApp/Configuration/Secrets.xcconfig
+          echo "GOOGLE_WEB_CLIENT_ID=$GOOGLE_WEB_CLIENT_ID" >> iosApp/Configuration/Secrets.xcconfig
 
       - name: Set up JDK 17
         uses: actions/setup-java@v4
