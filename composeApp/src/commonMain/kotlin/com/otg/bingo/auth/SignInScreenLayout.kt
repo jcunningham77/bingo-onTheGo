@@ -51,6 +51,17 @@ private val shineSpecs =
     )
 
 private object WaveBottomShape : Shape {
+    // Y positions as fractions of box height (larger value = lower on screen).
+    // See sign-in screen diagram for point numbering:
+    //   1=leftCubitLeftEdge  2=leftCubitWaveDepth  3=leftCubitRightEdge
+    //   4=rightCubitLeftEdge 5=rightCubitWaveDepth 6=rightCubitRightEdge
+    private val leftCubitLeftEdge = 0.80f
+    private val leftCubitWaveDepth = 0.80f
+    private val leftCubitRightEdge = 0.80f
+    private val rightCubitLeftEdge = 0.80f
+    private val rightCubitWaveDepth = 0.80f
+    private val rightCubitRightEdge = 0.50f
+
     override fun createOutline(
         size: Size,
         layoutDirection: LayoutDirection,
@@ -58,26 +69,26 @@ private object WaveBottomShape : Shape {
     ): Outline {
         val path =
             Path().apply {
-                val edgeY = size.height * 0.68f
-                val waveDepth = size.height * .8f
                 moveTo(0f, 0f)
                 lineTo(size.width, 0f)
-                lineTo(size.width, edgeY)
+                lineTo(size.width, size.height * rightCubitRightEdge)
+                // Right cubic: right edge → centre
                 cubicTo(
                     size.width,
                     size.height * 1.0f,
                     size.width * 0.65f,
-                    waveDepth,
+                    size.height * rightCubitWaveDepth,
                     size.width * 0.5f,
-                    waveDepth,
+                    size.height * rightCubitLeftEdge,
                 )
+                // Left cubic: centre → left edge
                 cubicTo(
                     size.width * 0.35f,
-                    waveDepth,
+                    size.height * leftCubitRightEdge,
                     0f,
-                    size.height * 1.0f,
+                    size.height * leftCubitWaveDepth,
                     0f,
-                    edgeY,
+                    size.height * leftCubitLeftEdge,
                 )
                 close()
             }
