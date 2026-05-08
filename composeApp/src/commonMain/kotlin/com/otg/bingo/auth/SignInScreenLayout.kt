@@ -56,10 +56,10 @@ private object WaveBottomShape : Shape {
     //   1=leftCubitLeftEdge  2=leftCubitWaveDepth  3=leftCubitRightEdge
     //   4=rightCubitLeftEdge 5=rightCubitWaveDepth 6=rightCubitRightEdge
     private val leftCubitLeftEdge = 0.80f
-    private val leftCubitWaveDepth = 0.80f
+    private val leftCubitWaveDepth = 0.90f
     private val leftCubitRightEdge = 0.80f
     private val rightCubitLeftEdge = 0.80f
-    private val rightCubitWaveDepth = 0.80f
+    private val rightCubitWaveDepth = 0.70f
     private val rightCubitRightEdge = 0.50f
 
     override fun createOutline(
@@ -83,9 +83,9 @@ private object WaveBottomShape : Shape {
                 )
                 // Left cubic: centre → left edge
                 cubicTo(
-                    size.width * 0.35f,
+                    size.width * 0.50f,
                     size.height * leftCubitRightEdge,
-                    0f,
+                    size.width * 0.35f,
                     size.height * leftCubitWaveDepth,
                     0f,
                     size.height * leftCubitLeftEdge,
@@ -103,7 +103,7 @@ fun SignInScreenLayout(buttons: @Composable ColumnScope.() -> Unit) {
             modifier =
                 Modifier
                     .fillMaxWidth()
-                    .fillMaxHeight(0.44f)
+                    .fillMaxHeight(0.55f)
                     .clip(WaveBottomShape)
                     .background(PrimaryBlue),
             contentAlignment = Alignment.Center,
