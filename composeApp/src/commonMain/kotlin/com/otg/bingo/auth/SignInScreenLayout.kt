@@ -1,5 +1,6 @@
 package com.otg.bingo.auth
 
+import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -9,20 +10,19 @@ import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
-import androidx.compose.foundation.layout.offset
 import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.layout.width
-import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
-import androidx.compose.ui.draw.rotate
+import androidx.compose.ui.geometry.CornerRadius
+import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.Outline
 import androidx.compose.ui.graphics.Path
 import androidx.compose.ui.graphics.Shape
+import androidx.compose.ui.graphics.drawscope.withTransform
 import androidx.compose.ui.unit.Density
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.LayoutDirection
@@ -42,12 +42,12 @@ private data class ShineSpec(
 
 private val shineSpecs =
     listOf(
-        ShineSpec(90.dp, 210.dp, 0.20f, 30f, (-25).dp, (-75).dp),
-        ShineSpec(45.dp, 210.dp, 0.12f, 30f, 58.dp, (-55).dp),
-        ShineSpec(70.dp, 175.dp, 0.10f, 30f, 115.dp, (-25).dp),
-        ShineSpec(35.dp, 155.dp, 0.07f, 30f, 175.dp, (-45).dp),
-        ShineSpec(55.dp, 165.dp, 0.08f, 30f, (-65).dp, 5.dp),
-        ShineSpec(30.dp, 145.dp, 0.05f, 30f, 220.dp, (-5).dp),
+        ShineSpec(38.dp, 500.dp, 0.18f, 28f, (-40).dp, (-100).dp),
+        ShineSpec(22.dp, 500.dp, 0.10f, 28f, 20.dp, (-100).dp),
+        ShineSpec(34.dp, 500.dp, 0.14f, 28f, 80.dp, (-100).dp),
+        ShineSpec(18.dp, 500.dp, 0.08f, 28f, 155.dp, (-100).dp),
+        ShineSpec(42.dp, 500.dp, 0.12f, 28f, 215.dp, (-100).dp),
+        ShineSpec(20.dp, 500.dp, 0.06f, 28f, 285.dp, (-100).dp),
     )
 
 private object WaveBottomShape : Shape {
@@ -58,16 +58,26 @@ private object WaveBottomShape : Shape {
     ): Outline {
         val path =
             Path().apply {
+                val edgeY = size.height * 0.68f
+                val waveDepth = size.height * 1.32f
                 moveTo(0f, 0f)
                 lineTo(size.width, 0f)
-                lineTo(size.width, size.height * 0.72f)
+                lineTo(size.width, edgeY)
                 cubicTo(
-                    size.width * 0.75f,
-                    size.height * 1.38f,
-                    size.width * 0.25f,
-                    size.height * 1.38f,
+                    size.width,
+                    size.height * 1.0f,
+                    size.width * 0.65f,
+                    waveDepth,
+                    size.width * 0.5f,
+                    waveDepth,
+                )
+                cubicTo(
+                    size.width * 0.35f,
+                    waveDepth,
                     0f,
-                    size.height * 0.72f,
+                    size.height * 1.0f,
+                    0f,
+                    edgeY,
                 )
                 close()
             }
@@ -87,19 +97,22 @@ fun SignInScreenLayout(buttons: @Composable ColumnScope.() -> Unit) {
                     .background(PrimaryBlue),
             contentAlignment = Alignment.Center,
         ) {
-            Box(Modifier.fillMaxSize()) {
+            Canvas(modifier = Modifier.fillMaxSize()) {
                 shineSpecs.forEach { spec ->
-                    Box(
-                        modifier =
-                            Modifier
-                                .align(Alignment.TopStart)
-                                .offset(x = spec.offsetX, y = spec.offsetY)
-                                .width(spec.widthDp)
-                                .height(spec.heightDp)
-                                .rotate(spec.rotation)
-                                .clip(RoundedCornerShape(50))
-                                .background(Color.White.copy(alpha = spec.alpha)),
-                    )
+                    val w = spec.widthDp.toPx()
+                    val h = spec.heightDp.toPx()
+                    val ox = spec.offsetX.toPx()
+                    val oy = spec.offsetY.toPx()
+                    withTransform({
+                        rotate(degrees = spec.rotation, pivot = Offset(ox + w / 2f, oy + h / 2f))
+                    }) {
+                        drawRoundRect(
+                            color = Color.White.copy(alpha = spec.alpha),
+                            topLeft = Offset(ox, oy),
+                            size = Size(w, h),
+                            cornerRadius = CornerRadius(w / 2f),
+                        )
+                    }
                 }
             }
             BrandBanner()
