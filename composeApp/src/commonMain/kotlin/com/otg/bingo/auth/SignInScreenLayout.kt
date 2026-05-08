@@ -59,7 +59,7 @@ private object WaveBottomShape : Shape {
         val path =
             Path().apply {
                 val edgeY = size.height * 0.68f
-                val waveDepth = size.height * 1.32f
+                val waveDepth = size.height * .8f
                 moveTo(0f, 0f)
                 lineTo(size.width, 0f)
                 lineTo(size.width, edgeY)
