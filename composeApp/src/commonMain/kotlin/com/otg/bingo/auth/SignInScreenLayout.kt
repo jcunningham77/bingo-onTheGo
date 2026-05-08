@@ -42,12 +42,12 @@ private data class ShineSpec(
 
 private val shineSpecs =
     listOf(
-        ShineSpec(38.dp, 500.dp, 0.18f, 28f, (-40).dp, (-100).dp),
-        ShineSpec(22.dp, 500.dp, 0.10f, 28f, 20.dp, (-100).dp),
-        ShineSpec(34.dp, 500.dp, 0.14f, 28f, 80.dp, (-100).dp),
-        ShineSpec(18.dp, 500.dp, 0.08f, 28f, 155.dp, (-100).dp),
-        ShineSpec(42.dp, 500.dp, 0.12f, 28f, 215.dp, (-100).dp),
-        ShineSpec(20.dp, 500.dp, 0.06f, 28f, 285.dp, (-100).dp),
+        ShineSpec(22.dp, 400.dp, 0.10f, 28f, 20.dp, (-100).dp),
+        ShineSpec(34.dp, 400.dp, 0.14f, 28f, 80.dp, (0).dp),
+        ShineSpec(18.dp, 300.dp, 0.08f, 28f, 155.dp, (-25).dp),
+        ShineSpec(42.dp, 400.dp, 0.12f, 28f, 215.dp, (-50).dp),
+        ShineSpec(20.dp, 300.dp, 0.06f, 28f, 285.dp, (25).dp),
+        ShineSpec(20.dp, 350.dp, 0.06f, 28f, 300.dp, (0).dp),
     )
 
 private object WaveBottomShape : Shape {
