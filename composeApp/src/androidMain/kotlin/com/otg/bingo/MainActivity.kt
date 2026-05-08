@@ -10,10 +10,7 @@ import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
 import androidx.activity.result.contract.ActivityResultContracts
-import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
-import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
@@ -31,7 +28,8 @@ import com.otg.bingo.auth.FacebookOAuthAndroid
 import com.otg.bingo.auth.FacebookSignInButton
 import com.otg.bingo.auth.GoogleIdTokenAndroid
 import com.otg.bingo.auth.GoogleSignInButton
-import com.otg.bingo.navigation.BrandingTopBar
+import com.otg.bingo.auth.SignInButtonSpacer
+import com.otg.bingo.auth.SignInScreenLayout
 import com.otg.bingo.repository.internal.OAuthData
 import com.otg.bingo.repository.internal.OauthProvider
 import com.otg.bingo.util.loggi
@@ -157,47 +155,26 @@ class MainActivity : ComponentActivity() {
 
     fun showSignInScreen() {
         setContent {
-            Scaffold(
-                modifier = Modifier.fillMaxSize(),
-                topBar = { BrandingTopBar() },
-            ) { paddingValues ->
-                Column(
-                    modifier =
-                        Modifier
-                            .fillMaxSize()
-                            .padding(paddingValues),
-                    verticalArrangement = Arrangement.Center,
-                    horizontalAlignment = Alignment.CenterHorizontally,
-                ) {
-                    GoogleSignInButton(
-                        modifier =
-                            Modifier
-                                .height(40.dp)
-                                .fillMaxWidth(.80f),
-                        onClick = {
-                            googleIdToken.beginSignIn(
-                                launcher = oneTapLauncher,
-                                onError = { error -> loggi(" google sign in error: $error") },
-                            )
-                        },
-                    )
-                    Spacer(Modifier.height(16.dp))
-                    FacebookSignInButton(
-                        modifier =
-                            Modifier
-                                .height(40.dp)
-                                .fillMaxWidth(.80f),
-                        onClick = { facebookOAuth.beginSignIn() },
-                    )
-                    Spacer(Modifier.height(16.dp))
-                    EmailSignInButton(
-                        modifier =
-                            Modifier
-                                .height(40.dp)
-                                .fillMaxWidth(.80f),
-                        onClick = { showEmailSignInScreen() },
-                    )
-                }
+            SignInScreenLayout {
+                GoogleSignInButton(
+                    modifier = Modifier.height(48.dp).fillMaxWidth(.80f),
+                    onClick = {
+                        googleIdToken.beginSignIn(
+                            launcher = oneTapLauncher,
+                            onError = { error -> loggi(" google sign in error: $error") },
+                        )
+                    },
+                )
+                SignInButtonSpacer()
+                FacebookSignInButton(
+                    modifier = Modifier.height(48.dp).fillMaxWidth(.80f),
+                    onClick = { facebookOAuth.beginSignIn() },
+                )
+                SignInButtonSpacer()
+                EmailSignInButton(
+                    modifier = Modifier.height(48.dp).fillMaxWidth(.80f),
+                    onClick = { showEmailSignInScreen() },
+                )
             }
         }
     }

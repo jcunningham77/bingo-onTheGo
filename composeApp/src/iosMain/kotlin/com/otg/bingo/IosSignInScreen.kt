@@ -1,26 +1,20 @@
 package com.otg.bingo
 
-import androidx.compose.foundation.layout.Arrangement
-import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.Spacer
-import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
-import androidx.compose.foundation.layout.padding
-import androidx.compose.material3.Scaffold
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
-import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
 import com.otg.bingo.auth.AppleSignInButton
 import com.otg.bingo.auth.EmailSignInButton
 import com.otg.bingo.auth.EmailSignInScreen
 import com.otg.bingo.auth.FacebookSignInButton
-import com.otg.bingo.navigation.BrandingTopBar
+import com.otg.bingo.auth.SignInButtonSpacer
+import com.otg.bingo.auth.SignInScreenLayout
 
 @Composable
 fun IosSignInScreen(
@@ -38,38 +32,20 @@ fun IosSignInScreen(
         return
     }
 
-    Scaffold(
-        modifier = Modifier.fillMaxSize(),
-        topBar = { BrandingTopBar() },
-    ) { paddingValues ->
-        Column(
-            modifier = Modifier.fillMaxSize().padding(paddingValues),
-            verticalArrangement = Arrangement.Center,
-            horizontalAlignment = Alignment.CenterHorizontally,
-        ) {
-            AppleSignInButton(
-                modifier =
-                    Modifier
-                        .height(40.dp)
-                        .fillMaxWidth(.80f),
-                onClick = onAppleSignInRequested,
-            )
-            Spacer(Modifier.height(16.dp))
-            FacebookSignInButton(
-                modifier =
-                    Modifier
-                        .height(40.dp)
-                        .fillMaxWidth(.80f),
-                onClick = onFacebookSignInRequested,
-            )
-            Spacer(Modifier.height(16.dp))
-            EmailSignInButton(
-                modifier =
-                    Modifier
-                        .height(40.dp)
-                        .fillMaxWidth(.80f),
-                onClick = { showEmailSignIn = true },
-            )
-        }
+    SignInScreenLayout {
+        AppleSignInButton(
+            modifier = Modifier.height(48.dp).fillMaxWidth(.80f),
+            onClick = onAppleSignInRequested,
+        )
+        SignInButtonSpacer()
+        FacebookSignInButton(
+            modifier = Modifier.height(48.dp).fillMaxWidth(.80f),
+            onClick = onFacebookSignInRequested,
+        )
+        SignInButtonSpacer()
+        EmailSignInButton(
+            modifier = Modifier.height(48.dp).fillMaxWidth(.80f),
+            onClick = { showEmailSignIn = true },
+        )
     }
 }
