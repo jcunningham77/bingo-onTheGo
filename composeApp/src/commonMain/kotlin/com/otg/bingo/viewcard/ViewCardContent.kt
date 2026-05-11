@@ -26,8 +26,7 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.layout.wrapContentSize
 import androidx.compose.foundation.shape.CircleShape
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.filled.CameraAlt
+import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
@@ -49,6 +48,7 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import coil3.compose.AsyncImage
@@ -434,14 +434,20 @@ fun CardTileItem(
                     strokeWidth = 2.dp,
                 )
             is ViewCardViewModel.TileUploadState.Done ->
-                Icon(
-                    imageVector = Icons.Default.CameraAlt,
-                    contentDescription = "Photo attached",
+                AsyncImage(
+                    model = uploadState.publicUrl,
+                    contentDescription = "Photo proof",
+                    contentScale = ContentScale.Crop,
                     modifier =
                         Modifier
-                            .size(16.dp)
-                            .align(Alignment.TopEnd),
-                    tint = if (isSelected) contentColor else MaterialTheme.colorScheme.primary,
+                            .size(36.dp)
+                            .clip(RoundedCornerShape(4.dp))
+                            .align(Alignment.TopEnd)
+                            .border(
+                                1.dp,
+                                MaterialTheme.colorScheme.outline.copy(alpha = 0.5f),
+                                RoundedCornerShape(4.dp),
+                            ),
                 )
             null -> Unit
         }
