@@ -13,6 +13,7 @@ import androidx.compose.animation.togetherWith
 import androidx.compose.foundation.ExperimentalFoundationApi
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
+import androidx.compose.foundation.clickable
 import androidx.compose.foundation.combinedClickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -20,13 +21,13 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.aspectRatio
+import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.layout.wrapContentSize
 import androidx.compose.foundation.shape.CircleShape
-import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
@@ -390,6 +391,8 @@ fun CardTileItem(
         if (isSelected) MaterialTheme.colorScheme.primaryContainer else MaterialTheme.colorScheme.surface
     val contentColor =
         if (isSelected) MaterialTheme.colorScheme.onPrimaryContainer else MaterialTheme.colorScheme.onSurface
+    val hasPhoto = uploadState is ViewCardViewModel.TileUploadState.Done
+    var showFullScreenPhoto by remember { mutableStateOf(false) }
 
     Box(modifier = Modifier.aspectRatio(1f)) {
         Surface(
@@ -404,20 +407,26 @@ fun CardTileItem(
                     Modifier
                         .matchParentSize()
                         .combinedClickable(onClick = onClick, onLongClick = onLongClick),
-                verticalArrangement = Arrangement.Center,
+                verticalArrangement = if (hasPhoto) Arrangement.Bottom else Arrangement.Center,
                 horizontalAlignment = Alignment.CenterHorizontally,
             ) {
-                Icon(
-                    modifier = Modifier.size(40.dp),
-                    painter = tile.toIcon().toPainter(),
-                    contentDescription = tile.tileName,
-                    tint = contentColor,
-                )
+                if (!hasPhoto) {
+                    Icon(
+                        modifier = Modifier.size(40.dp),
+                        painter = tile.toIcon().toPainter(),
+                        contentDescription = tile.tileName,
+                        tint = contentColor,
+                    )
+                }
                 Text(
                     text = tile.tileName,
                     style = MaterialTheme.typography.labelSmall,
                     color = contentColor,
-                    modifier = Modifier.padding(top = 8.dp),
+                    modifier =
+                        Modifier.padding(
+                            top = if (hasPhoto) 0.dp else 8.dp,
+                            bottom = if (hasPhoto) 4.dp else 0.dp,
+                        ),
                     textAlign = TextAlign.Center,
                     maxLines = 2,
                 )
@@ -440,16 +449,33 @@ fun CardTileItem(
                     contentScale = ContentScale.Crop,
                     modifier =
                         Modifier
-                            .size(36.dp)
-                            .clip(RoundedCornerShape(4.dp))
-                            .align(Alignment.TopEnd)
-                            .border(
-                                1.dp,
-                                MaterialTheme.colorScheme.outline.copy(alpha = 0.5f),
-                                RoundedCornerShape(4.dp),
-                            ),
+                            .fillMaxWidth()
+                            .fillMaxHeight(0.667f)
+                            .padding(3.dp)
+                            .clip(MaterialTheme.shapes.medium)
+                            .align(Alignment.TopCenter)
+                            .clickable { showFullScreenPhoto = true },
                 )
             null -> Unit
         }
+    }
+
+    if (showFullScreenPhoto && uploadState is ViewCardViewModel.TileUploadState.Done) {
+        AlertDialog(
+            onDismissRequest = { showFullScreenPhoto = false },
+            confirmButton = {
+                TextButton(onClick = { showFullScreenPhoto = false }) {
+                    Text("Close")
+                }
+            },
+            text = {
+                AsyncImage(
+                    model = uploadState.publicUrl,
+                    contentDescription = "Photo proof",
+                    contentScale = ContentScale.Fit,
+                    modifier = Modifier.fillMaxWidth(),
+                )
+            },
+        )
     }
 }
