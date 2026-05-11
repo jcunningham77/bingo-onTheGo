@@ -12,6 +12,7 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.statusBarsPadding
+import androidx.compose.material3.MaterialTheme
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -28,7 +29,7 @@ import androidx.compose.ui.unit.Density
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.LayoutDirection
 import androidx.compose.ui.unit.dp
-import com.otg.bingo.navigation.BrandBanner
+import com.otg.bingo.navigation.BrandBannerStackedText
 
 private val PrimaryBlue = Color(0xFF0061A4)
 
@@ -128,10 +129,10 @@ fun SignInScreenLayout(buttons: @Composable ColumnScope.() -> Unit) {
                 }
             }
             Box(
-                modifier = Modifier.fillMaxSize().statusBarsPadding(),
+                modifier = Modifier.fillMaxSize().statusBarsPadding().padding(horizontal = 10.dp),
                 contentAlignment = Alignment.Center,
             ) {
-                BrandBanner()
+                BrandBannerStackedText(MaterialTheme.colorScheme.onPrimary)
             }
         }
 
