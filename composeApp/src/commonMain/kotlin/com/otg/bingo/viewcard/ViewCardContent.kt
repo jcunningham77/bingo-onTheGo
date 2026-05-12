@@ -20,14 +20,14 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.aspectRatio
+import androidx.compose.foundation.layout.fillMaxHeight
+import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.layout.wrapContentSize
 import androidx.compose.foundation.shape.CircleShape
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.filled.CameraAlt
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
@@ -49,6 +49,7 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import coil3.compose.AsyncImage
@@ -226,16 +227,28 @@ fun ViewCardContent(
                         }
                     }
                 } else if (mode is ViewCardMode.ViewOwn && tiles != null) {
-                    Button(
+                    Text(
+                        text = "Long-press a tile to upload photo proof!",
+                        style = MaterialTheme.typography.bodySmall,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                        textAlign = TextAlign.Center,
+                        modifier =
+                            Modifier
+                                .align(Alignment.CenterHorizontally)
+                                .padding(horizontal = 24.dp, vertical = 4.dp),
+                    )
+                    TextButton(
                         modifier = Modifier.align(Alignment.CenterHorizontally),
                         colors =
-                            ButtonDefaults.buttonColors(
-                                containerColor = MaterialTheme.colorScheme.errorContainer,
-                                contentColor = MaterialTheme.colorScheme.onErrorContainer,
+                            ButtonDefaults.textButtonColors(
+                                contentColor = MaterialTheme.colorScheme.error,
                             ),
                         onClick = { showDeleteConfirmation = true },
                     ) {
-                        Text("Delete card")
+                        Text(
+                            "Delete card",
+                            style = MaterialTheme.typography.labelSmall,
+                        )
                     }
                 }
             }
@@ -390,6 +403,8 @@ fun CardTileItem(
         if (isSelected) MaterialTheme.colorScheme.primaryContainer else MaterialTheme.colorScheme.surface
     val contentColor =
         if (isSelected) MaterialTheme.colorScheme.onPrimaryContainer else MaterialTheme.colorScheme.onSurface
+    val hasPhoto = uploadState is ViewCardViewModel.TileUploadState.Done
+    var showFullScreenPhoto by remember { mutableStateOf(false) }
 
     Box(modifier = Modifier.aspectRatio(1f)) {
         Surface(
@@ -404,20 +419,26 @@ fun CardTileItem(
                     Modifier
                         .matchParentSize()
                         .combinedClickable(onClick = onClick, onLongClick = onLongClick),
-                verticalArrangement = Arrangement.Center,
+                verticalArrangement = if (hasPhoto) Arrangement.Bottom else Arrangement.Center,
                 horizontalAlignment = Alignment.CenterHorizontally,
             ) {
-                Icon(
-                    modifier = Modifier.size(40.dp),
-                    painter = tile.toIcon().toPainter(),
-                    contentDescription = tile.tileName,
-                    tint = contentColor,
-                )
+                if (!hasPhoto) {
+                    Icon(
+                        modifier = Modifier.size(40.dp),
+                        painter = tile.toIcon().toPainter(),
+                        contentDescription = tile.tileName,
+                        tint = contentColor,
+                    )
+                }
                 Text(
                     text = tile.tileName,
                     style = MaterialTheme.typography.labelSmall,
                     color = contentColor,
-                    modifier = Modifier.padding(top = 8.dp),
+                    modifier =
+                        Modifier.padding(
+                            top = if (hasPhoto) 0.dp else 8.dp,
+                            bottom = if (hasPhoto) 4.dp else 0.dp,
+                        ),
                     textAlign = TextAlign.Center,
                     maxLines = 2,
                 )
@@ -428,22 +449,47 @@ fun CardTileItem(
                 CircularProgressIndicator(
                     modifier =
                         Modifier
-                            .size(16.dp)
-                            .align(Alignment.TopEnd)
-                            .padding(2.dp),
-                    strokeWidth = 2.dp,
+                            .fillMaxSize(0.72f)
+                            .align(Alignment.Center),
+                    strokeWidth = 4.dp,
                 )
             is ViewCardViewModel.TileUploadState.Done ->
-                Icon(
-                    imageVector = Icons.Default.CameraAlt,
-                    contentDescription = "Photo attached",
+                AsyncImage(
+                    model = uploadState.publicUrl,
+                    contentDescription = "Photo proof",
+                    contentScale = ContentScale.Crop,
                     modifier =
                         Modifier
-                            .size(16.dp)
-                            .align(Alignment.TopEnd),
-                    tint = if (isSelected) contentColor else MaterialTheme.colorScheme.primary,
+                            .fillMaxWidth()
+                            .fillMaxHeight(0.667f)
+                            .padding(3.dp)
+                            .clip(MaterialTheme.shapes.medium)
+                            .align(Alignment.TopCenter)
+                            .combinedClickable(
+                                onClick = { showFullScreenPhoto = true },
+                                onLongClick = onLongClick,
+                            ),
                 )
             null -> Unit
         }
+    }
+
+    if (showFullScreenPhoto && uploadState is ViewCardViewModel.TileUploadState.Done) {
+        AlertDialog(
+            onDismissRequest = { showFullScreenPhoto = false },
+            confirmButton = {
+                TextButton(onClick = { showFullScreenPhoto = false }) {
+                    Text("Close")
+                }
+            },
+            text = {
+                AsyncImage(
+                    model = uploadState.publicUrl,
+                    contentDescription = "Photo proof",
+                    contentScale = ContentScale.Fit,
+                    modifier = Modifier.fillMaxWidth(),
+                )
+            },
+        )
     }
 }
