@@ -186,6 +186,7 @@ class BingoRepositoryImpl(
     }
 
     @OptIn(ExperimentalCoroutinesApi::class)
+    // TODO add realtime updates
     override fun myCards(): Flow<Result<List<Card>>> {
         // FIXME we get infinite retry on 400
         return authRepository
