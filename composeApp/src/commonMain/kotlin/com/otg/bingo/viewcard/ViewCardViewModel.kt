@@ -32,6 +32,19 @@ class ViewCardViewModel(
         bytes: ByteArray,
     ) {
         _tileUploadState.value += (tileIndex to TileUploadState.Loading)
+
+        // Ensure a CompletedTiles row exists before we PATCH it with the media id.
+        val alreadyCompleted = tileIndex in _completedIndices.value
+        if (!alreadyCompleted) {
+            val completeResult = repository.setTileCompleted(cardId, tileIndex, true)
+            if (completeResult.isFailure) {
+                _tileUploadState.value -= tileIndex
+                _events.tryEmit(ViewCardUiEvent.ErrorMessage("Failed to mark tile complete"))
+                return
+            }
+            _completedIndices.value = _completedIndices.value + tileIndex
+        }
+
         val uploadResult =
             mediaRepository.uploadMedia(
                 bytes = bytes,
@@ -43,6 +56,14 @@ class ViewCardViewModel(
                 val attachResult = mediaRepository.attachMediaToTile(cardId, tileIndex, mediaRecord.id)
                 if (attachResult.isSuccess) {
                     _tileUploadState.value += (tileIndex to TileUploadState.Done(mediaRecord.publicUrl))
+                    // Check for bingo if this long-press was also the completing action.
+                    if (!alreadyCompleted) {
+                        repository
+                            .getCardCompleted(cardId)
+                            .onSuccess { isComplete ->
+                                if (isComplete) _events.tryEmit(ViewCardUiEvent.BingoAchieved)
+                            }
+                    }
                 } else {
                     _tileUploadState.value -= tileIndex
                     _events.tryEmit(ViewCardUiEvent.ErrorMessage("Failed to attach photo"))
