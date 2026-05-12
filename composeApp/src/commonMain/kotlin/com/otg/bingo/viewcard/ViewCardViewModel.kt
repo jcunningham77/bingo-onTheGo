@@ -31,7 +31,7 @@ class ViewCardViewModel(
         tileIndex: Int,
         bytes: ByteArray,
     ) {
-        _tileUploadState.value = _tileUploadState.value + (tileIndex to TileUploadState.Loading)
+        _tileUploadState.value += (tileIndex to TileUploadState.Loading)
         val uploadResult =
             mediaRepository.uploadMedia(
                 bytes = bytes,
@@ -42,15 +42,14 @@ class ViewCardViewModel(
             onSuccess = { mediaRecord ->
                 val attachResult = mediaRepository.attachMediaToTile(cardId, tileIndex, mediaRecord.id)
                 if (attachResult.isSuccess) {
-                    _tileUploadState.value = _tileUploadState.value +
-                        (tileIndex to TileUploadState.Done(mediaRecord.publicUrl))
+                    _tileUploadState.value += (tileIndex to TileUploadState.Done(mediaRecord.publicUrl))
                 } else {
-                    _tileUploadState.value = _tileUploadState.value - tileIndex
+                    _tileUploadState.value -= tileIndex
                     _events.tryEmit(ViewCardUiEvent.ErrorMessage("Failed to attach photo"))
                 }
             },
             onFailure = {
-                _tileUploadState.value = _tileUploadState.value - tileIndex
+                _tileUploadState.value -= tileIndex
                 _events.tryEmit(ViewCardUiEvent.ErrorMessage("Photo upload failed, please try again"))
             },
         )
