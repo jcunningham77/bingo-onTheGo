@@ -13,7 +13,6 @@ import androidx.compose.animation.togetherWith
 import androidx.compose.foundation.ExperimentalFoundationApi
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
-import androidx.compose.foundation.clickable
 import androidx.compose.foundation.combinedClickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -454,7 +453,10 @@ fun CardTileItem(
                             .padding(3.dp)
                             .clip(MaterialTheme.shapes.medium)
                             .align(Alignment.TopCenter)
-                            .clickable { showFullScreenPhoto = true },
+                            .combinedClickable(
+                                onClick = { showFullScreenPhoto = true },
+                                onLongClick = onLongClick,
+                            ),
                 )
             null -> Unit
         }
