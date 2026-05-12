@@ -21,6 +21,7 @@ import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.aspectRatio
 import androidx.compose.foundation.layout.fillMaxHeight
+import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
@@ -448,10 +449,9 @@ fun CardTileItem(
                 CircularProgressIndicator(
                     modifier =
                         Modifier
-                            .size(16.dp)
-                            .align(Alignment.TopEnd)
-                            .padding(2.dp),
-                    strokeWidth = 2.dp,
+                            .fillMaxSize(0.72f)
+                            .align(Alignment.Center),
+                    strokeWidth = 4.dp,
                 )
             is ViewCardViewModel.TileUploadState.Done ->
                 AsyncImage(
