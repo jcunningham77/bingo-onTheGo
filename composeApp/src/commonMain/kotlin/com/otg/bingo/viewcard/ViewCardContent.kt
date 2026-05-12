@@ -226,16 +226,28 @@ fun ViewCardContent(
                         }
                     }
                 } else if (mode is ViewCardMode.ViewOwn && tiles != null) {
-                    Button(
+                    Text(
+                        text = "Long-press a tile to upload photo proof!",
+                        style = MaterialTheme.typography.bodySmall,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                        textAlign = TextAlign.Center,
+                        modifier =
+                            Modifier
+                                .align(Alignment.CenterHorizontally)
+                                .padding(horizontal = 24.dp, vertical = 4.dp),
+                    )
+                    TextButton(
                         modifier = Modifier.align(Alignment.CenterHorizontally),
                         colors =
-                            ButtonDefaults.buttonColors(
-                                containerColor = MaterialTheme.colorScheme.errorContainer,
-                                contentColor = MaterialTheme.colorScheme.onErrorContainer,
+                            ButtonDefaults.textButtonColors(
+                                contentColor = MaterialTheme.colorScheme.error,
                             ),
                         onClick = { showDeleteConfirmation = true },
                     ) {
-                        Text("Delete card")
+                        Text(
+                            "Delete card",
+                            style = MaterialTheme.typography.labelSmall,
+                        )
                     }
                 }
             }
