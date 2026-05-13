@@ -1,0 +1,18 @@
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="24dp"
+    android:height="24dp"
+    android:viewportWidth="24"
+    android:viewportHeight="24">
+    <!-- sign board -->
+    <path android:fillColor="#000000" android:pathData="M1,4 L23,4 L23,18 L1,18 Z"/>
+    <!-- sign text lines (white) -->
+    <path android:fillColor="#FFFFFF" android:pathData="M3,7 L11,7 L11,9 L3,9 Z"/>
+    <path android:fillColor="#FFFFFF" android:pathData="M13,7 L21,7 L21,9 L13,9 Z"/>
+    <path android:fillColor="#FFFFFF" android:pathData="M3,11 L21,11 L21,13 L3,13 Z"/>
+    <path android:fillColor="#FFFFFF" android:pathData="M4,14 L20,14 L20,16 L4,16 Z"/>
+    <!-- pole -->
+    <path android:fillColor="#000000" android:pathData="M11,18 L13,18 L13,24 L11,24 Z"/>
+    <!-- neon glow dots on border -->
+    <path android:fillColor="#FFFFFF" android:pathData="M2,4 L23,4 L23,5 L2,5 Z"/>
+    <path android:fillColor="#FFFFFF" android:pathData="M2,17 L23,17 L23,18 L2,18 Z"/>
+</vector>

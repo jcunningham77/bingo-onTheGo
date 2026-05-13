@@ -1,0 +1,21 @@
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="24dp"
+    android:height="24dp"
+    android:viewportWidth="24"
+    android:viewportHeight="24">
+    <!-- bottle body -->
+    <path android:fillColor="#000000" android:pathData="M8,10 Q7,10 7,12 L7,21 Q7,23 12,23 Q17,23 17,21 L17,12 Q17,10 16,10 Z"/>
+    <!-- bottle neck (tall, elegant) -->
+    <path android:fillColor="#000000" android:pathData="M10,3 L14,3 L15,10 L9,10 Z"/>
+    <!-- pour spout -->
+    <path android:fillColor="#000000" android:pathData="M11,1 L13,1 L13,4 L11,4 Z"/>
+    <!-- oil drip coming out -->
+    <path android:fillColor="#000000" android:pathData="M12,0 Q14,0 14,2 L13,2 Q13,1 12,1 Z"/>
+    <!-- label on bottle -->
+    <path android:fillColor="#FFFFFF" android:pathData="M8,12 L16,12 L16,18 L8,18 Z"/>
+    <!-- label text lines -->
+    <path android:fillColor="#000000" android:pathData="M9,13 L15,13 L15,14 L9,14 Z"/>
+    <path android:fillColor="#000000" android:pathData="M10,15 L14,15 L14,16 L10,16 Z"/>
+    <!-- truffle bump visible through bottle -->
+    <path android:fillColor="#FFFFFF" android:pathData="M9,19a1.5,1.5 0 1,0 3,0a1.5,1.5 0 1,0 -3,0"/>
+</vector>

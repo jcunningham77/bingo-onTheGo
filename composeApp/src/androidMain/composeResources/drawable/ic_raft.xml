@@ -1,0 +1,13 @@
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="24dp"
+    android:height="24dp"
+    android:viewportWidth="24"
+    android:viewportHeight="24">
+    <!-- inflatable raft ring shape -->
+    <path android:fillColor="#000000" android:fillType="evenOdd"
+        android:pathData="M2,12a10,5 0 1,0 20,0a10,5 0 1,0 -20,0
+                          M6,12a6,3 0 1,1 12,0a6,3 0 1,1 -12,0"/>
+    <!-- cross handles -->
+    <path android:fillColor="#000000" android:pathData="M2,11 L22,11 L22,13 L2,13 Z"/>
+    <path android:fillColor="#000000" android:pathData="M11,7 L13,7 L13,17 L11,17 Z"/>
+</vector>

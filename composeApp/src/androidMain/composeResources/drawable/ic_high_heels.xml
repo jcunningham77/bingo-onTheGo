@@ -1,0 +1,18 @@
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="24dp"
+    android:height="24dp"
+    android:viewportWidth="24"
+    android:viewportHeight="24">
+    <!-- heel -->
+    <path android:fillColor="#000000" android:pathData="M4,22 L4,14 L6,14 L6,22 Z"/>
+    <!-- sole -->
+    <path android:fillColor="#000000" android:pathData="M4,21 L16,21 L16,23 L4,23 Z"/>
+    <!-- shoe body -->
+    <path android:fillColor="#000000" android:pathData="M6,14 Q8,10 14,10 Q18,10 18,13 Q18,16 14,16 L6,16 Z"/>
+    <!-- toe box -->
+    <path android:fillColor="#000000" android:pathData="M14,10 Q20,10 20,14 Q20,16 18,16 L14,10 Z"/>
+    <!-- strap -->
+    <path android:fillColor="#000000" android:pathData="M8,10 L10,10 L10,14 L8,14 Z"/>
+    <!-- second heel -->
+    <path android:fillColor="#000000" android:pathData="M14,23 L20,23 L20,21 L16,21 Q14,22 14,23"/>
+</vector>

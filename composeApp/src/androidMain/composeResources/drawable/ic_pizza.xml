@@ -1,0 +1,19 @@
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="24dp"
+    android:height="24dp"
+    android:viewportWidth="24"
+    android:viewportHeight="24">
+    <!-- pizza circle -->
+    <path android:fillColor="#000000" android:pathData="M12,2a10,10 0 1,0 0,20a10,10 0 1,0 0,-20"/>
+    <!-- slice dividers (white lines) -->
+    <path android:fillColor="#FFFFFF" android:pathData="M12,12 L12,2 L13,2 L13,12 Z"/>
+    <path android:fillColor="#FFFFFF" android:pathData="M12,12 L19.66,7 L20.16,7.86 L12.5,12.5 Z"/>
+    <path android:fillColor="#FFFFFF" android:pathData="M12,12 L19.66,17 L20.16,16.14 L12.5,11.5 Z"/>
+    <path android:fillColor="#FFFFFF" android:pathData="M12,12 L12,22 L13,22 L13,12 Z"/>
+    <path android:fillColor="#FFFFFF" android:pathData="M12,12 L4.34,17 L3.84,16.14 L11.5,11.5 Z"/>
+    <path android:fillColor="#FFFFFF" android:pathData="M12,12 L4.34,7 L3.84,7.86 L11.5,12.5 Z"/>
+    <!-- toppings (circles) -->
+    <path android:fillColor="#FFFFFF" android:pathData="M12,6a1.5,1.5 0 1,0 0,3a1.5,1.5 0 1,0 0,-3"/>
+    <path android:fillColor="#FFFFFF" android:pathData="M7,13a1.5,1.5 0 1,0 0,3a1.5,1.5 0 1,0 0,-3"/>
+    <path android:fillColor="#FFFFFF" android:pathData="M17,13a1.5,1.5 0 1,0 0,3a1.5,1.5 0 1,0 0,-3"/>
+</vector>

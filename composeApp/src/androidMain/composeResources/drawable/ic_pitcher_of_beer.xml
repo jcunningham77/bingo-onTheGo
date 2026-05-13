@@ -1,0 +1,15 @@
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="24dp"
+    android:height="24dp"
+    android:viewportWidth="24"
+    android:viewportHeight="24">
+    <!-- pitcher body -->
+    <path android:fillColor="#000000" android:pathData="M5,5 L18,5 L16,22 L7,22 Z"/>
+    <!-- pitcher handle -->
+    <path android:fillColor="#000000" android:fillType="evenOdd"
+        android:pathData="M16,7 Q22,7 22,12 Q22,17 16,17 L16,15 Q20,15 20,12 Q20,9 16,9 Z"/>
+    <!-- foam top -->
+    <path android:fillColor="#000000" android:pathData="M4,3 Q6,1 8,3 Q10,1 12,3 Q14,1 16,3 Q18,1 20,3 L18,5 L4,5 Z"/>
+    <!-- liquid level line -->
+    <path android:fillColor="#FFFFFF" android:pathData="M8,13 L16,13 L15,18 L9,18 Z"/>
+</vector>

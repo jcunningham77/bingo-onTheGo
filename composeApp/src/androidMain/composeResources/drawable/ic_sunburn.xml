@@ -1,0 +1,17 @@
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="24dp"
+    android:height="24dp"
+    android:viewportWidth="24"
+    android:viewportHeight="24">
+    <!-- person head -->
+    <path android:fillColor="#000000" android:pathData="M10,1a3,3 0 1,0 0,6a3,3 0 1,0 0,-6"/>
+    <!-- person body -->
+    <path android:fillColor="#000000" android:pathData="M8,7 Q6,8 6,11 L6,16 L8,16 L8,11 Q9,9 10,9 Q11,9 12,11 L12,16 L14,16 L14,11 Q14,8 12,7 Z"/>
+    <!-- legs -->
+    <path android:fillColor="#000000" android:pathData="M6,16 L6,22 L8,22 L8,16 Z"/>
+    <path android:fillColor="#000000" android:pathData="M12,16 L12,22 L14,22 L14,16 Z"/>
+    <!-- sunburn rays / red lines on skin -->
+    <path android:fillColor="#000000" android:pathData="M15,3 L19,1 L20,3 L16,5 Z"/>
+    <path android:fillColor="#000000" android:pathData="M15,6 L19,7 L18,9 L14,8 Z"/>
+    <path android:fillColor="#000000" android:pathData="M17,4 L22,4 L22,6 L17,6 Z"/>
+</vector>

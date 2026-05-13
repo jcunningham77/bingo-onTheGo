@@ -1,0 +1,21 @@
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="24dp"
+    android:height="24dp"
+    android:viewportWidth="24"
+    android:viewportHeight="24">
+    <!-- center hub -->
+    <path android:fillColor="#000000" android:pathData="M10,10a2,2 0 1,0 4,0a2,2 0 1,0 -4,0"/>
+    <!-- arms radiating out -->
+    <path android:fillColor="#000000" android:pathData="M11,3 L13,3 L13,10 L11,10 Z"/>
+    <path android:fillColor="#000000" android:pathData="M11,12 L13,12 L13,19 L11,19 Z"/>
+    <path android:fillColor="#000000" android:pathData="M3,11 L10,11 L10,13 L3,13 Z"/>
+    <path android:fillColor="#000000" android:pathData="M14,11 L21,11 L21,13 L14,13 Z"/>
+    <!-- car at top -->
+    <path android:fillColor="#000000" android:pathData="M10,1 L14,1 L14,4 L10,4 Z"/>
+    <!-- car at bottom -->
+    <path android:fillColor="#000000" android:pathData="M10,18 L14,18 L14,21 L10,21 Z"/>
+    <!-- car at left -->
+    <path android:fillColor="#000000" android:pathData="M1,10 L4,10 L4,14 L1,14 Z"/>
+    <!-- car at right -->
+    <path android:fillColor="#000000" android:pathData="M20,10 L23,10 L23,14 L20,14 Z"/>
+</vector>

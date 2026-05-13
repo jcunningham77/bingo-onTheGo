@@ -1,0 +1,17 @@
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="24dp"
+    android:height="24dp"
+    android:viewportWidth="24"
+    android:viewportHeight="24">
+    <!-- coupe glass shape -->
+    <path android:fillColor="#000000" android:pathData="M4,4 Q3,10 8,13 L8,18 L6,18 L6,20 L18,20 L18,18 L16,18 L16,13 Q21,10 20,4 Z"/>
+    <!-- liquid inside glass -->
+    <path android:fillColor="#FFFFFF" android:pathData="M6,4 L18,4 L17,10 Q16,13 12,13 Q8,13 7,10 Z"/>
+    <!-- garnish - large orange peel twist -->
+    <path android:fillColor="#000000" android:pathData="M15,2 Q18,0 20,3 Q18,4 16,2 Q19,1 19,3"/>
+    <!-- decorative herb sprig -->
+    <path android:fillColor="#000000" android:pathData="M9,3 L8,1 L10,2 Q9,3 8,4 L7,3 Q8,2 9,3"/>
+    <!-- large ice cube visible in glass -->
+    <path android:fillColor="#000000" android:pathData="M8,6 L14,6 L14,11 L8,11 Z"/>
+    <path android:fillColor="#FFFFFF" android:pathData="M9,7 L13,7 L13,10 L9,10 Z"/>
+</vector>

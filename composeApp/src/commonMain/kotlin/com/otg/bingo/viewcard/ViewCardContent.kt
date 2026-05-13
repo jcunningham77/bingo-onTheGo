@@ -188,7 +188,7 @@ fun ViewCardContent(
                     selectedIndices = if (mode is ViewCardMode.Create) selectedIndices else completedIndices,
                     tileUploadState = tileUploadState,
                     onTileClick = { index ->
-                        if (mode is ViewCardMode.ViewOwn) {
+                        if (mode is ViewCardMode.ViewOwn && index != 12) {
                             playCardScope.launch {
                                 viewCardViewModel.markTileComplete(mode.cardId, index, index !in completedIndices)
                             }
@@ -276,15 +276,15 @@ fun CardTileGrid(
     onTileLongClick: (index: Int) -> Unit = {},
 ) {
     Column(
-        modifier = modifier.padding(16.dp),
-        verticalArrangement = Arrangement.spacedBy(12.dp),
+        modifier = modifier.padding(8.dp),
+        verticalArrangement = Arrangement.spacedBy(6.dp),
     ) {
-        repeat(3) { row ->
+        repeat(5) { row ->
             Row(
                 modifier = Modifier.fillMaxWidth(),
-                horizontalArrangement = Arrangement.spacedBy(12.dp),
+                horizontalArrangement = Arrangement.spacedBy(6.dp),
             ) {
-                repeat(3) { col ->
+                repeat(5) { col ->
                     val index = row * 3 + col
                     val tile = tiles?.getOrNull(index)
                     AnimatedContent(
@@ -424,7 +424,7 @@ fun CardTileItem(
             ) {
                 if (!hasPhoto) {
                     Icon(
-                        modifier = Modifier.size(40.dp),
+                        modifier = Modifier.size(24.dp),
                         painter = tile.toIcon().toPainter(),
                         contentDescription = tile.tileName,
                         tint = contentColor,
@@ -436,7 +436,7 @@ fun CardTileItem(
                     color = contentColor,
                     modifier =
                         Modifier.padding(
-                            top = if (hasPhoto) 0.dp else 8.dp,
+                            top = if (hasPhoto) 0.dp else 4.dp,
                             bottom = if (hasPhoto) 4.dp else 0.dp,
                         ),
                     textAlign = TextAlign.Center,

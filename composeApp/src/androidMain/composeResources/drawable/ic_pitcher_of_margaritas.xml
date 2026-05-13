@@ -1,0 +1,17 @@
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="24dp"
+    android:height="24dp"
+    android:viewportWidth="24"
+    android:viewportHeight="24">
+    <!-- pitcher body -->
+    <path android:fillColor="#000000" android:pathData="M5,5 L18,5 L16,22 L7,22 Z"/>
+    <!-- pitcher handle -->
+    <path android:fillColor="#000000" android:fillType="evenOdd"
+        android:pathData="M16,7 Q22,7 22,12 Q22,17 16,17 L16,15 Q20,15 20,12 Q20,9 16,9 Z"/>
+    <!-- salt rim at top -->
+    <path android:fillColor="#000000" android:pathData="M4,4 L20,4 L20,6 L4,6 Z"/>
+    <!-- lime wedge on rim -->
+    <path android:fillColor="#000000" android:pathData="M18,3 Q22,1 22,5 Q19,5 18,3"/>
+    <!-- liquid fill -->
+    <path android:fillColor="#FFFFFF" android:pathData="M8,10 L16,10 L15,17 L9,17 Z"/>
+</vector>

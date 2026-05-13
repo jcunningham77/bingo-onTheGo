@@ -1,0 +1,21 @@
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="24dp"
+    android:height="24dp"
+    android:viewportWidth="24"
+    android:viewportHeight="24">
+    <!-- menu card -->
+    <path android:fillColor="#000000" android:pathData="M4,1 L20,1 L20,23 L4,23 Z"/>
+    <!-- spine -->
+    <path android:fillColor="#FFFFFF" android:pathData="M4,1 L6,1 L6,23 L4,23 Z"/>
+    <!-- page -->
+    <path android:fillColor="#FFFFFF" android:pathData="M6,2 L19,2 L19,22 L6,22 Z"/>
+    <!-- leaf/seasonal decoration at top -->
+    <path android:fillColor="#000000" android:pathData="M9,4 Q12,2 15,4 Q12,6 9,4"/>
+    <path android:fillColor="#000000" android:pathData="M12,3 L12,7 L13,7 L13,3 Z"/>
+    <!-- text lines -->
+    <path android:fillColor="#000000" android:pathData="M8,8 L18,8 L18,9 L8,9 Z"/>
+    <path android:fillColor="#000000" android:pathData="M8,11 L16,11 L16,12 L8,12 Z"/>
+    <path android:fillColor="#000000" android:pathData="M8,14 L18,14 L18,15 L8,15 Z"/>
+    <path android:fillColor="#000000" android:pathData="M8,17 L15,17 L15,18 L8,18 Z"/>
+    <path android:fillColor="#000000" android:pathData="M8,20 L17,20 L17,21 L8,21 Z"/>
+</vector>

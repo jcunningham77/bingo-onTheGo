@@ -1,0 +1,19 @@
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="24dp"
+    android:height="24dp"
+    android:viewportWidth="24"
+    android:viewportHeight="24">
+    <!-- head -->
+    <path android:fillColor="#000000" android:pathData="M12,2a5,5 0 1,0 0,10a5,5 0 1,0 0,-10"/>
+    <!-- ears -->
+    <path android:fillColor="#000000" android:pathData="M7.5,3a2,2 0 1,0 0,4a2,2 0 1,0 0,-4"/>
+    <path android:fillColor="#000000" android:pathData="M16.5,3a2,2 0 1,0 0,4a2,2 0 1,0 0,-4"/>
+    <!-- body -->
+    <path android:fillColor="#000000" android:pathData="M8,12 Q6,13 6,16 L6,21 Q6,22 7,22 L17,22 Q18,22 18,21 L18,16 Q18,13 16,12 Z"/>
+    <!-- arms -->
+    <path android:fillColor="#000000" android:pathData="M6,14 L3,17 Q2,18 3,19 L4,18 L6,16 Z"/>
+    <path android:fillColor="#000000" android:pathData="M18,14 L21,17 Q22,18 21,19 L20,18 L18,16 Z"/>
+    <!-- legs -->
+    <path android:fillColor="#000000" android:pathData="M9,21 L8,24 L10,24 L11,21 Z"/>
+    <path android:fillColor="#000000" android:pathData="M15,21 L16,24 L14,24 L13,21 Z"/>
+</vector>
