@@ -19,17 +19,17 @@
           }
         ]
       }
-    ],
-    "permissions": {
-      "allow": [
-        "Read(/Users/jeffcunningham/AndroidStudioProjects/OnTheGoBingo/**)",
-        "Bash(git add *)",
-        "Bash(git commit *)",
-        "Bash(git branch *)",
-        "Bash(git checkout *)",
-        "Bash(git push *)",
-        "Bash(gh pr create *)"
-      ]
-    }
+    ]
+  },
+  "permissions": {
+    "allow": [
+      "Read(/Users/jeffcunningham/AndroidStudioProjects/OnTheGoBingo/**)",
+      "Bash(git add *)",
+      "Bash(git commit *)",
+      "Bash(git branch *)",
+      "Bash(git checkout *)",
+      "Bash(git push *)",
+      "Bash(gh pr create *)"
+    ]
   }
 }
