@@ -406,7 +406,7 @@ fun CardTileItem(
     val hasPhoto = uploadState is ViewCardViewModel.TileUploadState.Done
     var showFullScreenPhoto by remember { mutableStateOf(false) }
 
-    Box(modifier = Modifier.aspectRatio(1f)) {
+    Box(modifier = Modifier.aspectRatio(3f / 5f)) {
         Surface(
             modifier = Modifier.matchParentSize(),
             shape = MaterialTheme.shapes.medium,
@@ -436,11 +436,13 @@ fun CardTileItem(
                     color = contentColor,
                     modifier =
                         Modifier.padding(
+                            start = 4.dp,
+                            end = 4.dp,
                             top = if (hasPhoto) 0.dp else 4.dp,
-                            bottom = if (hasPhoto) 4.dp else 0.dp,
+                            bottom = if (hasPhoto) 4.dp else 2.dp,
                         ),
                     textAlign = TextAlign.Center,
-                    maxLines = 2,
+                    maxLines = 3,
                 )
             }
         }
