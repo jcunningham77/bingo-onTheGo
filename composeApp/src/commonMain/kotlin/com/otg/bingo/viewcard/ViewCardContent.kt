@@ -50,6 +50,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.layout.ContentScale
+import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import coil3.compose.AsyncImage
@@ -195,7 +196,7 @@ fun ViewCardContent(
                         }
                     },
                     onTileLongClick = { index ->
-                        if (mode is ViewCardMode.ViewOwn) {
+                        if (mode is ViewCardMode.ViewOwn && index != 12) {
                             longPressedTileIndex = index
                             showMediaSheet = true
                         }
@@ -285,7 +286,8 @@ fun CardTileGrid(
                 horizontalArrangement = Arrangement.spacedBy(6.dp),
             ) {
                 repeat(5) { col ->
-                    val index = row * 3 + col
+                    val index = row * 5 + col
+                    val isFreeSpace = index == 12
                     val tile = tiles?.getOrNull(index)
                     AnimatedContent(
                         targetState = tile,
@@ -295,6 +297,8 @@ fun CardTileGrid(
                     ) { animatedTile ->
                         if (animatedTile == null) {
                             CardTileShimmer()
+                        } else if (isFreeSpace) {
+                            FreeSpaceTile()
                         } else {
                             CardTileItem(
                                 tile = animatedTile,
@@ -357,6 +361,30 @@ fun CardOwnerHeader(
                 text = "$completedCount / $totalCount tiles completed",
                 style = MaterialTheme.typography.bodySmall,
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
+            )
+        }
+    }
+}
+
+@Composable
+fun FreeSpaceTile(modifier: Modifier = Modifier) {
+    Surface(
+        modifier = modifier.aspectRatio(3f / 5f),
+        shape = MaterialTheme.shapes.medium,
+        color = MaterialTheme.colorScheme.primaryContainer,
+        contentColor = MaterialTheme.colorScheme.onPrimaryContainer,
+        shadowElevation = 4.dp,
+    ) {
+        Column(
+            modifier = Modifier.fillMaxSize(),
+            verticalArrangement = Arrangement.Center,
+            horizontalAlignment = Alignment.CenterHorizontally,
+        ) {
+            Text(
+                text = "FREE",
+                style = MaterialTheme.typography.labelMedium,
+                fontWeight = FontWeight.Bold,
+                textAlign = TextAlign.Center,
             )
         }
     }
