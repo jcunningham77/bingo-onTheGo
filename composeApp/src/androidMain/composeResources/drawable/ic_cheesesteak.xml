@@ -1,0 +1,22 @@
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="24dp"
+    android:height="24dp"
+    android:viewportWidth="24"
+    android:viewportHeight="24">
+    <!-- hoagie roll (elongated) -->
+    <path android:fillColor="#000000" android:pathData="M2,11 Q2,7 12,7 Q22,7 22,11 Q22,15 12,15 Q2,15 2,11"/>
+    <!-- roll top highlight -->
+    <path android:fillColor="#FFFFFF" android:pathData="M4,10 Q12,8 20,10"/>
+    <!-- cut open - filling visible -->
+    <path android:fillColor="#FFFFFF" android:pathData="M4,11 L20,11 L20,13 L4,13 Z"/>
+    <!-- steak slices -->
+    <path android:fillColor="#000000" android:pathData="M5,11 L7,11 L7,13 L5,13 Z"/>
+    <path android:fillColor="#000000" android:pathData="M8,11 L10,11 L10,13 L8,13 Z"/>
+    <path android:fillColor="#000000" android:pathData="M11,11 L13,11 L13,13 L11,13 Z"/>
+    <path android:fillColor="#000000" android:pathData="M14,11 L16,11 L16,13 L14,13 Z"/>
+    <path android:fillColor="#000000" android:pathData="M17,11 L19,11 L19,13 L17,13 Z"/>
+    <!-- cheese drip (white whiz) -->
+    <path android:fillColor="#FFFFFF" android:pathData="M6,11 Q12,9 18,11 Q12,10.5 6,11"/>
+    <!-- wrapper below -->
+    <path android:fillColor="#000000" android:pathData="M2,15 L22,15 L22,17 L2,17 Z"/>
+</vector>

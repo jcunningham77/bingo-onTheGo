@@ -1,0 +1,14 @@
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="24dp"
+    android:height="24dp"
+    android:viewportWidth="24"
+    android:viewportHeight="24">
+    <!-- stick -->
+    <path android:fillColor="#000000" android:pathData="M11,14 L13,14 L13,22 L11,22 Z"/>
+    <!-- fried coating (outer blob) -->
+    <path android:fillColor="#000000" android:pathData="M12,2a6,6 0 1,0 0,12a6,6 0 1,0 0,-12"/>
+    <!-- cookie pattern dots -->
+    <path android:fillColor="#FFFFFF" android:pathData="M10,5a1,1 0 1,0 0,2a1,1 0 1,0 0,-2"/>
+    <path android:fillColor="#FFFFFF" android:pathData="M13,7a1,1 0 1,0 0,2a1,1 0 1,0 0,-2"/>
+    <path android:fillColor="#FFFFFF" android:pathData="M10,8a1,1 0 1,0 0,2a1,1 0 1,0 0,-2"/>
+</vector>

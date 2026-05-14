@@ -1,0 +1,12 @@
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="24dp"
+    android:height="24dp"
+    android:viewportWidth="24"
+    android:viewportHeight="24">
+    <!-- roll outline (ring) -->
+    <path android:fillColor="#000000" android:fillType="evenOdd"
+        android:pathData="M12,2a10,10 0 1,0 0,20a10,10 0 1,0 0,-20
+                          M12,6a6,6 0 1,1 0,12a6,6 0 1,1 0,-12"/>
+    <!-- tape strip across roll -->
+    <path android:fillColor="#000000" android:pathData="M4,10 L20,10 L20,14 L4,14 Z"/>
+</vector>

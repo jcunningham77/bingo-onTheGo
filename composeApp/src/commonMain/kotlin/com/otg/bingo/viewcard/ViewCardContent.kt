@@ -50,6 +50,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.layout.ContentScale
+import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import coil3.compose.AsyncImage
@@ -188,14 +189,14 @@ fun ViewCardContent(
                     selectedIndices = if (mode is ViewCardMode.Create) selectedIndices else completedIndices,
                     tileUploadState = tileUploadState,
                     onTileClick = { index ->
-                        if (mode is ViewCardMode.ViewOwn) {
+                        if (mode is ViewCardMode.ViewOwn && index != 12) {
                             playCardScope.launch {
                                 viewCardViewModel.markTileComplete(mode.cardId, index, index !in completedIndices)
                             }
                         }
                     },
                     onTileLongClick = { index ->
-                        if (mode is ViewCardMode.ViewOwn) {
+                        if (mode is ViewCardMode.ViewOwn && index != 12) {
                             longPressedTileIndex = index
                             showMediaSheet = true
                         }
@@ -276,16 +277,17 @@ fun CardTileGrid(
     onTileLongClick: (index: Int) -> Unit = {},
 ) {
     Column(
-        modifier = modifier.padding(16.dp),
-        verticalArrangement = Arrangement.spacedBy(12.dp),
+        modifier = modifier.padding(8.dp),
+        verticalArrangement = Arrangement.spacedBy(6.dp),
     ) {
-        repeat(3) { row ->
+        repeat(5) { row ->
             Row(
                 modifier = Modifier.fillMaxWidth(),
-                horizontalArrangement = Arrangement.spacedBy(12.dp),
+                horizontalArrangement = Arrangement.spacedBy(6.dp),
             ) {
-                repeat(3) { col ->
-                    val index = row * 3 + col
+                repeat(5) { col ->
+                    val index = row * 5 + col
+                    val isFreeSpace = index == 12
                     val tile = tiles?.getOrNull(index)
                     AnimatedContent(
                         targetState = tile,
@@ -295,6 +297,8 @@ fun CardTileGrid(
                     ) { animatedTile ->
                         if (animatedTile == null) {
                             CardTileShimmer()
+                        } else if (isFreeSpace) {
+                            FreeSpaceTile()
                         } else {
                             CardTileItem(
                                 tile = animatedTile,
@@ -363,6 +367,30 @@ fun CardOwnerHeader(
 }
 
 @Composable
+fun FreeSpaceTile(modifier: Modifier = Modifier) {
+    Surface(
+        modifier = modifier.aspectRatio(3f / 5f),
+        shape = MaterialTheme.shapes.medium,
+        color = MaterialTheme.colorScheme.primaryContainer,
+        contentColor = MaterialTheme.colorScheme.onPrimaryContainer,
+        shadowElevation = 4.dp,
+    ) {
+        Column(
+            modifier = Modifier.fillMaxSize(),
+            verticalArrangement = Arrangement.Center,
+            horizontalAlignment = Alignment.CenterHorizontally,
+        ) {
+            Text(
+                text = "FREE",
+                style = MaterialTheme.typography.labelMedium,
+                fontWeight = FontWeight.Bold,
+                textAlign = TextAlign.Center,
+            )
+        }
+    }
+}
+
+@Composable
 fun CardTileShimmer(modifier: Modifier = Modifier) {
     val infiniteTransition = rememberInfiniteTransition(label = "shimmer")
     val alpha by infiniteTransition.animateFloat(
@@ -378,7 +406,7 @@ fun CardTileShimmer(modifier: Modifier = Modifier) {
     Box(
         modifier =
             modifier
-                .aspectRatio(1f)
+                .aspectRatio(3f / 5f)
                 .background(
                     color = MaterialTheme.colorScheme.onSurface.copy(alpha = alpha),
                     shape = MaterialTheme.shapes.medium,
@@ -406,7 +434,7 @@ fun CardTileItem(
     val hasPhoto = uploadState is ViewCardViewModel.TileUploadState.Done
     var showFullScreenPhoto by remember { mutableStateOf(false) }
 
-    Box(modifier = Modifier.aspectRatio(1f)) {
+    Box(modifier = Modifier.aspectRatio(3f / 5f)) {
         Surface(
             modifier = Modifier.matchParentSize(),
             shape = MaterialTheme.shapes.medium,
@@ -424,7 +452,7 @@ fun CardTileItem(
             ) {
                 if (!hasPhoto) {
                     Icon(
-                        modifier = Modifier.size(40.dp),
+                        modifier = Modifier.size(24.dp),
                         painter = tile.toIcon().toPainter(),
                         contentDescription = tile.tileName,
                         tint = contentColor,
@@ -436,11 +464,13 @@ fun CardTileItem(
                     color = contentColor,
                     modifier =
                         Modifier.padding(
-                            top = if (hasPhoto) 0.dp else 8.dp,
-                            bottom = if (hasPhoto) 4.dp else 0.dp,
+                            start = 4.dp,
+                            end = 4.dp,
+                            top = if (hasPhoto) 0.dp else 4.dp,
+                            bottom = if (hasPhoto) 4.dp else 2.dp,
                         ),
                     textAlign = TextAlign.Center,
-                    maxLines = 2,
+                    maxLines = 3,
                 )
             }
         }

@@ -1,0 +1,18 @@
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="24dp"
+    android:height="24dp"
+    android:viewportWidth="24"
+    android:viewportHeight="24">
+    <!-- slice shape -->
+    <path android:fillColor="#000000" android:pathData="M12,2 L22,20 L2,20 Z"/>
+    <!-- crust (lighter band at wide end) -->
+    <path android:fillColor="#FFFFFF" android:pathData="M3,18 L21,18 L22,20 L2,20 Z"/>
+    <!-- sauce / cheese area -->
+    <path android:fillColor="#000000" android:pathData="M5,18 L12,5 L19,18 Z"/>
+    <!-- toppings circles -->
+    <path android:fillColor="#FFFFFF" android:pathData="M10,12a1.5,1.5 0 1,0 3,0a1.5,1.5 0 1,0 -3,0"/>
+    <path android:fillColor="#FFFFFF" android:pathData="M8,15a1,1 0 1,0 2,0a1,1 0 1,0 -2,0"/>
+    <path android:fillColor="#FFFFFF" android:pathData="M13,15a1,1 0 1,0 2,0a1,1 0 1,0 -2,0"/>
+    <!-- grease drip at tip -->
+    <path android:fillColor="#000000" android:pathData="M11,2 L13,2 L13,6 L11,6 Z"/>
+</vector>

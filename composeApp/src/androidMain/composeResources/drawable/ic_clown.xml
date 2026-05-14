@@ -1,0 +1,17 @@
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="24dp"
+    android:height="24dp"
+    android:viewportWidth="24"
+    android:viewportHeight="24">
+    <!-- head -->
+    <path android:fillColor="#000000" android:pathData="M12,2a5,5 0 1,0 0,10a5,5 0 1,0 0,-10"/>
+    <!-- big nose (circle) -->
+    <path android:fillColor="#000000" android:pathData="M10.5,6a1.5,1.5 0 1,0 3,0a1.5,1.5 0 1,0 -3,0"/>
+    <!-- hat -->
+    <path android:fillColor="#000000" android:pathData="M8,2 L12,2 L16,2 L15,0 L9,0 Z"/>
+    <path android:fillColor="#000000" android:pathData="M11,0 L13,0 L12,-1 Z"/>
+    <!-- collar -->
+    <path android:fillColor="#000000" android:pathData="M7,12 Q8,15 12,15 Q16,15 17,12 L15,12 Q14,14 12,14 Q10,14 9,12 Z"/>
+    <!-- body -->
+    <path android:fillColor="#000000" android:pathData="M9,14 Q8,15 8,18 L8,22 L10,22 L10,18 Q11,16 12,16 Q13,16 14,18 L14,22 L16,22 L16,18 Q16,15 15,14 Z"/>
+</vector>

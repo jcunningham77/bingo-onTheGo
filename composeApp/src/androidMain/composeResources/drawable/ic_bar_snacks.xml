@@ -1,0 +1,15 @@
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="24dp"
+    android:height="24dp"
+    android:viewportWidth="24"
+    android:viewportHeight="24">
+    <!-- bowl -->
+    <path android:fillColor="#000000" android:pathData="M3,12 Q3,20 12,20 Q21,20 21,12 Z"/>
+    <!-- bowl rim -->
+    <path android:fillColor="#000000" android:pathData="M2,11 L22,11 L22,13 L2,13 Z"/>
+    <!-- peanut shapes inside -->
+    <path android:fillColor="#FFFFFF" android:pathData="M7,14 Q7,12 9,12 Q10,12 10,13 Q10,12 11,12 Q13,12 13,14 Q13,16 11,16 Q10,16 10,15 Q10,16 9,16 Q7,16 7,14"/>
+    <path android:fillColor="#FFFFFF" android:pathData="M14,14 Q14,12 16,12 Q17,12 17,13 Q17,12 18,12 Q20,12 20,14 Q20,16 18,16 Q17,16 17,15 Q17,16 16,16 Q14,16 14,14"/>
+    <!-- some pretzels/chips at top -->
+    <path android:fillColor="#FFFFFF" android:pathData="M10,12 Q11,11 12,12 Q11,13 10,12"/>
+</vector>

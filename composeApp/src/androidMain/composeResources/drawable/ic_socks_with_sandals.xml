@@ -1,0 +1,22 @@
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="24dp"
+    android:height="24dp"
+    android:viewportWidth="24"
+    android:viewportHeight="24">
+    <!-- left sock -->
+    <path android:fillColor="#000000" android:pathData="M4,4 L8,4 L8,14 Q8,16 6,16 Q4,16 4,14 Z"/>
+    <!-- left sock toe -->
+    <path android:fillColor="#000000" android:pathData="M4,13 Q4,17 7,17 Q10,17 10,14 L8,14 Q8,16 7,16 Q6,16 6,14 Z"/>
+    <!-- left sandal sole -->
+    <path android:fillColor="#000000" android:pathData="M2,17 L11,17 L11,19 L2,19 Z"/>
+    <!-- left sandal strap -->
+    <path android:fillColor="#000000" android:pathData="M4,15 L9,15 L9,17 L4,17 Z"/>
+    <!-- right sock -->
+    <path android:fillColor="#000000" android:pathData="M14,4 L18,4 L18,14 Q18,16 16,16 Q14,16 14,14 Z"/>
+    <!-- right sock toe -->
+    <path android:fillColor="#000000" android:pathData="M14,13 Q14,17 17,17 Q20,17 20,14 L18,14 Q18,16 17,16 Q16,16 16,14 Z"/>
+    <!-- right sandal sole -->
+    <path android:fillColor="#000000" android:pathData="M12,17 L21,17 L21,19 L12,19 Z"/>
+    <!-- right sandal strap -->
+    <path android:fillColor="#000000" android:pathData="M14,15 L19,15 L19,17 L14,17 Z"/>
+</vector>

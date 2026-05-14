@@ -1,0 +1,14 @@
+<svg viewBox="0 0 24 24" fill="currentColor" xmlns="http://www.w3.org/2000/svg">
+  <path d="M2,14 Q2,4 12,4 Q22,4 22,14 Z"/>
+  <path fill="white" d="M4,10 L20,10 L20,11 L4,11 Z"/>
+  <path fill="white" d="M5,7 L19,7 L19,8 L5,8 Z"/>
+  <path fill="white" d="M9,10 L9,14 L10,14 L10,10 Z"/>
+  <path fill="white" d="M14,10 L14,14 L15,14 L15,10 Z"/>
+  <path fill="white" d="M7,7 L7,10 L8,10 L8,7 Z"/>
+  <path fill="white" d="M16,7 L16,10 L17,10 L17,7 Z"/>
+  <path fill="white" d="M6,14 Q6,10 12,10 Q18,10 18,14 Z"/>
+  <path d="M10,13 Q12,10 14,13 Q12,12 10,13"/>
+  <path d="M1,14 L23,14 L23,16 L1,16 Z"/>
+  <path d="M17,2 L20,2 L20,5 L17,5 Z"/>
+  <path d="M18,0 Q17,1 19,1 Q21,1 19,0"/>
+</svg>

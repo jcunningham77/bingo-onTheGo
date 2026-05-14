@@ -1,0 +1,27 @@
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="24dp"
+    android:height="24dp"
+    android:viewportWidth="24"
+    android:viewportHeight="24">
+    <!-- oven dome top -->
+    <path android:fillColor="#000000" android:pathData="M2,14 Q2,4 12,4 Q22,4 22,14 Z"/>
+    <!-- brick pattern lines on dome -->
+    <path android:fillColor="#FFFFFF" android:pathData="M4,10 L20,10 L20,11 L4,11 Z"/>
+    <path android:fillColor="#FFFFFF" android:pathData="M5,7 L19,7 L19,8 L5,8 Z"/>
+    <path android:fillColor="#FFFFFF" android:pathData="M7,5 Q12,4.5 17,5 L17,5.5 Q12,5 7,5.5 Z"/>
+    <!-- vertical brick dividers -->
+    <path android:fillColor="#FFFFFF" android:pathData="M9,10 L9,14 L10,14 L10,10 Z"/>
+    <path android:fillColor="#FFFFFF" android:pathData="M14,10 L14,14 L15,14 L15,10 Z"/>
+    <path android:fillColor="#FFFFFF" android:pathData="M7,7 L7,10 L8,10 L8,7 Z"/>
+    <path android:fillColor="#FFFFFF" android:pathData="M16,7 L16,10 L17,10 L17,7 Z"/>
+    <!-- oven opening (arch) -->
+    <path android:fillColor="#FFFFFF" android:pathData="M6,14 Q6,10 12,10 Q18,10 18,14 Z"/>
+    <!-- fire inside -->
+    <path android:fillColor="#000000" android:pathData="M10,13 Q12,10 14,13 Q12,12 10,13"/>
+    <!-- base -->
+    <path android:fillColor="#000000" android:pathData="M1,14 L23,14 L23,16 L1,16 Z"/>
+    <!-- chimney -->
+    <path android:fillColor="#000000" android:pathData="M17,2 L20,2 L20,5 L17,5 Z"/>
+    <!-- smoke from chimney -->
+    <path android:fillColor="#000000" android:pathData="M18,0 Q17,1 19,1 Q21,1 19,0"/>
+</vector>

@@ -174,15 +174,24 @@ class BingoRepositoryImpl(
         val saveCardResponse =
             httpClient.post(urlString = "${SUPABASE_HOST}/rest/v1/Card") {
                 header(HttpHeaders.ContentType, ContentType.Application.Json)
+                header("Prefer", "return=representation")
                 setBody(mapOf("game_theme_id" to gameThemeId))
             }
 
         loggi("result = $saveCardResponse")
-        return if (saveCardResponse.isSuccess()) {
-            Result.success(Unit)
-        } else {
-            Result.failure(Exception("Supabase exception"))
+        if (!saveCardResponse.isSuccess()) {
+            return Result.failure(Exception("Supabase exception"))
         }
+
+        val newCardId = saveCardResponse.body<List<CardIdDto>>().firstOrNull()?.id
+        if (newCardId != null) {
+            httpClient.post("${SUPABASE_HOST}/rest/v1/CompletedTiles") {
+                header(HttpHeaders.ContentType, ContentType.Application.Json)
+                setBody(mapOf("card_id" to newCardId, "tile_index" to 12))
+            }
+        }
+
+        return Result.success(Unit)
     }
 
     @OptIn(ExperimentalCoroutinesApi::class)

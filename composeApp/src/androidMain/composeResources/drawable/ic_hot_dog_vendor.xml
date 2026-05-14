@@ -1,0 +1,17 @@
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="24dp"
+    android:height="24dp"
+    android:viewportWidth="24"
+    android:viewportHeight="24">
+    <!-- cart body -->
+    <path android:fillColor="#000000" android:pathData="M3,10 L21,10 L21,18 L3,18 Z"/>
+    <!-- cart top / umbrella pole -->
+    <path android:fillColor="#000000" android:pathData="M11,3 L13,3 L13,10 L11,10 Z"/>
+    <!-- umbrella -->
+    <path android:fillColor="#000000" android:pathData="M4,3 Q12,0 20,3 Q12,6 4,3"/>
+    <!-- wheels -->
+    <path android:fillColor="#000000" android:pathData="M6,18a3,3 0 1,0 0,6a3,3 0 1,0 0,-6"/>
+    <path android:fillColor="#000000" android:pathData="M18,18a3,3 0 1,0 0,6a3,3 0 1,0 0,-6"/>
+    <!-- hot dog on top -->
+    <path android:fillColor="#000000" android:pathData="M8,7 Q12,5 16,7 Q12,9 8,7"/>
+</vector>

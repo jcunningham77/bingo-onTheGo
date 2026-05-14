@@ -1,0 +1,16 @@
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="24dp"
+    android:height="24dp"
+    android:viewportWidth="24"
+    android:viewportHeight="24">
+    <!-- dome -->
+    <path android:fillColor="#000000" android:pathData="M4,11 Q4,2 12,2 Q20,2 20,11 Z"/>
+    <!-- dome inner detail -->
+    <path android:fillColor="#FFFFFF" android:pathData="M6,11 Q6,5 12,4 Q18,5 18,11 Z"/>
+    <!-- dome fill -->
+    <path android:fillColor="#000000" android:pathData="M7,11 Q7,6 12,5.5 Q17,6 17,11 Z"/>
+    <!-- tentacles -->
+    <path android:fillColor="#000000" android:pathData="M7,11 Q6,14 7,17 Q8,20 7,22 L9,22 Q8,20 9,17 Q10,14 9,11 Z"/>
+    <path android:fillColor="#000000" android:pathData="M11,11 Q10,15 11,18 Q12,21 11,22 L13,22 Q12,21 13,18 Q14,15 13,11 Z"/>
+    <path android:fillColor="#000000" android:pathData="M15,11 Q14,14 15,17 Q16,20 15,22 L17,22 Q16,20 17,17 Q18,14 17,11 Z"/>
+</vector>
