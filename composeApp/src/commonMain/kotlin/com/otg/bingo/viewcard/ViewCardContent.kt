@@ -378,7 +378,7 @@ fun CardTileShimmer(modifier: Modifier = Modifier) {
     Box(
         modifier =
             modifier
-                .aspectRatio(1f)
+                .aspectRatio(3f / 5f)
                 .background(
                     color = MaterialTheme.colorScheme.onSurface.copy(alpha = alpha),
                     shape = MaterialTheme.shapes.medium,
