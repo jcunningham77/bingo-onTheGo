@@ -25,7 +25,6 @@ import com.otg.bingo.cards.MyCardsScreen
 import com.otg.bingo.createcard.gamethemes.GameThemeScreen
 import com.otg.bingo.di.LocalAppComponent
 import com.otg.bingo.leaderboard.LeaderboardScreen
-import com.otg.bingo.model.GameTheme
 import com.otg.bingo.nav.Screen
 import com.otg.bingo.navigation.BrandingTopBarWithAvatar
 import com.otg.bingo.navigation.NavigateToSignIn
@@ -38,7 +37,7 @@ fun AppScaffold(viewModel: AppScaffoldViewModel = LocalAppComponent.current.appS
     // TODO should any of this 'state' be moved to the ViewModel?
     val currentUserProfile by viewModel.userProfile().collectAsState(null)
     var currentScreen by remember { mutableStateOf<Screen>(Screen.CreateCard) }
-    var createCardGameTheme by remember { mutableStateOf<GameTheme?>(null) }
+    var activeDialogMode by remember { mutableStateOf<ViewCardMode?>(null) }
     var profileAvatarClicked by remember { mutableStateOf<Int?>(null) }
 
     var signedOut by remember { mutableStateOf(false) }
@@ -101,7 +100,7 @@ fun AppScaffold(viewModel: AppScaffoldViewModel = LocalAppComponent.current.appS
             when (currentScreen) {
                 Screen.CreateCard ->
                     GameThemeScreen(
-                        onGameThemeSelected = { theme -> createCardGameTheme = theme },
+                        onGameThemeSelected = { theme -> activeDialogMode = ViewCardMode.Create(theme) },
                     )
 
                 Screen.MyCards ->
@@ -120,13 +119,13 @@ fun AppScaffold(viewModel: AppScaffoldViewModel = LocalAppComponent.current.appS
         )
     }
 
-    val selectedTheme = createCardGameTheme
-    if (selectedTheme != null) {
+    val dialogMode = activeDialogMode
+    if (dialogMode != null) {
         ViewCardDialog(
-            ViewCardMode.Create(selectedTheme),
-            onClose = { createCardGameTheme = null },
-            onCreateCardSuccess = {
-                currentScreen = Screen.MyCards
+            dialogMode,
+            onClose = { activeDialogMode = null },
+            onCreateCardSuccess = { cardId ->
+                activeDialogMode = ViewCardMode.ViewOwn(cardId)
             },
         )
     }

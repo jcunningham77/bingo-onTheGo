@@ -136,11 +136,14 @@ class ViewCardViewModel(
 
     suspend fun playCard(gameThemeId: Int) {
         val result = repository.saveCard(gameThemeId)
-        if (result.isSuccess) {
-            _events.tryEmit(ViewCardUiEvent.CreateCardSuccessMessage("Card successfully played"))
-        } else {
-            _events.tryEmit(ViewCardUiEvent.ErrorMessage("Technical issue, please try again later"))
-        }
+        result.fold(
+            onSuccess = { cardId ->
+                _events.tryEmit(ViewCardUiEvent.CreateCardSuccessMessage("Card successfully played", cardId))
+            },
+            onFailure = {
+                _events.tryEmit(ViewCardUiEvent.ErrorMessage("Technical issue, please try again later"))
+            },
+        )
     }
 
     suspend fun deleteCard(cardId: Int) {
@@ -180,6 +183,7 @@ class ViewCardViewModel(
     sealed interface ViewCardUiEvent {
         data class CreateCardSuccessMessage(
             val message: String,
+            val cardId: Int,
         ) : ViewCardUiEvent
 
         data class ErrorMessage(

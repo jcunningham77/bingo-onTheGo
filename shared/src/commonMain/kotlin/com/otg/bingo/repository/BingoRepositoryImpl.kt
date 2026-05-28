@@ -170,7 +170,7 @@ class BingoRepositoryImpl(
         return if (deleteCardResponse.isSuccess()) Result.success(Unit) else Result.failure(Exception("DELETE card failed"))
     }
 
-    override suspend fun saveCard(gameThemeId: Int): Result<Unit> {
+    override suspend fun saveCard(gameThemeId: Int): Result<Int> {
         val saveCardResponse =
             httpClient.post(urlString = "${SUPABASE_HOST}/rest/v1/Card") {
                 header(HttpHeaders.ContentType, ContentType.Application.Json)
@@ -183,15 +183,16 @@ class BingoRepositoryImpl(
             return Result.failure(Exception("Supabase exception"))
         }
 
-        val newCardId = saveCardResponse.body<List<CardIdDto>>().firstOrNull()?.id
-        if (newCardId != null) {
-            httpClient.post("${SUPABASE_HOST}/rest/v1/CompletedTiles") {
-                header(HttpHeaders.ContentType, ContentType.Application.Json)
-                setBody(mapOf("card_id" to newCardId, "tile_index" to 12))
-            }
+        val newCardId =
+            saveCardResponse.body<List<CardIdDto>>().firstOrNull()?.id
+                ?: return Result.failure(Exception("Card ID not returned"))
+
+        httpClient.post("${SUPABASE_HOST}/rest/v1/CompletedTiles") {
+            header(HttpHeaders.ContentType, ContentType.Application.Json)
+            setBody(mapOf("card_id" to newCardId, "tile_index" to 12))
         }
 
-        return Result.success(Unit)
+        return Result.success(newCardId)
     }
 
     @OptIn(ExperimentalCoroutinesApi::class)
