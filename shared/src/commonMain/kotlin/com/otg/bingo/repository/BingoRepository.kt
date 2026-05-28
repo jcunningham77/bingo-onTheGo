@@ -12,7 +12,7 @@ interface BingoRepository {
 
     suspend fun getCardTilesForTheme(gameThemeId: Int): Result<List<CardTile>>
 
-    suspend fun saveCard(gameThemeId: Int): Result<Unit>
+    suspend fun saveCard(gameThemeId: Int): Result<Int>
 
     suspend fun getCard(cardId: Int): Result<Card>
 

@@ -71,7 +71,7 @@ import kotlinx.datetime.toLocalDateTime
 fun ViewCardContent(
     mode: ViewCardMode,
     onClose: () -> Unit,
-    onCreateCardSuccess: () -> Unit = {},
+    onCreateCardSuccess: (cardId: Int) -> Unit = {},
     onCardDeleted: () -> Unit = {},
     onBingoAchieved: () -> Unit = {},
     snackbarHostState: SnackbarHostState = remember { SnackbarHostState() },
@@ -110,8 +110,7 @@ fun ViewCardContent(
                                 loggi("showing success snackbar")
                                 snackbarHostState.showSnackbar(event.message)
                             }
-                            onCreateCardSuccess()
-                            onClose()
+                            onCreateCardSuccess(event.cardId)
                         }
                     }
 
@@ -135,7 +134,9 @@ fun ViewCardContent(
         var loadError by remember { mutableStateOf(false) }
         var showDeleteConfirmation by remember { mutableStateOf(false) }
 
-        LaunchedEffect(Unit) {
+        LaunchedEffect(mode) {
+            tiles = null
+            loadError = false
             val result = viewCardViewModel.loadTiles(mode)
             result.fold(
                 onSuccess = { tiles = it },
