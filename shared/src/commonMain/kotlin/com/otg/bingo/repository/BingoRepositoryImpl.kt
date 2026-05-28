@@ -5,6 +5,7 @@ import com.otg.bingo.model.CardOwnerInfo
 import com.otg.bingo.model.CardTile
 import com.otg.bingo.model.GameTheme
 import com.otg.bingo.model.LeaderboardUser
+import com.otg.bingo.model.TileCompletionData
 import com.otg.bingo.repository.internal.CardCompletedDto
 import com.otg.bingo.repository.internal.CardIdDto
 import com.otg.bingo.repository.internal.CardUserDto
@@ -57,7 +58,7 @@ class BingoRepositoryImpl(
     }
 
     override suspend fun getCard(cardId: Int): Result<Card> {
-        val response = httpClient.get("${SUPABASE_HOST}/rest/v1/Card?select=id,created_at,GameTheme(*)&id=eq.$cardId")
+        val response = httpClient.get("${SUPABASE_HOST}/rest/v1/Card?select=id,created_at,completed,verified,GameTheme(*)&id=eq.$cardId")
         if (!response.isSuccess()) return Result.failure(Exception("GET card failed"))
         return response
             .body<List<Card>>()
@@ -68,7 +69,7 @@ class BingoRepositoryImpl(
 
     override suspend fun getCardTilesForCard(cardId: Int): Result<List<CardTile>> {
         val cardResponse =
-            httpClient.get("${SUPABASE_HOST}/rest/v1/Card?select=id,created_at,GameTheme(*)&id=eq.$cardId")
+            httpClient.get("${SUPABASE_HOST}/rest/v1/Card?select=id,created_at,completed,verified,GameTheme(*)&id=eq.$cardId")
 
         if (!cardResponse.isSuccess()) {
             return Result.failure(Exception("GET saved game failed"))
@@ -104,13 +105,16 @@ class BingoRepositoryImpl(
         )
     }
 
-    override suspend fun getCompletedTileIndices(cardId: Int): Result<Map<Int, String?>> {
-        val response = httpClient.get("${SUPABASE_HOST}/rest/v1/CompletedTiles?card_id=eq.$cardId&select=tile_index,media(public_url)")
+    override suspend fun getCompletedTileIndices(cardId: Int): Result<Map<Int, TileCompletionData>> {
+        val response =
+            httpClient.get(
+                "${SUPABASE_HOST}/rest/v1/CompletedTiles?card_id=eq.$cardId&select=tile_index,verified,media(public_url)",
+            )
         return if (response.isSuccess()) {
             Result.success(
                 response
                     .body<List<CompletedTileWithMediaDto>>()
-                    .associate { it.tileIndex to it.media?.publicUrl },
+                    .associate { it.tileIndex to TileCompletionData(it.media?.publicUrl, it.verified) },
             )
         } else {
             Result.failure(Exception("GET completed tiles failed"))
@@ -209,7 +213,7 @@ class BingoRepositoryImpl(
                     flow {
                         val url =
                             "$SUPABASE_HOST/rest/v1/card_progress" +
-                                "?select=id,created_at,completed,percentage_completion,GameTheme(*)" +
+                                "?select=id,created_at,completed,verified,percentage_completion,GameTheme(*)" +
                                 "&user_id=eq.${userProfile.userId}" +
                                 "&order=created_at.desc"
                         val response =
@@ -232,7 +236,7 @@ class BingoRepositoryImpl(
         flow {
             val url =
                 "$SUPABASE_HOST/rest/v1/card_progress" +
-                    "?select=id,created_at,completed,percentage_completion,GameTheme(*)" +
+                    "?select=id,created_at,completed,verified,percentage_completion,GameTheme(*)" +
                     "&user_id=eq.$userId" +
                     "&order=created_at.desc"
             val response = httpClient.get(urlString = url)

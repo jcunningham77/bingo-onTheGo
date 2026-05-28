@@ -18,16 +18,16 @@ import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
-import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.aspectRatio
 import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
-import androidx.compose.foundation.layout.width
-import androidx.compose.foundation.layout.wrapContentSize
-import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.verticalScroll
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.Star
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
@@ -64,8 +64,6 @@ import com.otg.bingo.navigation.SystemBackHandler
 import com.otg.bingo.util.loggi
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withTimeoutOrNull
-import kotlinx.datetime.TimeZone
-import kotlinx.datetime.toLocalDateTime
 
 @Composable
 fun ViewCardContent(
@@ -99,7 +97,7 @@ fun ViewCardContent(
     // TODO should be in Dialog?
     SystemBackHandler(onBack = onClose)
 
-    Box(modifier = modifier.wrapContentSize()) {
+    Box(modifier = modifier.fillMaxSize()) {
         // region events
         LaunchedEffect(viewCardViewModel) {
             viewCardViewModel.events.collect { event ->
@@ -169,21 +167,26 @@ fun ViewCardContent(
             )
         }
 
+        val isCardComplete by viewCardViewModel.isCardComplete.collectAsState()
+        val isCardVerified by viewCardViewModel.isCardVerified.collectAsState()
+
         if (loadError) {
             Box(Modifier.padding(32.dp)) {
                 Text("Error loading data...")
             }
         } else {
-            Column(modifier = Modifier.wrapContentSize()) {
-                if (mode is ViewCardMode.ViewOther) {
-                    CardOwnerHeader(
-                        username = cardOwnerInfo?.username,
-                        avatarUrl = cardOwnerInfo?.avatarUrl,
-                        createdAt = cardOwnerInfo?.createdAt,
-                        completedCount = completedIndices.size,
-                        totalCount = tiles?.size ?: 9,
-                        modifier = Modifier.padding(horizontal = 16.dp, vertical = 12.dp),
-                    )
+            Column(modifier = Modifier.fillMaxWidth().verticalScroll(rememberScrollState())) {
+                if (mode !is ViewCardMode.Create) {
+                    val info = cardOwnerInfo
+                    if (info != null) {
+                        BingoCardNameplate(
+                            ownerInfo = info,
+                            isComplete = isCardComplete,
+                            isVerified = isCardVerified,
+                        )
+                    } else {
+                        BingoCardNameplateShimmer()
+                    }
                 }
                 CardTileGrid(
                     tiles = tiles,
@@ -317,57 +320,6 @@ fun CardTileGrid(
 }
 
 @Composable
-fun CardOwnerHeader(
-    username: String?,
-    avatarUrl: String?,
-    createdAt: kotlin.time.Instant?,
-    completedCount: Int,
-    totalCount: Int,
-    modifier: Modifier = Modifier,
-) {
-    Row(
-        modifier = modifier.fillMaxWidth(),
-        verticalAlignment = Alignment.CenterVertically,
-    ) {
-        AsyncImage(
-            model = avatarUrl,
-            contentDescription = "$username avatar",
-            modifier =
-                Modifier
-                    .size(40.dp)
-                    .clip(CircleShape)
-                    .border(1.dp, MaterialTheme.colorScheme.outline, CircleShape),
-        )
-        Spacer(modifier = Modifier.width(12.dp))
-        Column(verticalArrangement = Arrangement.spacedBy(2.dp)) {
-            Text(
-                text = username ?: "",
-                style = MaterialTheme.typography.titleSmall,
-                color = MaterialTheme.colorScheme.onSurface,
-            )
-            val months = listOf("Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec")
-            val dateText =
-                createdAt?.let {
-                    val local = it.toLocalDateTime(TimeZone.currentSystemDefault())
-                    "Created ${months[local.monthNumber - 1]} ${local.day}, ${local.year}"
-                } ?: ""
-            if (dateText.isNotEmpty()) {
-                Text(
-                    text = dateText,
-                    style = MaterialTheme.typography.bodySmall,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant,
-                )
-            }
-            Text(
-                text = "$completedCount / $totalCount tiles completed",
-                style = MaterialTheme.typography.bodySmall,
-                color = MaterialTheme.colorScheme.onSurfaceVariant,
-            )
-        }
-    }
-}
-
-@Composable
 fun FreeSpaceTile(modifier: Modifier = Modifier) {
     Surface(
         modifier = modifier.aspectRatio(3f / 5f),
@@ -484,7 +436,7 @@ fun CardTileItem(
                             .align(Alignment.Center),
                     strokeWidth = 4.dp,
                 )
-            is ViewCardViewModel.TileUploadState.Done ->
+            is ViewCardViewModel.TileUploadState.Done -> {
                 AsyncImage(
                     model = uploadState.publicUrl,
                     contentDescription = "Photo proof",
@@ -501,6 +453,19 @@ fun CardTileItem(
                                 onLongClick = onLongClick,
                             ),
                 )
+                if (uploadState.isVerified) {
+                    Icon(
+                        imageVector = Icons.Filled.Star,
+                        contentDescription = "Verified",
+                        tint = MaterialTheme.colorScheme.primary,
+                        modifier =
+                            Modifier
+                                .size(14.dp)
+                                .align(Alignment.TopEnd)
+                                .padding(2.dp),
+                    )
+                }
+            }
             null -> Unit
         }
     }

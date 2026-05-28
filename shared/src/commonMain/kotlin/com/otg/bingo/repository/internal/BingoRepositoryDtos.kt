@@ -24,6 +24,7 @@ internal data class CardCompletedDto(
 internal data class CompletedTileWithMediaDto(
     @SerialName("tile_index") val tileIndex: Int,
     @SerialName("media") val media: TileMediaUrlDto? = null,
+    @SerialName("verified") val verified: Boolean = false,
 )
 
 @Serializable

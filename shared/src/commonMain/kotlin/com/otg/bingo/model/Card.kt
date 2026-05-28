@@ -16,6 +16,7 @@ data class Card(
     @SerialName("GameTheme") val gameTheme: GameTheme,
     @SerialName("percentage_completion") val percentageCompletion: Float = 0f,
     @SerialName("completed") val isComplete: Boolean = false,
+    @SerialName("verified") val isVerified: Boolean = false,
 )
 
 object InstantSerializer : KSerializer<Instant> {

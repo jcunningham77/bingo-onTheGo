@@ -29,21 +29,12 @@ import androidx.compose.ui.unit.dp
 import coil3.compose.AsyncImage
 import com.otg.bingo.di.LocalAppComponent
 import com.otg.bingo.model.Card
+import com.otg.bingo.util.TimeAgoText
 import com.otg.bingo.util.loggi
 import com.otg.bingo.viewcard.ViewCardDialog
 import com.otg.bingo.viewcard.ViewCardMode
 import com.otg.bingo.views.UiState
 import com.otg.bingo.views.toUIState
-import kotlinx.coroutines.delay
-import kotlinx.datetime.TimeZone
-import kotlinx.datetime.toLocalDateTime
-import kotlin.time.Clock
-import kotlin.time.Duration
-import kotlin.time.Duration.Companion.days
-import kotlin.time.Duration.Companion.hours
-import kotlin.time.Duration.Companion.minutes
-import kotlin.time.Duration.Companion.seconds
-import kotlin.time.Instant
 
 @Composable
 fun MyCardsScreen(
@@ -153,87 +144,4 @@ fun CardItem(
             )
         }
     }
-}
-
-@Composable
-fun rememberNow(interval: Duration): Instant {
-    var now by remember { mutableStateOf(Clock.System.now()) }
-
-    LaunchedEffect(interval) {
-        while (true) {
-            delay(interval)
-            now = Clock.System.now()
-        }
-    }
-
-    return now
-}
-
-fun Instant.timeAgo(now: Instant): String {
-    val diff = now - this
-
-    if (diff < 30.seconds) return "Just now"
-    if (diff < 1.minutes) return "${diff.inWholeSeconds}s"
-    if (diff < 1.hours) return "${diff.inWholeMinutes}m"
-    if (diff < 1.days) return "${diff.inWholeHours}h"
-
-    val local = this.toLocalDateTime(TimeZone.currentSystemDefault())
-
-    if (diff < 7.days) {
-        val weekdays = listOf("Mon", "Tue", "Wed", "Thu", "Fri", "Sat", "Sun")
-        return weekdays[local.dayOfWeek.ordinal]
-    }
-
-    val months =
-        listOf(
-            "Jan",
-            "Feb",
-            "Mar",
-            "Apr",
-            "May",
-            "Jun",
-            "Jul",
-            "Aug",
-            "Sep",
-            "Oct",
-            "Nov",
-            "Dec",
-        )
-
-    return "${months[local.monthNumber - 1]} ${local.dayOfMonth}"
-}
-
-fun Instant.refreshInterval(now: Instant): Duration {
-    val diff = now - this
-
-    return when {
-        diff < 30.seconds -> 30.seconds
-        diff < 1.minutes -> 1.seconds
-        diff < 1.hours -> 1.minutes
-        diff < 1.days -> 1.hours
-        else -> Duration.INFINITE
-    }
-}
-
-@Composable
-fun TimeAgoText(
-    createdAt: Instant,
-    modifier: Modifier,
-) {
-    val firstNow = Clock.System.now()
-    val interval = createdAt.refreshInterval(firstNow)
-
-    val now =
-        if (interval.isInfinite()) {
-            firstNow
-        } else {
-            rememberNow(interval)
-        }
-
-    Text(
-        modifier = modifier,
-        text = createdAt.timeAgo(now),
-        style = MaterialTheme.typography.labelSmall,
-        color = MaterialTheme.colorScheme.onSurfaceVariant,
-    )
 }
