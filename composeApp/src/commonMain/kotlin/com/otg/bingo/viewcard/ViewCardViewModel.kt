@@ -2,6 +2,7 @@ package com.otg.bingo.viewcard
 
 import com.otg.bingo.model.CardOwnerInfo
 import com.otg.bingo.model.CardTile
+import com.otg.bingo.repository.AuthRepository
 import com.otg.bingo.repository.BingoRepository
 import com.otg.bingo.repository.MediaRepository
 import kotlinx.coroutines.flow.MutableSharedFlow
@@ -10,10 +11,12 @@ import kotlinx.coroutines.flow.SharedFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asSharedFlow
 import kotlinx.coroutines.flow.asStateFlow
+import kotlinx.coroutines.flow.first
 
 class ViewCardViewModel(
     val repository: BingoRepository,
     val mediaRepository: MediaRepository,
+    val authRepository: AuthRepository,
 ) {
     private val _tileUploadState = MutableStateFlow<Map<Int, TileUploadState>>(emptyMap())
     val tileUploadState: StateFlow<Map<Int, TileUploadState>> = _tileUploadState.asStateFlow()
@@ -23,6 +26,7 @@ class ViewCardViewModel(
 
         data class Done(
             val publicUrl: String,
+            val isVerified: Boolean = false,
         ) : TileUploadState
     }
 
@@ -61,6 +65,7 @@ class ViewCardViewModel(
                         repository
                             .getCardCompleted(cardId)
                             .onSuccess { isComplete ->
+                                _isCardComplete.value = isComplete
                                 if (isComplete) _events.tryEmit(ViewCardUiEvent.BingoAchieved)
                             }
                     }
@@ -85,6 +90,12 @@ class ViewCardViewModel(
     private val _cardOwnerInfo = MutableStateFlow<CardOwnerInfo?>(null)
     val cardOwnerInfo: StateFlow<CardOwnerInfo?> = _cardOwnerInfo.asStateFlow()
 
+    private val _isCardComplete = MutableStateFlow(false)
+    val isCardComplete: StateFlow<Boolean> = _isCardComplete.asStateFlow()
+
+    private val _isCardVerified = MutableStateFlow(false)
+    val isCardVerified: StateFlow<Boolean> = _isCardVerified.asStateFlow()
+
     private val _gameThemeName = MutableStateFlow<String?>(null)
     val gameThemeName: StateFlow<String?> = _gameThemeName.asStateFlow()
 
@@ -98,6 +109,8 @@ class ViewCardViewModel(
         _tileUploadState.value = emptyMap()
         _cardOwnerInfo.value = null
         _gameThemeName.value = null
+        _isCardComplete.value = false
+        _isCardVerified.value = false
         return when (mode) {
             is ViewCardMode.Create -> {
                 _gameThemeName.value = mode.gameTheme.name
@@ -108,14 +121,30 @@ class ViewCardViewModel(
             }
 
             is ViewCardMode.ViewOwn -> {
-                repository.getCard(mode.cardId).onSuccess { _gameThemeName.value = it.gameTheme.name }
+                repository.getCard(mode.cardId).onSuccess { card ->
+                    _gameThemeName.value = card.gameTheme.name
+                    _isCardComplete.value = card.isComplete
+                    _isCardVerified.value = card.isVerified
+                    authRepository.currentUser().first()?.let { user ->
+                        _cardOwnerInfo.value =
+                            CardOwnerInfo(
+                                username = user.displayName ?: "You",
+                                avatarUrl = user.avatarUrl,
+                                createdAt = card.createdAt,
+                            )
+                    }
+                }
                 val tilesResult = repository.getCardTilesForCard(mode.cardId)
                 loadCompletedTilesWithMedia(mode.cardId)
                 tilesResult
             }
 
             is ViewCardMode.ViewOther -> {
-                repository.getCard(mode.cardId).onSuccess { _gameThemeName.value = it.gameTheme.name }
+                repository.getCard(mode.cardId).onSuccess { card ->
+                    _gameThemeName.value = card.gameTheme.name
+                    _isCardComplete.value = card.isComplete
+                    _isCardVerified.value = card.isVerified
+                }
                 val tilesResult = repository.getCardTilesForCard(mode.cardId)
                 loadCompletedTilesWithMedia(mode.cardId)
                 repository.getCardOwnerInfo(mode.cardId).onSuccess { _cardOwnerInfo.value = it }
@@ -125,12 +154,13 @@ class ViewCardViewModel(
     }
 
     private suspend fun loadCompletedTilesWithMedia(cardId: Int) {
-        repository.getCompletedTileIndices(cardId).onSuccess { tileMediaMap ->
-            _completedIndices.value = tileMediaMap.keys
+        repository.getCompletedTileIndices(cardId).onSuccess { tileDataMap ->
+            _completedIndices.value = tileDataMap.keys
             _tileUploadState.value =
-                tileMediaMap.entries
-                    .mapNotNull { (index, url) -> url?.let { index to TileUploadState.Done(it) } }
-                    .toMap()
+                tileDataMap.entries
+                    .mapNotNull { (index, data) ->
+                        data.mediaUrl?.let { index to TileUploadState.Done(it, data.isVerified) }
+                    }.toMap()
         }
     }
 
@@ -173,6 +203,7 @@ class ViewCardViewModel(
         repository
             .getCardCompleted(cardId)
             .onSuccess { isComplete ->
+                _isCardComplete.value = isComplete
                 if (isComplete) _events.tryEmit(ViewCardUiEvent.BingoAchieved)
             }
     }

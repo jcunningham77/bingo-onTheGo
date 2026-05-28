@@ -5,6 +5,7 @@ import com.otg.bingo.model.CardOwnerInfo
 import com.otg.bingo.model.CardTile
 import com.otg.bingo.model.GameTheme
 import com.otg.bingo.model.LeaderboardUser
+import com.otg.bingo.model.TileCompletionData
 import kotlinx.coroutines.flow.Flow
 
 interface BingoRepository {
@@ -20,7 +21,7 @@ interface BingoRepository {
 
     suspend fun getCardOwnerInfo(cardId: Int): Result<CardOwnerInfo>
 
-    suspend fun getCompletedTileIndices(cardId: Int): Result<Map<Int, String?>>
+    suspend fun getCompletedTileIndices(cardId: Int): Result<Map<Int, TileCompletionData>>
 
     suspend fun setTileCompleted(
         cardId: Int,

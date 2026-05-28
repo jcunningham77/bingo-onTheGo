@@ -66,7 +66,7 @@ class AppComponentImpl : AppComponent {
     }
 
     override val appScaffoldViewModel: AppScaffoldViewModel by lazy { AppScaffoldViewModel(authRepository) }
-    override val viewCardViewModel: ViewCardViewModel by lazy { ViewCardViewModel(bingoRepository, mediaRepository) }
+    override val viewCardViewModel: ViewCardViewModel by lazy { ViewCardViewModel(bingoRepository, mediaRepository, authRepository) }
     override val viewCardsViewModel: ViewCardsViewModel by lazy { ViewCardsViewModel(bingoRepository) }
     override val leaderboardViewModel: LeaderboardViewModel by lazy { LeaderboardViewModel(bingoRepository) }
     override val gameThemesViewModel: GameThemesViewModel by lazy { GameThemesViewModel(bingoRepository) }
