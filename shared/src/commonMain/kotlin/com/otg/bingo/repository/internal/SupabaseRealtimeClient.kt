@@ -74,6 +74,7 @@ private val realtimeJson =
 class SupabaseRealtimeClient(
     private val httpClient: HttpClient,
     private val tokenProvider: () -> String?,
+    private val authCallbacks: AuthCallbackHolder = AuthCallbackHolder(),
 ) {
     private val wsUrl: String
         get() {
@@ -89,6 +90,7 @@ class SupabaseRealtimeClient(
     fun tableChanges(vararg tables: String): Flow<Unit> =
         channelFlow {
             while (true) {
+                var jwtExpired = false
                 try {
                     loggi("Realtime: connecting to $wsUrl")
                     val session = httpClient.webSocketSession(wsUrl)
@@ -141,12 +143,25 @@ class SupabaseRealtimeClient(
                         for (frame in session.incoming) {
                             val text = (frame as? Frame.Text)?.readText() ?: continue
                             loggi("Realtime: received frame: $text")
+
+                            if (isInvalidJwtError(text)) {
+                                loggi("Realtime: JWT expired — refreshing token")
+                                val refreshed = authCallbacks.onRefreshToken?.invoke() ?: false
+                                if (refreshed) {
+                                    jwtExpired = true
+                                    break // reconnect immediately with fresh token
+                                } else {
+                                    authCallbacks.onAuthFailure?.invoke()
+                                    break
+                                }
+                            }
+
                             if (isPostgresChangeEvent(text)) {
                                 loggi("Realtime: postgres_changes event — triggering leaderboard refresh")
                                 send(Unit)
                             }
                         }
-                        loggi("Realtime: incoming channel closed, reconnecting")
+                        if (!jwtExpired) loggi("Realtime: incoming channel closed, reconnecting")
                     } finally {
                         heartbeatJob.cancel()
                         runCatching { session.close() }
@@ -155,7 +170,7 @@ class SupabaseRealtimeClient(
                     loggi("Realtime: connection error: ${e.message}, retrying in 5s")
                 }
 
-                delay(5.seconds)
+                if (!jwtExpired) delay(5.seconds)
             }
         }
 }
@@ -176,4 +191,24 @@ private fun isPostgresChangeEvent(json: String): Boolean =
             ?.get("event")
             ?.jsonPrimitive
             ?.content == "postgres_changes"
+    }.getOrDefault(false)
+
+/**
+ * Returns true if the frame is a Phoenix server reply indicating an expired JWT.
+ * Realtime uses WebSockets (Phoenix channel protocol), so auth errors arrive as
+ * phx_reply frames rather than HTTP 401 responses.
+ */
+private fun isInvalidJwtError(json: String): Boolean =
+    runCatching {
+        val obj = realtimeJson.parseToJsonElement(json) as? JsonObject ?: return@runCatching false
+        val isServerReply = obj["event"]?.jsonPrimitive?.content == "phx_reply"
+        val reason =
+            obj["payload"]
+                ?.let { it as? JsonObject }
+                ?.get("response")
+                ?.let { it as? JsonObject }
+                ?.get("reason")
+                ?.jsonPrimitive
+                ?.content ?: ""
+        isServerReply && reason.startsWith("InvalidJWTToken")
     }.getOrDefault(false)

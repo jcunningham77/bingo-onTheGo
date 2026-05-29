@@ -1,9 +1,11 @@
 package com.otg.bingo.repository.internal
 
 import com.otg.bingo.Secrets
+import io.ktor.client.plugins.api.Send
 import io.ktor.client.plugins.api.createClientPlugin
 import io.ktor.client.request.HttpRequestBuilder
 import io.ktor.client.request.header
+import io.ktor.http.HttpStatusCode
 import io.ktor.http.Url
 
 private const val API_KEY_KEY = "apiKey"
@@ -18,6 +20,7 @@ val SupabaseAuthPlugin =
     createClientPlugin("SupabaseAuthPlugin", ::Config) {
         val supabaseHost = pluginConfig.supabaseHost
         val tokenProvider = pluginConfig.tokenProvider
+        val authCallbacks = pluginConfig.authCallbacks
 
         onRequest { request, _ ->
             if (!request.isSupabaseRequest(supabaseHost)) return@onRequest
@@ -31,6 +34,30 @@ val SupabaseAuthPlugin =
                 request.header(AUTHORIZATION_KEY, "$AUTHORIZATION_VALUE $token")
             }
         }
+
+        on(Send) { request ->
+            val originalCall = proceed(request)
+
+            // Only attempt refresh for Supabase 401s that are NOT auth endpoint calls
+            // (to avoid infinite refresh loops when the refresh itself fails).
+            val isAuthEndpoint = request.url.buildString().contains("/auth/v1/")
+            if (originalCall.response.status == HttpStatusCode.Unauthorized && !isAuthEndpoint) {
+                val refreshed = authCallbacks.onRefreshToken?.invoke() ?: false
+                if (refreshed) {
+                    val newToken = tokenProvider()
+                    request.headers.remove(AUTHORIZATION_KEY)
+                    if (!newToken.isNullOrBlank()) {
+                        request.headers.append(AUTHORIZATION_KEY, "$AUTHORIZATION_VALUE $newToken")
+                    }
+                    proceed(request)
+                } else {
+                    authCallbacks.onAuthFailure?.invoke()
+                    originalCall
+                }
+            } else {
+                originalCall
+            }
+        }
     }
 
 class Config {
@@ -41,4 +68,6 @@ class Config {
      * If you need suspend, switch to `on(Send)` and run a suspend provider.
      */
     var tokenProvider: () -> String? = { null }
+
+    var authCallbacks: AuthCallbackHolder = AuthCallbackHolder()
 }

@@ -14,7 +14,10 @@ import kotlinx.serialization.json.Json
 object HttpClientFactory {
     private lateinit var client: HttpClient
 
-    fun build(tokenStore: AuthTokenStore): HttpClient {
+    fun build(
+        tokenStore: AuthTokenStore,
+        authCallbacks: AuthCallbackHolder = AuthCallbackHolder(),
+    ): HttpClient {
         client =
             HttpClient {
                 applyPlatformEngineConfig()
@@ -39,6 +42,7 @@ object HttpClientFactory {
                 }
                 install(SupabaseAuthPlugin) {
                     tokenProvider = { tokenStore.getAuthToken() }
+                    this.authCallbacks = authCallbacks
                 }
             }
         return client
