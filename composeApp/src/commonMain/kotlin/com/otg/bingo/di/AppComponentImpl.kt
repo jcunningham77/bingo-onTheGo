@@ -14,6 +14,7 @@ import com.otg.bingo.repository.MediaRepository
 import com.otg.bingo.repository.MediaRepositoryImpl
 import com.otg.bingo.repository.RemoteConfigRepository
 import com.otg.bingo.repository.RemoteConfigRepositoryImpl
+import com.otg.bingo.repository.internal.AuthCallbackHolder
 import com.otg.bingo.repository.internal.AuthTokenStore
 import com.otg.bingo.repository.internal.AuthTokenStoreImpl
 import com.otg.bingo.repository.internal.HttpClientFactory
@@ -33,7 +34,8 @@ class AppComponentImpl : AppComponent {
     override val userProfileStore: UserProfileStore by lazy { UserProfileStoreImpl() }
     override val authTokenStore: AuthTokenStore by lazy { AuthTokenStoreImpl() }
 
-    private val httpClient: HttpClient = HttpClientFactory.build(authTokenStore)
+    private val authCallbackHolder = AuthCallbackHolder()
+    private val httpClient: HttpClient = HttpClientFactory.build(authTokenStore, authCallbackHolder)
     private val webSocketHttpClient: HttpClient = HttpClientFactory.buildWebSocketClient()
     private val repoCoroutineScope = CoroutineScope(Dispatchers.Default)
 
@@ -43,10 +45,15 @@ class AppComponentImpl : AppComponent {
             authTokenStore,
             userProfileStore,
             repoCoroutineScope,
-        )
+        ).also { repo ->
+            authCallbackHolder.onRefreshToken = { repo.tryRestoreSession() }
+            authCallbackHolder.onAuthFailure = {
+                repoCoroutineScope.launch { repo.signOut() }
+            }
+        }
     }
     private val realtimeClient: SupabaseRealtimeClient by lazy {
-        SupabaseRealtimeClient(webSocketHttpClient, authTokenStore::getAuthToken)
+        SupabaseRealtimeClient(webSocketHttpClient, authTokenStore::getAuthToken, authCallbackHolder)
     }
     override val bingoRepository: BingoRepository by lazy {
         BingoRepositoryImpl(httpClient, authRepository, realtimeClient)
@@ -58,6 +65,8 @@ class AppComponentImpl : AppComponent {
     override val appConfig: StateFlow<AppConfig> = _appConfig.asStateFlow()
 
     init {
+        // Eagerly wire authCallbackHolder so token refresh is available before any HTTP request.
+        authRepository
         repoCoroutineScope.launch {
             remoteConfigRepository
                 .getConfig()

@@ -202,7 +202,7 @@ class AuthRepositoryImpl(
 
     private suspend fun signInWithRefreshToken(refreshToken: String) {
         loggi("signInWithRefreshToken: $refreshToken")
-        val url = "${SUPABASE_HOST}/auth/v1/token?grant_type=id_token"
+        val url = "${SUPABASE_HOST}/auth/v1/token?grant_type=refresh_token"
         val response =
             httpClient.post(url) {
                 contentType(ContentType.Application.Json)
