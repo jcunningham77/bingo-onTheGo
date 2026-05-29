@@ -1,10 +1,12 @@
 package com.otg.bingo.viewcard
 
+import com.otg.bingo.model.AppConfig
 import com.otg.bingo.model.CardOwnerInfo
 import com.otg.bingo.model.CardTile
 import com.otg.bingo.repository.AuthRepository
 import com.otg.bingo.repository.BingoRepository
 import com.otg.bingo.repository.MediaRepository
+import com.otg.bingo.repository.RemoteConfigRepository
 import kotlinx.coroutines.flow.MutableSharedFlow
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharedFlow
@@ -17,7 +19,10 @@ class ViewCardViewModel(
     val repository: BingoRepository,
     val mediaRepository: MediaRepository,
     val authRepository: AuthRepository,
+    private val remoteConfigRepository: RemoteConfigRepository,
 ) {
+    private val _appConfig = MutableStateFlow(AppConfig())
+    val appConfig: StateFlow<AppConfig> = _appConfig.asStateFlow()
     private val _tileUploadState = MutableStateFlow<Map<Int, TileUploadState>>(emptyMap())
     val tileUploadState: StateFlow<Map<Int, TileUploadState>> = _tileUploadState.asStateFlow()
 
@@ -111,6 +116,7 @@ class ViewCardViewModel(
         _gameThemeName.value = null
         _isCardComplete.value = false
         _isCardVerified.value = false
+        remoteConfigRepository.getConfig().onSuccess { _appConfig.value = it }
         return when (mode) {
             is ViewCardMode.Create -> {
                 _gameThemeName.value = mode.gameTheme.name

@@ -169,6 +169,7 @@ fun ViewCardContent(
 
         val isCardComplete by viewCardViewModel.isCardComplete.collectAsState()
         val isCardVerified by viewCardViewModel.isCardVerified.collectAsState()
+        val appConfig by viewCardViewModel.appConfig.collectAsState()
 
         if (loadError) {
             Box(Modifier.padding(32.dp)) {
@@ -190,6 +191,7 @@ fun ViewCardContent(
                 }
                 CardTileGrid(
                     tiles = tiles,
+                    showIcon = appConfig.showTileIcons,
                     selectedIndices = if (mode is ViewCardMode.Create) selectedIndices else completedIndices,
                     tileUploadState = tileUploadState,
                     onTileClick = { index ->
@@ -275,6 +277,7 @@ fun ViewCardContent(
 fun CardTileGrid(
     tiles: List<CardTile>?,
     modifier: Modifier = Modifier,
+    showIcon: Boolean = true,
     selectedIndices: Set<Int> = emptySet(),
     tileUploadState: Map<Int, ViewCardViewModel.TileUploadState> = emptyMap(),
     onTileClick: (index: Int) -> Unit = {},
@@ -300,13 +303,14 @@ fun CardTileGrid(
                         label = "tile-$index",
                     ) { animatedTile ->
                         if (animatedTile == null) {
-                            CardTileShimmer()
+                            CardTileShimmer(showIcon = showIcon)
                         } else if (isFreeSpace) {
-                            FreeSpaceTile()
+                            FreeSpaceTile(showIcon = showIcon)
                         } else {
                             CardTileItem(
                                 tile = animatedTile,
                                 isSelected = index in selectedIndices,
+                                showIcon = showIcon,
                                 uploadState = tileUploadState[index],
                                 onClick = { onTileClick(index) },
                                 onLongClick = { onTileLongClick(index) },
@@ -320,9 +324,12 @@ fun CardTileGrid(
 }
 
 @Composable
-fun FreeSpaceTile(modifier: Modifier = Modifier) {
+fun FreeSpaceTile(
+    modifier: Modifier = Modifier,
+    showIcon: Boolean = true,
+) {
     Surface(
-        modifier = modifier.aspectRatio(3f / 5f),
+        modifier = modifier.aspectRatio(if (showIcon) 3f / 5f else 1f),
         shape = MaterialTheme.shapes.medium,
         color = MaterialTheme.colorScheme.primaryContainer,
         contentColor = MaterialTheme.colorScheme.onPrimaryContainer,
@@ -344,7 +351,10 @@ fun FreeSpaceTile(modifier: Modifier = Modifier) {
 }
 
 @Composable
-fun CardTileShimmer(modifier: Modifier = Modifier) {
+fun CardTileShimmer(
+    modifier: Modifier = Modifier,
+    showIcon: Boolean = true,
+) {
     val infiniteTransition = rememberInfiniteTransition(label = "shimmer")
     val alpha by infiniteTransition.animateFloat(
         initialValue = 0.15f,
@@ -359,7 +369,7 @@ fun CardTileShimmer(modifier: Modifier = Modifier) {
     Box(
         modifier =
             modifier
-                .aspectRatio(3f / 5f)
+                .aspectRatio(if (showIcon) 3f / 5f else 1f)
                 .background(
                     color = MaterialTheme.colorScheme.onSurface.copy(alpha = alpha),
                     shape = MaterialTheme.shapes.medium,
@@ -376,6 +386,7 @@ fun CardTileShimmer(modifier: Modifier = Modifier) {
 fun CardTileItem(
     tile: CardTile,
     isSelected: Boolean = false,
+    showIcon: Boolean = true,
     uploadState: ViewCardViewModel.TileUploadState? = null,
     onClick: () -> Unit = {},
     onLongClick: () -> Unit = {},
@@ -387,7 +398,7 @@ fun CardTileItem(
     val hasPhoto = uploadState is ViewCardViewModel.TileUploadState.Done
     var showFullScreenPhoto by remember { mutableStateOf(false) }
 
-    Box(modifier = Modifier.aspectRatio(3f / 5f)) {
+    Box(modifier = Modifier.aspectRatio(if (showIcon) 3f / 5f else 1f)) {
         Surface(
             modifier = Modifier.matchParentSize(),
             shape = MaterialTheme.shapes.medium,
@@ -403,7 +414,7 @@ fun CardTileItem(
                 verticalArrangement = if (hasPhoto) Arrangement.Bottom else Arrangement.Center,
                 horizontalAlignment = Alignment.CenterHorizontally,
             ) {
-                if (!hasPhoto) {
+                if (!hasPhoto && showIcon) {
                     Icon(
                         modifier = Modifier.size(24.dp),
                         painter = tile.toIcon().toPainter(),

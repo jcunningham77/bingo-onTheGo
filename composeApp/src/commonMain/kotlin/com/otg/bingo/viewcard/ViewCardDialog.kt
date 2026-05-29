@@ -43,6 +43,7 @@ fun ViewCardDialog(
     val snackbarHostState = remember { SnackbarHostState() }
     val viewCardViewModel = LocalAppComponent.current.viewCardViewModel
     val gameThemeName by viewCardViewModel.gameThemeName.collectAsState()
+    val appConfig by viewCardViewModel.appConfig.collectAsState()
     var showBingoCelebration by remember { mutableStateOf(false) }
 
     Dialog(
@@ -58,7 +59,7 @@ fun ViewCardDialog(
             Surface(
                 modifier =
                     Modifier
-                        .fillMaxHeight(0.9f)
+                        .fillMaxHeight(if (appConfig.showTileIcons) 0.9f else 0.75f)
                         .width(340.dp)
                         .padding(horizontal = 10.dp)
                         .align(Alignment.Center),
