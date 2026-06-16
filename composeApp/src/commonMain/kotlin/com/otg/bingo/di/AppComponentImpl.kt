@@ -55,7 +55,7 @@ class AppComponentImpl : AppComponent {
         BingoRepositoryImpl(httpClient, authRepository, realtimeClient)
     }
     override val mediaRepository: MediaRepository by lazy { MediaRepositoryImpl(httpClient, authRepository) }
-    override val remoteConfigRepository: RemoteConfigRepository by lazy { RemoteConfigRepositoryImpl(httpClient) }
+    override val remoteConfigRepository: RemoteConfigRepository by lazy { RemoteConfigRepositoryImpl(httpClient, realtimeClient) }
 
     override val appScaffoldViewModel: AppScaffoldViewModel by lazy { AppScaffoldViewModel(authRepository) }
     override val viewCardViewModel: ViewCardViewModel by lazy {

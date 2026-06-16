@@ -7,6 +7,9 @@ import com.otg.bingo.repository.AuthRepository
 import com.otg.bingo.repository.BingoRepository
 import com.otg.bingo.repository.MediaRepository
 import com.otg.bingo.repository.RemoteConfigRepository
+import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.SupervisorJob
 import kotlinx.coroutines.flow.MutableSharedFlow
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharedFlow
@@ -14,6 +17,7 @@ import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asSharedFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.first
+import kotlinx.coroutines.launch
 
 class ViewCardViewModel(
     val repository: BingoRepository,
@@ -21,8 +25,19 @@ class ViewCardViewModel(
     val authRepository: AuthRepository,
     private val remoteConfigRepository: RemoteConfigRepository,
 ) {
+    private val scope = CoroutineScope(SupervisorJob() + Dispatchers.Main)
+
     private val _appConfig = MutableStateFlow(AppConfig())
     val appConfig: StateFlow<AppConfig> = _appConfig.asStateFlow()
+
+    init {
+        scope.launch {
+            remoteConfigRepository.getConfig().collect { result ->
+                result.onSuccess { _appConfig.value = it }
+            }
+        }
+    }
+
     private val _tileUploadState = MutableStateFlow<Map<Int, TileUploadState>>(emptyMap())
     val tileUploadState: StateFlow<Map<Int, TileUploadState>> = _tileUploadState.asStateFlow()
 
@@ -116,7 +131,6 @@ class ViewCardViewModel(
         _gameThemeName.value = null
         _isCardComplete.value = false
         _isCardVerified.value = false
-        remoteConfigRepository.getConfig().onSuccess { _appConfig.value = it }
         return when (mode) {
             is ViewCardMode.Create -> {
                 _gameThemeName.value = mode.gameTheme.name
