@@ -1,7 +1,8 @@
 package com.otg.bingo.repository
 
 import com.otg.bingo.model.AppConfig
+import kotlinx.coroutines.flow.Flow
 
 interface RemoteConfigRepository {
-    suspend fun getConfig(): Result<AppConfig>
+    fun getConfig(): Flow<Result<AppConfig>>
 }
