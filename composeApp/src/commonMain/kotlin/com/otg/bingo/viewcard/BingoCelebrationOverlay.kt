@@ -35,9 +35,13 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.draw.scale
+import androidx.compose.ui.graphics.graphicsLayer
+import androidx.compose.ui.graphics.lerp
 import androidx.compose.ui.unit.dp
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
+
+private const val BINGO_TEXT = "BINGO!"
 
 @Composable
 fun BingoCelebrationOverlay(
@@ -45,24 +49,48 @@ fun BingoCelebrationOverlay(
     onDismiss: () -> Unit,
     modifier: Modifier = Modifier,
 ) {
+    val primaryContainer = MaterialTheme.colorScheme.primaryContainer
+    val primary = MaterialTheme.colorScheme.primary
+
+    val overlayScale = remember { Animatable(0.85f) }
+    val overlayAlpha = remember { Animatable(0f) }
     val cellScales = remember { List(9) { Animatable(0f) } }
+    // 0f = primaryContainer, 1f = primary; lerp'd at render time
+    val cellColorProgress = remember { List(9) { Animatable(0f) } }
     val checkmarkScale = remember { Animatable(0f) }
-    val bingoScale = remember { Animatable(0f) }
+    val bingoLetterScales = remember { List(BINGO_TEXT.length) { Animatable(0f) } }
     var showPrompt by remember { mutableStateOf(false) }
 
     LaunchedEffect(Unit) {
-        // Phase 1: grid cells pop in with stagger
+        // Overlay entrance (parallel with Phase 1)
+        launch {
+            overlayScale.animateTo(
+                1f,
+                spring(dampingRatio = Spring.DampingRatioMediumBouncy, stiffness = Spring.StiffnessMedium),
+            )
+        }
+        launch {
+            overlayAlpha.animateTo(1f, tween(200))
+        }
+
+        // Phase 1: grid cells pop in with stagger + color pulse
         val cellJobs =
             cellScales.mapIndexed { index, anim ->
                 launch {
                     delay(index * 60L)
-                    anim.animateTo(
-                        1f,
-                        spring(
-                            dampingRatio = Spring.DampingRatioMediumBouncy,
-                            stiffness = Spring.StiffnessMediumLow,
-                        ),
-                    )
+                    launch {
+                        anim.animateTo(
+                            1f,
+                            spring(
+                                dampingRatio = Spring.DampingRatioMediumBouncy,
+                                stiffness = Spring.StiffnessMediumLow,
+                            ),
+                        )
+                    }
+                    launch {
+                        cellColorProgress[index].animateTo(1f, tween(150))
+                        cellColorProgress[index].animateTo(0f, tween(150))
+                    }
                 }
             }
         cellJobs.forEach { it.join() }
@@ -80,14 +108,21 @@ fun BingoCelebrationOverlay(
 
         delay(200)
 
-        // Phase 3: BINGO! text bounces in
-        bingoScale.animateTo(
-            1f,
-            spring(
-                dampingRatio = Spring.DampingRatioMediumBouncy,
-                stiffness = Spring.StiffnessMedium,
-            ),
-        )
+        // Phase 3: BINGO! letters pop in one by one
+        val letterJobs =
+            bingoLetterScales.mapIndexed { index, anim ->
+                launch {
+                    delay(index * 80L)
+                    anim.animateTo(
+                        1f,
+                        spring(
+                            dampingRatio = Spring.DampingRatioLowBouncy,
+                            stiffness = Spring.StiffnessMedium,
+                        ),
+                    )
+                }
+            }
+        letterJobs.forEach { it.join() }
 
         delay(1200)
         showPrompt = true
@@ -96,7 +131,11 @@ fun BingoCelebrationOverlay(
     Box(
         modifier =
             modifier
-                .clip(MaterialTheme.shapes.large)
+                .graphicsLayer {
+                    scaleX = overlayScale.value
+                    scaleY = overlayScale.value
+                    alpha = overlayAlpha.value
+                }.clip(MaterialTheme.shapes.large)
                 .background(MaterialTheme.colorScheme.surface.copy(alpha = 0.97f)),
         contentAlignment = Alignment.Center,
     ) {
@@ -106,81 +145,110 @@ fun BingoCelebrationOverlay(
             label = "bingo-phase",
         ) { isPrompt ->
             if (isPrompt) {
-                Column(
-                    horizontalAlignment = Alignment.CenterHorizontally,
-                    verticalArrangement = Arrangement.spacedBy(12.dp),
-                    modifier = Modifier.padding(24.dp),
-                ) {
-                    Text(
-                        text = "You got Bingo!",
-                        style = MaterialTheme.typography.headlineMedium,
-                        color = MaterialTheme.colorScheme.primary,
-                    )
-                    Text(
-                        text = "All 9 tiles complete!",
-                        style = MaterialTheme.typography.bodyMedium,
-                        color = MaterialTheme.colorScheme.onSurfaceVariant,
-                    )
-                    Spacer(modifier = Modifier.height(8.dp))
-                    Button(onClick = onNavigateToLeaderboard) {
-                        Text("Go to Leaderboards")
-                    }
-                    TextButton(onClick = onDismiss) {
-                        Text("Stay here")
-                    }
-                }
+                BingoCelebrationPromptContent(
+                    onNavigateToLeaderboard = onNavigateToLeaderboard,
+                    onDismiss = onDismiss,
+                )
             } else {
-                Column(
-                    horizontalAlignment = Alignment.CenterHorizontally,
-                    verticalArrangement = Arrangement.spacedBy(16.dp),
-                    modifier = Modifier.padding(24.dp),
-                ) {
-                    // Grid with checkmark overlaid at center
-                    Box(contentAlignment = Alignment.Center) {
-                        Column(
-                            verticalArrangement = Arrangement.spacedBy(8.dp),
-                            horizontalAlignment = Alignment.CenterHorizontally,
-                        ) {
-                            repeat(3) { row ->
-                                Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                                    repeat(3) { col ->
-                                        val index = row * 3 + col
-                                        Box(
-                                            modifier =
-                                                Modifier
-                                                    .size(64.dp)
-                                                    .scale(cellScales[index].value)
-                                                    .background(
-                                                        color = MaterialTheme.colorScheme.primaryContainer,
-                                                        shape = MaterialTheme.shapes.medium,
-                                                    ).border(
-                                                        width = 1.dp,
-                                                        color = MaterialTheme.colorScheme.outline,
-                                                        shape = MaterialTheme.shapes.medium,
-                                                    ),
-                                        )
-                                    }
-                                }
-                            }
+                BingoCelebrationAnimationContent(
+                    cellScales = cellScales.map { it.value },
+                    cellColors = cellColorProgress.map { lerp(primaryContainer, primary, it.value) },
+                    checkmarkScale = checkmarkScale.value,
+                    bingoLetterScales = bingoLetterScales.map { it.value },
+                )
+            }
+        }
+    }
+}
+
+@Composable
+internal fun BingoCelebrationAnimationContent(
+    cellScales: List<Float>,
+    cellColors: List<androidx.compose.ui.graphics.Color>,
+    checkmarkScale: Float,
+    bingoLetterScales: List<Float>,
+) {
+    Column(
+        horizontalAlignment = Alignment.CenterHorizontally,
+        verticalArrangement = Arrangement.spacedBy(16.dp),
+        modifier = Modifier.padding(24.dp),
+    ) {
+        Box(contentAlignment = Alignment.Center) {
+            Column(
+                verticalArrangement = Arrangement.spacedBy(8.dp),
+                horizontalAlignment = Alignment.CenterHorizontally,
+            ) {
+                repeat(3) { row ->
+                    Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                        repeat(3) { col ->
+                            val index = row * 3 + col
+                            Box(
+                                modifier =
+                                    Modifier
+                                        .size(64.dp)
+                                        .scale(cellScales[index])
+                                        .background(
+                                            color = cellColors[index],
+                                            shape = MaterialTheme.shapes.medium,
+                                        ).border(
+                                            width = 1.dp,
+                                            color = MaterialTheme.colorScheme.outline,
+                                            shape = MaterialTheme.shapes.medium,
+                                        ),
+                            )
                         }
-                        Icon(
-                            imageVector = Icons.Filled.CheckCircle,
-                            contentDescription = null,
-                            modifier =
-                                Modifier
-                                    .size(96.dp)
-                                    .scale(checkmarkScale.value),
-                            tint = MaterialTheme.colorScheme.primary,
-                        )
                     }
-                    Text(
-                        text = "BINGO!",
-                        style = MaterialTheme.typography.displaySmall,
-                        color = MaterialTheme.colorScheme.primary,
-                        modifier = Modifier.scale(bingoScale.value),
-                    )
                 }
             }
+            Icon(
+                imageVector = Icons.Filled.CheckCircle,
+                contentDescription = null,
+                modifier =
+                    Modifier
+                        .size(96.dp)
+                        .scale(checkmarkScale),
+                tint = MaterialTheme.colorScheme.primary,
+            )
+        }
+        Row {
+            BINGO_TEXT.forEachIndexed { i, letter ->
+                Text(
+                    text = letter.toString(),
+                    style = MaterialTheme.typography.displaySmall,
+                    color = MaterialTheme.colorScheme.primary,
+                    modifier = Modifier.scale(bingoLetterScales[i]),
+                )
+            }
+        }
+    }
+}
+
+@Composable
+internal fun BingoCelebrationPromptContent(
+    onNavigateToLeaderboard: () -> Unit,
+    onDismiss: () -> Unit,
+) {
+    Column(
+        horizontalAlignment = Alignment.CenterHorizontally,
+        verticalArrangement = Arrangement.spacedBy(12.dp),
+        modifier = Modifier.padding(24.dp),
+    ) {
+        Text(
+            text = "You got Bingo!",
+            style = MaterialTheme.typography.headlineMedium,
+            color = MaterialTheme.colorScheme.primary,
+        )
+        Text(
+            text = "All 9 tiles complete!",
+            style = MaterialTheme.typography.bodyMedium,
+            color = MaterialTheme.colorScheme.onSurfaceVariant,
+        )
+        Spacer(modifier = Modifier.height(8.dp))
+        Button(onClick = onNavigateToLeaderboard) {
+            Text("Go to Leaderboards")
+        }
+        TextButton(onClick = onDismiss) {
+            Text("Stay here")
         }
     }
 }
