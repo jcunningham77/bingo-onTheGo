@@ -200,7 +200,6 @@ class BingoRepositoryImpl(
     }
 
     @OptIn(ExperimentalCoroutinesApi::class)
-    // TODO add realtime updates
     override fun myCards(): Flow<Result<List<Card>>> {
         // FIXME we get infinite retry on 400
         return authRepository
@@ -211,25 +210,30 @@ class BingoRepositoryImpl(
                     flowOf(Result.failure(Exception("No user logged in")))
                 } else {
                     flow {
-                        val url =
-                            "$SUPABASE_HOST/rest/v1/card_progress" +
-                                "?select=id,created_at,completed,verified,percentage_completion,GameTheme(*)" +
-                                "&user_id=eq.${userProfile.userId}" +
-                                "&order=created_at.desc"
-                        val response =
-                            httpClient.get(urlString = url)
-                        emit(
-                            if (response.isSuccess()) {
-                                val body = response.body<List<Card>>()
-                                Result.success(body)
-                            } else {
-                                loggi("get my cards failed with $response")
-                                Result.failure(Exception("GET my cards failed"))
-                            },
-                        )
+                        // 1. Initial fetch — show data immediately on load
+                        emit(fetchMyCards(userProfile.userId))
+                        // 2. Re-fetch whenever Card or CompletedTiles rows change
+                        realtimeClient.tableChanges("Card", "CompletedTiles").collect {
+                            emit(fetchMyCards(userProfile.userId))
+                        }
                     }
                 }
             }
+    }
+
+    private suspend fun fetchMyCards(userId: String?): Result<List<Card>> {
+        val url =
+            "$SUPABASE_HOST/rest/v1/card_progress" +
+                "?select=id,created_at,completed,verified,percentage_completion,GameTheme(*)" +
+                "&user_id=eq.$userId" +
+                "&order=created_at.desc"
+        val response = httpClient.get(urlString = url)
+        return if (response.isSuccess()) {
+            Result.success(response.body<List<Card>>())
+        } else {
+            loggi("get my cards failed with $response")
+            Result.failure(Exception("GET my cards failed"))
+        }
     }
 
     override fun cardsForUser(userId: String): Flow<Result<List<Card>>> =

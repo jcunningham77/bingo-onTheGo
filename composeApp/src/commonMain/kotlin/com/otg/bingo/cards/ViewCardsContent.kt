@@ -41,6 +41,8 @@ fun ViewCardsContent(
     mode: ViewCardsMode,
     uiState: UiState,
     onCardClick: (Card) -> Unit,
+    activeDeltasByCard: Map<Int, String> = emptyMap(),
+    onDeltaDismissed: (cardId: Int) -> Unit = {},
     modifier: Modifier = Modifier,
 ) {
     AnimatedContent(
@@ -90,14 +92,18 @@ fun ViewCardsContent(
                             )
                         }
                     } else {
+                        // key = card.id keeps item identity stable across recompositions so
+                        // Compose can track which row is which when a realtime update lands.
                         LazyColumn(modifier = Modifier.fillMaxSize()) {
-                            items(state.items) { item ->
+                            items(state.items, key = { (it as Card).id }) { item ->
                                 val card = item as Card
                                 CardItem(
                                     card = card,
                                     isComplete = card.isComplete,
                                     percentageCompletion = card.percentageCompletion,
                                     onClick = { onCardClick(card) },
+                                    deltaLabel = activeDeltasByCard[card.id],
+                                    onDeltaDismissed = { onDeltaDismissed(card.id) },
                                 )
                             }
                         }
