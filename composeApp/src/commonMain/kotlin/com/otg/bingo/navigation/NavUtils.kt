@@ -67,9 +67,13 @@ fun BrandingTopBarWithAvatar(
 ) {
     loggi("BrandingTopBar: avatarUrl $avatarUrl, onClick = $onClick")
     CenterAlignedTopAppBar(
-        modifier = Modifier.padding(top = 5.dp, start = 15.dp),
+        modifier = Modifier.padding(top = 5.dp),
         title = { BrandBannerText(MaterialTheme.colorScheme.primary) },
-        navigationIcon = { Avatar(avatarUrl, onClick) },
+        navigationIcon = {
+            Box(modifier = Modifier.padding(start = 15.dp)) {
+                Avatar(avatarUrl, onClick)
+            }
+        },
     )
 }
 
