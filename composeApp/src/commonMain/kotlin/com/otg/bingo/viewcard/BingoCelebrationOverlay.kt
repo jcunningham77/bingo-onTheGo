@@ -73,58 +73,57 @@ fun BingoCelebrationOverlay(
             overlayAlpha.animateTo(1f, tween(200))
         }
 
-        // Phase 1: grid cells pop in with stagger + color pulse
-        val cellJobs =
-            cellScales.mapIndexed { index, anim ->
-                launch {
-                    delay(index * 60L)
-                    launch {
-                        anim.animateTo(
-                            1f,
-                            spring(
-                                dampingRatio = Spring.DampingRatioMediumBouncy,
-                                stiffness = Spring.StiffnessMediumLow,
-                            ),
-                        )
-                    }
-                    launch {
-                        cellColorProgress[index].animateTo(1f, tween(150))
-                        cellColorProgress[index].animateTo(0f, tween(150))
-                    }
-                }
+        // Phase 1: grid cells pop in with stagger + color pulse.
+        // Fire-and-forget (no join on the full spring tail) so the next phase
+        // starts on a predictable clock instead of waiting for overshoot to settle.
+        val cellStaggerMs = 45L
+        cellScales.forEachIndexed { index, anim ->
+            launch {
+                delay(index * cellStaggerMs)
+                anim.animateTo(
+                    1f,
+                    spring(
+                        dampingRatio = Spring.DampingRatioMediumBouncy,
+                        stiffness = Spring.StiffnessMedium,
+                    ),
+                )
             }
-        cellJobs.forEach { it.join() }
-
-        delay(100)
+            launch {
+                delay(index * cellStaggerMs)
+                cellColorProgress[index].animateTo(1f, tween(120))
+                cellColorProgress[index].animateTo(0f, tween(120))
+            }
+        }
+        delay(cellScales.size * cellStaggerMs + 220)
 
         // Phase 2: checkmark spring-pops in with overshoot
         checkmarkScale.animateTo(
             1f,
             spring(
-                dampingRatio = Spring.DampingRatioLowBouncy,
+                dampingRatio = Spring.DampingRatioMediumBouncy,
                 stiffness = Spring.StiffnessMedium,
             ),
         )
 
-        delay(200)
+        delay(150)
 
         // Phase 3: BINGO! letters pop in one by one
-        val letterJobs =
-            bingoLetterScales.mapIndexed { index, anim ->
-                launch {
-                    delay(index * 80L)
-                    anim.animateTo(
-                        1f,
-                        spring(
-                            dampingRatio = Spring.DampingRatioLowBouncy,
-                            stiffness = Spring.StiffnessMedium,
-                        ),
-                    )
-                }
+        val letterStaggerMs = 50L
+        bingoLetterScales.forEachIndexed { index, anim ->
+            launch {
+                delay(index * letterStaggerMs)
+                anim.animateTo(
+                    1f,
+                    spring(
+                        dampingRatio = Spring.DampingRatioMediumBouncy,
+                        stiffness = Spring.StiffnessMedium,
+                    ),
+                )
             }
-        letterJobs.forEach { it.join() }
+        }
+        delay(bingoLetterScales.size * letterStaggerMs + 250)
 
-        delay(1200)
+        delay(700)
         showPrompt = true
     }
 
