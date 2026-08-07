@@ -25,6 +25,7 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.text.TextAutoSize
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Star
@@ -52,7 +53,9 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
+import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
 import coil3.compose.AsyncImage
 import com.otg.bingo.di.LocalAppComponent
 import com.otg.bingo.icons.toIcon
@@ -422,10 +425,24 @@ fun CardTileItem(
                         tint = contentColor,
                     )
                 }
+                // Shrinking to fit rather than wrapping avoids Compose force-breaking a long
+                // word mid-character (e.g. "Umbrell" / "a"). maxLines is capped to the word
+                // count so a size that still requires an in-word break overflows the line
+                // budget and gets rejected in favor of a smaller size where every word fits
+                // on its own line.
+                // FIXME switch to style = style.copy(hyphens = Hyphens.Auto) instead once
+                // Compose Multiplatform supports automatic hyphenation on iOS:
+                // https://github.com/JetBrains/compose-multiplatform/issues/4792
+                val tileWordCount =
+                    tile.tileName
+                        .trim()
+                        .split(" ")
+                        .size
                 Text(
                     text = tile.tileName,
                     style = MaterialTheme.typography.labelSmall,
                     color = contentColor,
+                    autoSize = TextAutoSize.StepBased(minFontSize = 7.sp, maxFontSize = MaterialTheme.typography.labelSmall.fontSize),
                     modifier =
                         Modifier.padding(
                             start = 4.dp,
@@ -434,7 +451,8 @@ fun CardTileItem(
                             bottom = if (hasPhoto) 4.dp else 2.dp,
                         ),
                     textAlign = TextAlign.Center,
-                    maxLines = 3,
+                    maxLines = tileWordCount,
+                    overflow = TextOverflow.Ellipsis,
                 )
             }
         }

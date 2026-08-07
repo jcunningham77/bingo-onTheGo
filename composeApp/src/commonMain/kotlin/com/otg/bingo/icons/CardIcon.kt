@@ -160,7 +160,7 @@ fun CardTile.toIcon(): CardIcon =
         "slushie" -> CardIcon.SLUSHIE
         "fruity beverage" -> CardIcon.FRUITY_BEVERAGE
         "political t-shirt" -> CardIcon.POLITICAL_TSHIRT
-        "tilt-a-whirl" -> CardIcon.TILT_A_WHIRL
+        "tilt a whirl" -> CardIcon.TILT_A_WHIRL
         "face painting" -> CardIcon.FACE_PAINTING
         "goldfish bowl" -> CardIcon.GOLDFISH_BOWL
         "corn dog" -> CardIcon.CORN_DOG
@@ -172,7 +172,7 @@ fun CardTile.toIcon(): CardIcon =
         "surfboard" -> CardIcon.SURFBOARD
         "flip flops" -> CardIcon.FLIP_FLOPS
         "tiki umbrella" -> CardIcon.TIKI_UMBRELLA
-        "lemonade" -> CardIcon.ICE_COLD_LEMONADE
+        "ice cold lemon ade" -> CardIcon.ICE_COLD_LEMONADE
         "beach towel" -> CardIcon.BEACH_TOWEL
         "sunburn" -> CardIcon.SUNBURN
         "socks w/ sandals" -> CardIcon.SOCKS_WITH_SANDALS
@@ -195,7 +195,7 @@ fun CardTile.toIcon(): CardIcon =
         "happy hour menu" -> CardIcon.HAPPY_HOUR_MENU
         "bartender" -> CardIcon.BARTENDER
         "neon sign" -> CardIcon.NEON_SIGN
-        "margarita glass" -> CardIcon.MARGARITA_GLASS
+        "salted marg glass" -> CardIcon.MARGARITA_GLASS
         "olive skewer" -> CardIcon.OLIVE_SKEWER
         "bar stool" -> CardIcon.BAR_STOOL
         "drink coaster" -> CardIcon.DRINK_COASTER
@@ -204,10 +204,10 @@ fun CardTile.toIcon(): CardIcon =
         "matches" -> CardIcon.MATCHES
         "pitcher of beer" -> CardIcon.PITCHER_OF_BEER
         "bar snacks" -> CardIcon.BAR_SNACKS
-        "pitcher of margaritas" -> CardIcon.PITCHER_OF_MARGARITAS
+        "pitcher of margs" -> CardIcon.PITCHER_OF_MARGARITAS
         "champagne" -> CardIcon.CHAMPAGNE
         "shots" -> CardIcon.SHOTS
-        "business casual" -> CardIcon.BUSINESS_CASUAL
+        "biz casual" -> CardIcon.BUSINESS_CASUAL
         "suit and tie" -> CardIcon.SUIT_AND_TIE
         "briefcase" -> CardIcon.BRIEFCASE
         "fancy watch" -> CardIcon.EXPENSIVE_WATCH
@@ -217,11 +217,11 @@ fun CardTile.toIcon(): CardIcon =
         "happy hour sign" -> CardIcon.HAPPY_HOUR_SIGN
         "tip jar" -> CardIcon.TIP_JAR
         // Theme 4 — Boardwalk
-        "boardwalk arcade" -> CardIcon.BOARDWALK_ARCADE
+        "arcade" -> CardIcon.BOARDWALK_ARCADE
         "log flume" -> CardIcon.LOG_FLUME
         "seagull" -> CardIcon.SEAGULL
         "roller coaster" -> CardIcon.ROLLER_COASTER
-        "saltwater taffy" -> CardIcon.SALTWATER_TAFFY
+        "salt water taffy" -> CardIcon.SALTWATER_TAFFY
         "skee ball" -> CardIcon.SKEE_BALL
         "pier lights" -> CardIcon.PIER_LIGHTS
         "carousel music" -> CardIcon.CAROUSEL_MUSIC
@@ -229,7 +229,7 @@ fun CardTile.toIcon(): CardIcon =
         "ice cream cone" -> CardIcon.ICE_CREAM_CONE
         "boardwalk fries" -> CardIcon.BOARDWALK_FRIES
         "shark merch" -> CardIcon.SHARK
-        "mini-golf" -> CardIcon.MINI_GOLF
+        "mini golf" -> CardIcon.MINI_GOLF
         "retro car" -> CardIcon.RETRO_CAR
         "tandem bike" -> CardIcon.TANDEM_BIKE
         "dog" -> CardIcon.DOG
@@ -256,7 +256,7 @@ fun CardTile.toIcon(): CardIcon =
         "brick oven" -> CardIcon.BRICK_OVEN
         "white tablecloth" -> CardIcon.WHITE_TABLECLOTH
         "chalkboard menu" -> CardIcon.CHALKBOARD_MENU
-        "sourdough bread" -> CardIcon.SOURDOUGH_BREAD
+        "sour dough bread" -> CardIcon.SOURDOUGH_BREAD
         "oysters" -> CardIcon.OYSTERS
         "craft cocktail" -> CardIcon.CRAFT_COCKTAIL
         else -> CardIcon.BALLOON_DART
