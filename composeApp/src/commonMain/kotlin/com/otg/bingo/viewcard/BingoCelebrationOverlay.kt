@@ -20,7 +20,7 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.filled.CheckCircle
+import androidx.compose.material.icons.filled.Check
 import androidx.compose.material3.Button
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
@@ -38,9 +38,13 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.draw.scale
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.graphics.lerp
+import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.unit.dp
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
+import onthegobingo.composeapp.generated.resources.Res
+import onthegobingo.composeapp.generated.resources.luckiest_guy
+import org.jetbrains.compose.resources.Font as ResFont
 
 private const val BINGO_TEXT = "BINGO!"
 
@@ -97,16 +101,19 @@ fun BingoCelebrationOverlay(
         }
         delay(cellScales.size * cellStaggerMs)
 
-        // Phase 2: checkmark spring-pops in with overshoot
-        checkmarkScale.animateTo(
-            1.5f,
-            spring(
-                dampingRatio = Spring.DampingRatioHighBouncy,
-                stiffness = Spring.StiffnessVeryLow,
-            ),
-        )
-
-        delay(150)
+        // Phase 2: checkmark spring-pops in with overshoot.
+        // Fire-and-forget so Phase 3 starts on a fixed clock instead of
+        // waiting for this bouncy spring's full settle/ringdown.
+        launch {
+            checkmarkScale.animateTo(
+                1.5f,
+                spring(
+                    dampingRatio = Spring.DampingRatioHighBouncy,
+                    stiffness = Spring.StiffnessVeryLow,
+                ),
+            )
+        }
+        delay(300)
 
         // Phase 3: BINGO! letters pop in one by one
         val letterStaggerMs = 50L
@@ -201,24 +208,26 @@ internal fun BingoCelebrationAnimationContent(
                 }
             }
             Box(
-                modifier = Modifier.size(96.dp).background(MaterialTheme.colorScheme.surface, CircleShape),
+                modifier =
+                    Modifier
+                        .size(96.dp)
+                        .scale(checkmarkScale)
+                        .background(MaterialTheme.colorScheme.primary, CircleShape),
                 contentAlignment = Alignment.Center,
             ) {
                 Icon(
-                    imageVector = Icons.Filled.CheckCircle,
+                    imageVector = Icons.Filled.Check,
                     contentDescription = null,
-                    modifier =
-                        Modifier
-                            .size(96.dp)
-                            .scale(checkmarkScale),
-                    tint = MaterialTheme.colorScheme.primary,
+                    modifier = Modifier.size(70.dp),
+                    tint = MaterialTheme.colorScheme.onPrimary,
                 )
             }
-
         }
         Row {
+            val luckiestGuy = FontFamily(ResFont(Res.font.luckiest_guy))
             BINGO_TEXT.forEachIndexed { i, letter ->
                 Text(
+                    fontFamily = luckiestGuy,
                     text = letter.toString(),
                     style = MaterialTheme.typography.displaySmall,
                     color = MaterialTheme.colorScheme.primary,
