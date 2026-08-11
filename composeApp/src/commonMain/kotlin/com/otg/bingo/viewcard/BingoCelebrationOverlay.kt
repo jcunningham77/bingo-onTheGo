@@ -18,6 +18,7 @@ import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.CheckCircle
 import androidx.compose.material3.Button
@@ -199,15 +200,21 @@ internal fun BingoCelebrationAnimationContent(
                     }
                 }
             }
-            Icon(
-                imageVector = Icons.Filled.CheckCircle,
-                contentDescription = null,
-                modifier =
-                    Modifier
-                        .size(96.dp)
-                        .scale(checkmarkScale),
-                tint = MaterialTheme.colorScheme.primary,
-            )
+            Box(
+                modifier = Modifier.size(96.dp).background(MaterialTheme.colorScheme.surface, CircleShape),
+                contentAlignment = Alignment.Center,
+            ) {
+                Icon(
+                    imageVector = Icons.Filled.CheckCircle,
+                    contentDescription = null,
+                    modifier =
+                        Modifier
+                            .size(96.dp)
+                            .scale(checkmarkScale),
+                    tint = MaterialTheme.colorScheme.primary,
+                )
+            }
+
         }
         Row {
             BINGO_TEXT.forEachIndexed { i, letter ->
