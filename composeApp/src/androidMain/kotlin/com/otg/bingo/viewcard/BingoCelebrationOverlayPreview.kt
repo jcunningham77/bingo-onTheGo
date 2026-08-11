@@ -7,6 +7,20 @@ import com.otg.bingo.theme.BingoTheme
 
 @Preview
 @Composable
+private fun BingoCelebrationOverlayLivePreview() {
+    // Static thumbnails freeze at the initial frame. Use Android Studio's
+    // "Start Interactive Mode" (or Deploy Preview) on this one to actually
+    // watch the LaunchedEffect timeline play out.
+    BingoTheme {
+        BingoCelebrationOverlay(
+            onNavigateToLeaderboard = {},
+            onDismiss = {},
+        )
+    }
+}
+
+@Preview
+@Composable
 private fun BingoCelebrationAnimationPreview() {
     BingoTheme {
         val color = MaterialTheme.colorScheme.primaryContainer
