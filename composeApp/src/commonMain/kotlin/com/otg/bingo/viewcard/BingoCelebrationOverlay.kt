@@ -98,7 +98,7 @@ fun BingoCelebrationOverlay(
 
         // Phase 2: checkmark spring-pops in with overshoot
         checkmarkScale.animateTo(
-            1f,
+            1.5f,
             spring(
                 dampingRatio = Spring.DampingRatioHighBouncy,
                 stiffness = Spring.StiffnessVeryLow,
