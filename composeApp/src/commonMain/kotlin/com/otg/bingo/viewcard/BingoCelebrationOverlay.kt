@@ -76,7 +76,7 @@ fun BingoCelebrationOverlay(
         // Phase 1: grid cells pop in with stagger + color pulse.
         // Fire-and-forget (no join on the full spring tail) so the next phase
         // starts on a predictable clock instead of waiting for overshoot to settle.
-        val cellStaggerMs = 45L
+        val cellStaggerMs = 70L
         cellScales.forEachIndexed { index, anim ->
             launch {
                 delay(index * cellStaggerMs)
@@ -84,7 +84,7 @@ fun BingoCelebrationOverlay(
                     1f,
                     spring(
                         dampingRatio = Spring.DampingRatioMediumBouncy,
-                        stiffness = Spring.StiffnessMedium,
+                        stiffness = Spring.StiffnessVeryLow,
                     ),
                 )
             }
@@ -94,14 +94,14 @@ fun BingoCelebrationOverlay(
                 cellColorProgress[index].animateTo(0f, tween(120))
             }
         }
-        delay(cellScales.size * cellStaggerMs + 220)
+        delay(cellScales.size * cellStaggerMs)
 
         // Phase 2: checkmark spring-pops in with overshoot
         checkmarkScale.animateTo(
             1f,
             spring(
-                dampingRatio = Spring.DampingRatioMediumBouncy,
-                stiffness = Spring.StiffnessMedium,
+                dampingRatio = Spring.DampingRatioHighBouncy,
+                stiffness = Spring.StiffnessVeryLow,
             ),
         )
 
