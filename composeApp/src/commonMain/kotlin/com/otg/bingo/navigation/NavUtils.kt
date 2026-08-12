@@ -58,7 +58,6 @@ fun BrandingTopBar(navigationIcon: @Composable (() -> Unit) = {}) {
     )
 }
 
-// TODO handle empty avatar for iOS
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun BrandingTopBarWithAvatar(
@@ -94,9 +93,14 @@ fun Avatar(
                     .size(40.dp)
                     .clip(CircleShape)
                     .border(width = 2.dp, color = MaterialTheme.colorScheme.primary, shape = CircleShape),
-            model = avatarUrl,
+            // A blank (not null) avatarUrl - e.g. from an OAuth provider that returns "" rather than
+            // omitting the field for a user with no profile photo - would otherwise be treated as a
+            // real URL, fail to load, and (since `error` wasn't set) render nothing instead of falling
+            // back to the default avatar.
+            model = avatarUrl?.takeIf { it.isNotBlank() },
             contentScale = Crop,
             fallback = defaultAvatarPainter(),
+            error = defaultAvatarPainter(),
             contentDescription = "User avatar",
         )
     }
