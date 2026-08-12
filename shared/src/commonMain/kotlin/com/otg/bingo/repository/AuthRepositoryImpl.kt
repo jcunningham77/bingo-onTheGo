@@ -218,7 +218,6 @@ class AuthRepositoryImpl(
         }
     }
 
-    // TODO does this need to be suspend?
     private suspend fun setCurrentUser(userProfile: UserProfile) {
         loggi("setUser: $userProfile")
         userProfileStore.setUserProfile(userProfile)

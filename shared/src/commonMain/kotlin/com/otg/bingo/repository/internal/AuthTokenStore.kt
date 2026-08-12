@@ -7,6 +7,5 @@ interface AuthTokenStore {
 
     suspend fun clear()
 
-    // TODO implement a retry if null?
     fun getAuthToken(): String?
 }
