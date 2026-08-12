@@ -17,8 +17,6 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
-import androidx.compose.runtime.mutableStateOf
-import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import com.otg.bingo.auth.SettingsScreen
@@ -35,18 +33,17 @@ import com.otg.bingo.viewcard.ViewCardMode
 
 @Composable
 fun AppScaffold(viewModel: AppScaffoldViewModel = LocalAppComponent.current.appScaffoldViewModel) {
-    // TODO should any of this 'state' be moved to the ViewModel?
     val currentUserProfile by viewModel.userProfile().collectAsState(null)
-    var currentScreen by remember { mutableStateOf<Screen>(Screen.CreateCard) }
-    var activeDialogMode by remember { mutableStateOf<ViewCardMode?>(null) }
-    var profileAvatarClicked by remember { mutableStateOf<Int?>(null) }
+    var currentScreen by viewModel::currentScreen
+    var activeDialogMode by viewModel::activeDialogMode
+    var profileAvatarClicked by viewModel::profileAvatarClicked
+    var signedOut by viewModel::signedOut
 
-    var signedOut by remember { mutableStateOf(false) }
     // AppScaffold is only ever shown once a user is signed in, so a transition from a
     // non-null to a null profile means the session ended out from under us (e.g. a 401
     // from the API triggered an automatic sign-out) rather than the user never having
     // signed in — route to the sign-in screen the same as an explicit sign-out would.
-    var hasSeenSignedInUser by remember { mutableStateOf(false) }
+    var hasSeenSignedInUser by viewModel::hasSeenSignedInUser
     LaunchedEffect(currentUserProfile) {
         if (currentUserProfile != null) {
             hasSeenSignedInUser = true
