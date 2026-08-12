@@ -14,6 +14,7 @@ import androidx.compose.material3.NavigationBarItem
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -41,6 +42,18 @@ fun AppScaffold(viewModel: AppScaffoldViewModel = LocalAppComponent.current.appS
     var profileAvatarClicked by remember { mutableStateOf<Int?>(null) }
 
     var signedOut by remember { mutableStateOf(false) }
+    // AppScaffold is only ever shown once a user is signed in, so a transition from a
+    // non-null to a null profile means the session ended out from under us (e.g. a 401
+    // from the API triggered an automatic sign-out) rather than the user never having
+    // signed in — route to the sign-in screen the same as an explicit sign-out would.
+    var hasSeenSignedInUser by remember { mutableStateOf(false) }
+    LaunchedEffect(currentUserProfile) {
+        if (currentUserProfile != null) {
+            hasSeenSignedInUser = true
+        } else if (hasSeenSignedInUser) {
+            signedOut = true
+        }
+    }
     if (signedOut) {
         NavigateToSignIn()
         return

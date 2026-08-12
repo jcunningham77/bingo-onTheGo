@@ -64,7 +64,6 @@ fun MyCardsScreen(
         )
     }
 
-    // TODO handle 401 from API (signout)
     var uiState by remember { mutableStateOf<UiState>(UiState.Loading) }
     // Keyed by card id so we can diff incoming realtime updates against the last-seen values.
     var previousCards by remember { mutableStateOf<Map<Int, Card>>(emptyMap()) }
