@@ -18,8 +18,9 @@ import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.filled.CheckCircle
+import androidx.compose.material.icons.filled.Check
 import androidx.compose.material3.Button
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
@@ -37,9 +38,13 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.draw.scale
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.graphics.lerp
+import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.unit.dp
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
+import onthegobingo.composeapp.generated.resources.Res
+import onthegobingo.composeapp.generated.resources.luckiest_guy
+import org.jetbrains.compose.resources.Font as ResFont
 
 private const val BINGO_TEXT = "BINGO!"
 
@@ -73,58 +78,60 @@ fun BingoCelebrationOverlay(
             overlayAlpha.animateTo(1f, tween(200))
         }
 
-        // Phase 1: grid cells pop in with stagger + color pulse
-        val cellJobs =
-            cellScales.mapIndexed { index, anim ->
-                launch {
-                    delay(index * 60L)
-                    launch {
-                        anim.animateTo(
-                            1f,
-                            spring(
-                                dampingRatio = Spring.DampingRatioMediumBouncy,
-                                stiffness = Spring.StiffnessMediumLow,
-                            ),
-                        )
-                    }
-                    launch {
-                        cellColorProgress[index].animateTo(1f, tween(150))
-                        cellColorProgress[index].animateTo(0f, tween(150))
-                    }
-                }
+        // Phase 1: grid cells pop in with stagger + color pulse.
+        // Fire-and-forget (no join on the full spring tail) so the next phase
+        // starts on a predictable clock instead of waiting for overshoot to settle.
+        val cellStaggerMs = 70L
+        cellScales.forEachIndexed { index, anim ->
+            launch {
+                delay(index * cellStaggerMs)
+                anim.animateTo(
+                    1f,
+                    spring(
+                        dampingRatio = Spring.DampingRatioMediumBouncy,
+                        stiffness = Spring.StiffnessVeryLow,
+                    ),
+                )
             }
-        cellJobs.forEach { it.join() }
+            launch {
+                delay(index * cellStaggerMs)
+                cellColorProgress[index].animateTo(1f, tween(120))
+                cellColorProgress[index].animateTo(0f, tween(120))
+            }
+        }
+        delay(cellScales.size * cellStaggerMs)
 
-        delay(100)
-
-        // Phase 2: checkmark spring-pops in with overshoot
-        checkmarkScale.animateTo(
-            1f,
-            spring(
-                dampingRatio = Spring.DampingRatioLowBouncy,
-                stiffness = Spring.StiffnessMedium,
-            ),
-        )
-
-        delay(200)
+        // Phase 2: checkmark spring-pops in with overshoot.
+        // Fire-and-forget so Phase 3 starts on a fixed clock instead of
+        // waiting for this bouncy spring's full settle/ringdown.
+        launch {
+            checkmarkScale.animateTo(
+                1.5f,
+                spring(
+                    dampingRatio = Spring.DampingRatioHighBouncy,
+                    stiffness = Spring.StiffnessVeryLow,
+                ),
+            )
+        }
+        delay(300)
 
         // Phase 3: BINGO! letters pop in one by one
-        val letterJobs =
-            bingoLetterScales.mapIndexed { index, anim ->
-                launch {
-                    delay(index * 80L)
-                    anim.animateTo(
-                        1f,
-                        spring(
-                            dampingRatio = Spring.DampingRatioLowBouncy,
-                            stiffness = Spring.StiffnessMedium,
-                        ),
-                    )
-                }
+        val letterStaggerMs = 50L
+        bingoLetterScales.forEachIndexed { index, anim ->
+            launch {
+                delay(index * letterStaggerMs)
+                anim.animateTo(
+                    1f,
+                    spring(
+                        dampingRatio = Spring.DampingRatioMediumBouncy,
+                        stiffness = Spring.StiffnessMedium,
+                    ),
+                )
             }
-        letterJobs.forEach { it.join() }
+        }
+        delay(bingoLetterScales.size * letterStaggerMs + 250)
 
-        delay(1200)
+        delay(700)
         showPrompt = true
     }
 
@@ -200,19 +207,27 @@ internal fun BingoCelebrationAnimationContent(
                     }
                 }
             }
-            Icon(
-                imageVector = Icons.Filled.CheckCircle,
-                contentDescription = null,
+            Box(
                 modifier =
                     Modifier
                         .size(96.dp)
-                        .scale(checkmarkScale),
-                tint = MaterialTheme.colorScheme.primary,
-            )
+                        .scale(checkmarkScale)
+                        .background(MaterialTheme.colorScheme.primary, CircleShape),
+                contentAlignment = Alignment.Center,
+            ) {
+                Icon(
+                    imageVector = Icons.Filled.Check,
+                    contentDescription = null,
+                    modifier = Modifier.size(70.dp),
+                    tint = MaterialTheme.colorScheme.onPrimary,
+                )
+            }
         }
         Row {
+            val luckiestGuy = FontFamily(ResFont(Res.font.luckiest_guy))
             BINGO_TEXT.forEachIndexed { i, letter ->
                 Text(
+                    fontFamily = luckiestGuy,
                     text = letter.toString(),
                     style = MaterialTheme.typography.displaySmall,
                     color = MaterialTheme.colorScheme.primary,
