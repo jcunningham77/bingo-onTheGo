@@ -2,6 +2,8 @@
 
 This file provides guidance to Claude Code (claude.ai/code) when working with code in this repository.
 
+For product context (what the app does, use cases) and a fuller technical overview (View/Repo/DI/KMP/Navigation/Supabase, plus known TODOs), read [README.md](./README.md) first. This file covers the operational specifics Claude Code needs day to day: build/test/lint commands and implementation details not spelled out in the README.
+
 ## Build Commands
 
 **Android:**
@@ -30,12 +32,7 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 
 ## Architecture
 
-This is a **Kotlin Multiplatform** project with two Gradle modules:
-
-- **`shared/`** — Business logic, data models, repositories, and networking. No UI code. Shared across all platforms.
-- **`composeApp/`** — Compose Multiplatform UI. Depends on `shared`. Platform-specific entry points in `androidMain`/`iosMain`.
-
-Within each module, source sets follow KMP conventions: `commonMain`, `androidMain`, `iosMain`.
+This is a **Kotlin Multiplatform** project with two Gradle modules — `shared/` (business logic, data models, repositories, networking; no UI) and `composeApp/` (Compose Multiplatform UI, depends on `shared`) — following standard KMP source sets (`commonMain`, `androidMain`, `iosMain`). See [README.md](./README.md) for the full architecture writeup; the sections below add Claude Code-specific implementation detail on top of it.
 
 ### Dependency Injection
 

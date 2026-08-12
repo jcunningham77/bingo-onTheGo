@@ -1,42 +1,108 @@
-### On The Go Bingo 
+# On The Go Bingo
 
+## Overview
 
-This is a Kotlin Multiplatform project targeting Android, iOS.
+On The Go Bingo is a Kotlin Multiplatform mobile app (Android + iOS, shared Compose UI) for playing themed, photo-verified bingo. Users sign in, pick a game theme, and work through a 5x5 grid of real-world tiles, uploading photo evidence to mark tiles complete, with progress and completions synced live via Supabase and shown against other players on a leaderboard.
 
-* [/composeApp](./composeApp/src) is for code that will be shared across your Compose Multiplatform applications.
-  It contains several subfolders:
-  - [commonMain](./composeApp/src/commonMain/kotlin) is for code that’s common for all targets.
-  - Other folders are for Kotlin code that will be compiled for only the platform indicated in the folder name.
-    For example, if you want to use Apple’s CoreCrypto for the iOS part of your Kotlin app,
-    the [iosMain](./composeApp/src/iosMain/kotlin) folder would be the right place for such calls.
-    Similarly, if you want to edit the Desktop (JVM) specific part, the [jvmMain](./composeApp/src/jvmMain/kotlin)
-    folder is the appropriate location.
+## Description of Product Use Cases
 
-* [/iosApp](./iosApp/iosApp) contains iOS applications. Even if you’re sharing your UI with Compose Multiplatform,
-  you need this entry point for your iOS app. This is also where you should add SwiftUI code for your project.
+A user signs in with Google or Facebook, browses available game themes (e.g. an event- or venue-styled bingo pack), and starts a card for one. Each card is a 5x5 grid of tiles (with a free space) representing tasks or sights to find; completing a tile typically means uploading a photo as proof, which is stored in Supabase Storage and linked to that tile. As tiles fill in, the card tracks percentage completion and flags when a full "bingo" is achieved. From here a user can:
 
-* [/shared](./shared/src) is for the code that will be shared between all targets in the project.
-  The most important subfolder is [commonMain](./shared/src/commonMain/kotlin). If preferred, you
-  can add code to the platform-specific folders here too.
+- Revisit their own cards (`ViewCardMode.ViewOwn`) to keep progress
+- View other players' cards read-only (`ViewCardMode.ViewOther`) from the leaderboard
+- Check the leaderboard, which ranks players by card count, completed cards, and average progress
 
-### Build and Run Android Application
+## Technical Overview
 
-To build and run the development version of the Android app, use the run configuration from the run widget
-in your IDE’s toolbar or build it directly from the terminal:
-- on macOS/Linux
-  ```shell
-  ./gradlew :composeApp:assembleDebug
-  ```
-- on Windows
-  ```shell
-  .\gradlew.bat :composeApp:assembleDebug
-  ```
+### View (Compose)
 
-### Build and Run iOS Application
+The UI is built entirely in Compose Multiplatform, living under [`composeApp/src/commonMain/kotlin/com/otg/bingo/`](composeApp/src/commonMain/kotlin/com/otg/bingo) and organized by feature:
 
-To build and run the development version of the iOS app, use the run configuration from the run widget
-in your IDE’s toolbar or open the [/iosApp](./iosApp) directory in Xcode and run it from there.
+- [`auth/`](composeApp/src/commonMain/kotlin/com/otg/bingo/auth)
+- [`cards/`](composeApp/src/commonMain/kotlin/com/otg/bingo/cards)
+- [`createcard/gamethemes/`](composeApp/src/commonMain/kotlin/com/otg/bingo/createcard/gamethemes)
+- [`leaderboard/`](composeApp/src/commonMain/kotlin/com/otg/bingo/leaderboard)
+- [`viewcard/`](composeApp/src/commonMain/kotlin/com/otg/bingo/viewcard)
+- [`media/`](composeApp/src/commonMain/kotlin/com/otg/bingo/media)
+
+Theming is Material3 (`BingoTheme` in [`theme/Theme.kt`](composeApp/src/commonMain/kotlin/com/otg/bingo/theme/Theme.kt), with custom light/dark color schemes and shapes). [`AppScaffold.kt`](composeApp/src/commonMain/kotlin/com/otg/bingo/AppScaffold.kt) hosts a bottom `NavigationBar` and hoists screen/dialog state directly (`mutableStateOf`) rather than using a state-management library, passing callbacks down to child composables. Overlay flows like Settings and the create/view card dialog are simple conditional composition over the scaffold, with [`ViewCardDialog`](composeApp/src/commonMain/kotlin/com/otg/bingo/viewcard/ViewCardDialog.kt) rendered as a full-screen Compose `Dialog`.
+
+### Repo (Kotlin Flow)
+
+Repositories live in [`shared/src/commonMain/kotlin/com/otg/bingo/repository/`](shared/src/commonMain/kotlin/com/otg/bingo/repository) and expose state as `Flow<Result<...>>`, generally backed by Supabase's realtime (websocket) API:
+
+- [`BingoRepository`](shared/src/commonMain/kotlin/com/otg/bingo/repository/BingoRepository.kt) — the core domain repo: game themes, card CRUD, and per-tile completion
+- [`AuthRepository`](shared/src/commonMain/kotlin/com/otg/bingo/repository/AuthRepository.kt) — OAuth/email sign-in, sign-up, session restore, and sign-out
+- [`MediaRepository`](shared/src/commonMain/kotlin/com/otg/bingo/repository/MediaRepository.kt) — uploads photo evidence to Supabase Storage and links it to a tile or avatar
+- [`RemoteConfigRepository`](shared/src/commonMain/kotlin/com/otg/bingo/repository/RemoteConfigRepository.kt) — exposes remote feature-flag/config data
+
+Internal support lives in [`repository/internal/`](shared/src/commonMain/kotlin/com/otg/bingo/repository/internal) — `SupabaseAuthPlugin`, `SupabaseRealtimeClient`, `AuthTokenStore`, `HttpClientFactory`, `SecureSettings`.
+
+### Dependency Injection
+
+DI is manual — no Hilt/Koin/Dagger:
+
+- [`di/AppComponent.kt`](composeApp/src/commonMain/kotlin/com/otg/bingo/di/AppComponent.kt) is an interface declaring all singleton stores, repositories, and ViewModels
+- [`di/AppComponentImpl.kt`](composeApp/src/commonMain/kotlin/com/otg/bingo/di/AppComponentImpl.kt) is the sole implementation, wiring dependencies as `by lazy {}`
+- [`di/LocalAppComponent.kt`](composeApp/src/commonMain/kotlin/com/otg/bingo/di/LocalAppComponent.kt) exposes the component as a `CompositionLocal`, and composables default their ViewModel parameters to `LocalAppComponent.current.xViewModel`
+
+### KMP
+
+#### Areas with platform-specific implementation
+
+Platform differences are isolated behind `expect`/`actual` declarations:
+
+- [`Secrets`](shared/src/commonMain/kotlin/com/otg/bingo/Secrets.kt) — Supabase URL/key, sourced from `BuildConfig` on Android and Info.plist on iOS
+- [`Platform`](shared/src/commonMain/kotlin/com/otg/bingo/Platform.kt) / `getPlatform()`
+- `SecureSettings` — Android Keystore vs. iOS Keychain
+- `HttpClientFactory` — OkHttp vs. Darwin engine, with Android forcing HTTP/1.1 to work around a Supabase Storage upload bug
+- `SystemBackHandler` / `NavigateToSignIn` (see [`navigation/NavUtils.kt`](composeApp/src/commonMain/kotlin/com/otg/bingo/navigation/NavUtils.kt))
+- `googleSignInPainter`
+- `MediaPicker`
+- `CardIcon.toPainter()`
+- `defaultAvatarPainter()`
+
+Notably, Google sign-in on iOS is not yet implemented (see Proposed Improvements).
+
+#### Targets (Gradle tasks)
+
+The project has two modules:
+
+- [`:shared`](shared) — business logic, models, repositories, networking; no UI
+- [`:composeApp`](composeApp) — Compose UI, depends on `:shared`
+
+Each targets `androidTarget()` plus `iosArm64()`/`iosSimulatorArm64()` (no Intel iOS simulator target). Common tasks:
+
+- `./gradlew :composeApp:assembleDebug` / `:installDebug` — build/install the Android app
+- `./gradlew test` or `:shared:testDebugUnitTest` — run tests
+- `./gradlew ktlintCheck` / `ktlintFormat` — check/fix style
+- Open [`/iosApp`](iosApp) in Xcode to build and run iOS
+
+### Navigation
+
+There's no navigation library. [`nav/Screen.kt`](composeApp/src/commonMain/kotlin/com/otg/bingo/nav/Screen.kt) is a sealed class with exactly three variants — `CreateCard`, `MyCards`, `Leaderboard` — mapped 1:1 to bottom nav tabs and rendered by a `when (currentScreen)` in [`AppScaffold.kt`](composeApp/src/commonMain/kotlin/com/otg/bingo/AppScaffold.kt). Settings and the create/view card dialog aren't part of `Screen` at all; they're separate overlay flows driven by their own hoisted state (`profileAvatarClicked`, `activeDialogMode: ViewCardMode?`) that conditionally compose over the scaffold.
+
+### Supabase
+
+Supabase (Postgres + Auth + Storage + Realtime) is the entire backend, called directly over Ktor rather than through a Supabase SDK:
+
+- [`SupabaseAuthPlugin`](shared/src/commonMain/kotlin/com/otg/bingo/repository/internal/SupabaseAuthPlugin.kt) — a Ktor client plugin that attaches auth headers and handles token refresh on requests to the Supabase host
+- [`HttpClientFactory`](shared/src/commonMain/kotlin/com/otg/bingo/repository/internal/HttpClientFactory.kt) — builds the platform HTTP client (OkHttp/Darwin)
+- [`AuthTokenStore`](shared/src/commonMain/kotlin/com/otg/bingo/repository/internal/AuthTokenStore.kt) — persists the session via `SecureSettings`
+- [`SupabaseRealtimeClient`](shared/src/commonMain/kotlin/com/otg/bingo/repository/internal/SupabaseRealtimeClient.kt) — a websocket client used by `BingoRepositoryImpl` and `RemoteConfigRepositoryImpl` for live updates
+
+Credentials are build-time injected via `Secrets` — copy [`local.properties.example`](local.properties.example) to `local.properties` and [`iosApp/Configuration/Secrets.xcconfig.example`](iosApp/Configuration/Secrets.xcconfig.example) to `Secrets.xcconfig` before building. Server-side schema and logic live in [`supabase/migrations/*.sql`](supabase/migrations) (leaderboard/progress views, the bingo-completion trigger, etc.) and [`supabase/functions/moderate-tile-photo/`](supabase/functions/moderate-tile-photo) (an edge function for moderating uploaded tile photos).
+
+## Proposed Improvements
+
+The codebase has a number of `TODO`/`FIXME` markers worth tracking as follow-up work:
+
+- **State/architecture** — [`AppScaffold.kt`](composeApp/src/commonMain/kotlin/com/otg/bingo/AppScaffold.kt) questions whether its hoisted screen/dialog state should move into a ViewModel, and [`ViewCardViewModel.kt`](composeApp/src/commonMain/kotlin/com/otg/bingo/viewcard/ViewCardViewModel.kt) and [`AuthTokenStore.kt`](shared/src/commonMain/kotlin/com/otg/bingo/repository/internal/AuthTokenStore.kt) have open questions about injection and retry behavior on null reads.
+- **Networking/data** — [`BingoRepositoryImpl.kt`](shared/src/commonMain/kotlin/com/otg/bingo/repository/BingoRepositoryImpl.kt) has a known infinite-retry bug on HTTP 400 responses and a card-tiles-per-card model that's flagged as a temporary shape pending real persistence, [`MyCardsScreen.kt`](composeApp/src/commonMain/kotlin/com/otg/bingo/cards/MyCardsScreen.kt) doesn't yet handle a 401 by signing the user out, and [`AuthRepositoryImpl.kt`](shared/src/commonMain/kotlin/com/otg/bingo/repository/AuthRepositoryImpl.kt) has an open question about whether a method needs to be `suspend`.
+- **UI polish** — [`AppScaffold.kt`](composeApp/src/commonMain/kotlin/com/otg/bingo/AppScaffold.kt) flags excess top padding on Android 14, and [`ViewCardContent.kt`](composeApp/src/commonMain/kotlin/com/otg/bingo/viewcard/ViewCardContent.kt) has both a layout-in-dialog question and a pending switch to `Hyphens.Auto` text styling.
+- **Platform gaps** — iOS sign-in is incomplete: [`NavUtils.kt`](composeApp/src/iosMain/kotlin/com/otg/bingo/navigation/NavUtils.kt) (iOS actuals) has stubbed-out iOS-specific logic and an unhandled empty-avatar case, [`GoogleSignInPainter.ios.kt`](composeApp/src/iosMain/kotlin/com/otg/bingo/auth/GoogleSignInPainter.ios.kt) uses a placeholder image instead of the real Google button art, and [`ContentView.swift`](iosApp/OnTheGoBingo/OnTheGoBingo/ContentView.swift) doesn't implement Google sign-in for iOS at all.
+- **Build config** — [`AndroidManifest.xml`](composeApp/src/androidMain/AndroidManifest.xml) notes that the network security config (used for Charles Proxy debugging) should be scoped to debug builds only rather than shipping in release.
 
 ---
 
-Learn more about [Kotlin Multiplatform](https://www.jetbrains.com/help/kotlin-multiplatform-dev/get-started.html)…
+Learn more about [Kotlin Multiplatform](https://www.jetbrains.com/help/kotlin-multiplatform-dev/get-started.html).
