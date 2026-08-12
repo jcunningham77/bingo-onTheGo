@@ -63,7 +63,6 @@ import com.otg.bingo.icons.toPainter
 import com.otg.bingo.media.MediaPickerSheet
 import com.otg.bingo.media.rememberMediaPicker
 import com.otg.bingo.model.CardTile
-import com.otg.bingo.navigation.SystemBackHandler
 import com.otg.bingo.util.loggi
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withTimeoutOrNull
@@ -96,9 +95,6 @@ fun ViewCardContent(
                 }
             }
         }
-
-    // TODO should be in Dialog?
-    SystemBackHandler(onBack = onClose)
 
     Box(modifier = modifier.fillMaxSize()) {
         // region events
