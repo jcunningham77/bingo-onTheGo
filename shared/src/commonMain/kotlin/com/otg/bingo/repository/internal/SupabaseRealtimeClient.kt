@@ -85,15 +85,20 @@ class SupabaseRealtimeClient(
     /**
      * Emits [Unit] each time a Postgres INSERT / UPDATE / DELETE event arrives
      * for any of the given [tables] in the `public` schema.
-     * Reconnects automatically after disconnections with a 5-second back-off.
+     * Reconnects automatically after disconnections, backing off exponentially
+     * (5s, 10s, 20s... capped at [MAX_RECONNECT_DELAY]) so a persistently failing
+     * handshake (e.g. a 400 from a bad request) doesn't hammer the server forever
+     * at a fixed interval. The delay resets once a connection is established.
      */
     fun tableChanges(vararg tables: String): Flow<Unit> =
         channelFlow {
+            var consecutiveFailures = 0
             while (true) {
                 var jwtExpired = false
                 try {
                     loggi("Realtime: connecting to $wsUrl")
                     val session = httpClient.webSocketSession(wsUrl)
+                    consecutiveFailures = 0
 
                     // Join one channel per table
                     tables.forEachIndexed { index, table ->
@@ -167,12 +172,21 @@ class SupabaseRealtimeClient(
                         runCatching { session.close() }
                     }
                 } catch (e: Exception) {
-                    loggi("Realtime: connection error: ${e.message}, retrying in 5s")
+                    consecutiveFailures++
+                    loggi("Realtime: connection error: ${e.message}, retrying (failure #$consecutiveFailures)")
                 }
 
-                if (!jwtExpired) delay(5.seconds)
+                if (!jwtExpired) {
+                    val backoff = (RECONNECT_BASE_DELAY * (1 shl consecutiveFailures.coerceAtMost(5))).coerceAtMost(MAX_RECONNECT_DELAY)
+                    delay(backoff)
+                }
             }
         }
+
+    private companion object {
+        val RECONNECT_BASE_DELAY = 2.5.seconds
+        val MAX_RECONNECT_DELAY = 60.seconds
+    }
 }
 
 // ---------------------------------------------------------------------------

@@ -200,9 +200,8 @@ class BingoRepositoryImpl(
     }
 
     @OptIn(ExperimentalCoroutinesApi::class)
-    override fun myCards(): Flow<Result<List<Card>>> {
-        // FIXME we get infinite retry on 400
-        return authRepository
+    override fun myCards(): Flow<Result<List<Card>>> =
+        authRepository
             .currentUser()
             .flatMapLatest { userProfile ->
                 if (userProfile == null) {
@@ -219,7 +218,6 @@ class BingoRepositoryImpl(
                     }
                 }
             }
-    }
 
     private suspend fun fetchMyCards(userId: String?): Result<List<Card>> {
         val url =
