@@ -119,11 +119,6 @@ class ViewCardViewModel(
     private val _gameThemeName = MutableStateFlow<String?>(null)
     val gameThemeName: StateFlow<String?> = _gameThemeName.asStateFlow()
 
-    // TODO can we inject?
-    fun isEditable(mode: ViewCardMode) = mode is ViewCardMode.ViewOwn
-
-    fun canDelete(mode: ViewCardMode) = mode is ViewCardMode.ViewOwn
-
     suspend fun loadTiles(mode: ViewCardMode): Result<List<CardTile>> {
         _completedIndices.value = emptySet()
         _tileUploadState.value = emptyMap()
