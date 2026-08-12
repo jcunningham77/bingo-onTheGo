@@ -15,15 +15,12 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.graphics.painter.Painter
 import androidx.compose.ui.unit.dp
 import onthegobingo.composeapp.generated.resources.Res
 import onthegobingo.composeapp.generated.resources.apple_icon
 import onthegobingo.composeapp.generated.resources.facebook_icon
+import onthegobingo.composeapp.generated.resources.sign_in_w_google_light
 import org.jetbrains.compose.resources.painterResource
-
-@Composable
-expect fun googleSignInPainter(): Painter
 
 @Composable
 fun GoogleSignInButton(
@@ -44,7 +41,7 @@ fun GoogleSignInButton(
         shape = RoundedCornerShape(4.dp),
     ) {
         Icon(
-            painter = googleSignInPainter(),
+            painter = painterResource(Res.drawable.sign_in_w_google_light),
             contentDescription = "Sign in with Google",
             tint = Color.Unspecified,
         )
