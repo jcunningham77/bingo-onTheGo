@@ -25,7 +25,7 @@ The UI is built entirely in Compose Multiplatform, living under [`composeApp/src
 - [`viewcard/`](composeApp/src/commonMain/kotlin/com/otg/bingo/viewcard)
 - [`media/`](composeApp/src/commonMain/kotlin/com/otg/bingo/media)
 
-Theming is Material3 (`BingoTheme` in [`theme/Theme.kt`](composeApp/src/commonMain/kotlin/com/otg/bingo/theme/Theme.kt), with custom light/dark color schemes and shapes). [`AppScaffold.kt`](composeApp/src/commonMain/kotlin/com/otg/bingo/AppScaffold.kt) hosts a bottom `NavigationBar` and hoists screen/dialog state directly (`mutableStateOf`) rather than using a state-management library, passing callbacks down to child composables. Overlay flows like Settings and the create/view card dialog are simple conditional composition over the scaffold, with [`ViewCardDialog`](composeApp/src/commonMain/kotlin/com/otg/bingo/viewcard/ViewCardDialog.kt) rendered as a full-screen Compose `Dialog`.
+Theming is Material3 (`BingoTheme` in [`theme/Theme.kt`](composeApp/src/commonMain/kotlin/com/otg/bingo/theme/Theme.kt), with custom light/dark color schemes and shapes). [`AppScaffold.kt`](composeApp/src/commonMain/kotlin/com/otg/bingo/AppScaffold.kt) hosts a bottom `NavigationBar`; its screen/dialog state (which tab, which dialog is open) lives on [`AppScaffoldViewModel`](composeApp/src/commonMain/kotlin/com/otg/bingo/AppScaffoldViewModel.kt) rather than a bare `remember { mutableStateOf(...) }`, since the ViewModel is an Application-scoped singleton that survives Activity recreation (e.g. rotation) while Composition-scoped state does not. There's no dedicated state-management library beyond that. Overlay flows like Settings and the create/view card dialog are simple conditional composition over the scaffold, with [`ViewCardDialog`](composeApp/src/commonMain/kotlin/com/otg/bingo/viewcard/ViewCardDialog.kt) rendered as a full-screen Compose `Dialog`.
 
 ### Repo (Kotlin Flow)
 
@@ -56,13 +56,12 @@ Platform differences are isolated behind `expect`/`actual` declarations:
 - [`Platform`](shared/src/commonMain/kotlin/com/otg/bingo/Platform.kt) / `getPlatform()`
 - `SecureSettings` — Android Keystore vs. iOS Keychain
 - `HttpClientFactory` — OkHttp vs. Darwin engine, with Android forcing HTTP/1.1 to work around a Supabase Storage upload bug
-- `SystemBackHandler` / `NavigateToSignIn` (see [`navigation/NavUtils.kt`](composeApp/src/commonMain/kotlin/com/otg/bingo/navigation/NavUtils.kt))
-- `googleSignInPainter`
+- `SystemBackHandler` / `NavigateToSignIn` (see [`navigation/NavUtils.kt`](composeApp/src/commonMain/kotlin/com/otg/bingo/navigation/NavUtils.kt)) — `SystemBackHandler` is a real Android `BackHandler` on Android but a no-op on iOS (see Proposed Improvements)
 - `MediaPicker`
 - `CardIcon.toPainter()`
 - `defaultAvatarPainter()`
 
-Notably, Google sign-in on iOS is not yet implemented (see Proposed Improvements).
+The Google sign-in button art (`sign_in_w_google_light`) is a shared, non-`expect`/`actual` resource in `commonMain/composeResources/drawable/`, used directly from both platforms. Google sign-in itself is not yet wired up on iOS (see Proposed Improvements).
 
 #### Targets (Gradle tasks)
 
@@ -80,7 +79,7 @@ Each targets `androidTarget()` plus `iosArm64()`/`iosSimulatorArm64()` (no Intel
 
 ### Navigation
 
-There's no navigation library. [`nav/Screen.kt`](composeApp/src/commonMain/kotlin/com/otg/bingo/nav/Screen.kt) is a sealed class with exactly three variants — `CreateCard`, `MyCards`, `Leaderboard` — mapped 1:1 to bottom nav tabs and rendered by a `when (currentScreen)` in [`AppScaffold.kt`](composeApp/src/commonMain/kotlin/com/otg/bingo/AppScaffold.kt). Settings and the create/view card dialog aren't part of `Screen` at all; they're separate overlay flows driven by their own hoisted state (`profileAvatarClicked`, `activeDialogMode: ViewCardMode?`) that conditionally compose over the scaffold.
+There's no navigation library. [`nav/Screen.kt`](composeApp/src/commonMain/kotlin/com/otg/bingo/nav/Screen.kt) is a sealed class with exactly three variants — `CreateCard`, `MyCards`, `Leaderboard` — mapped 1:1 to bottom nav tabs and rendered by a `when (currentScreen)` in [`AppScaffold.kt`](composeApp/src/commonMain/kotlin/com/otg/bingo/AppScaffold.kt). Settings and the create/view card dialog aren't part of `Screen` at all; they're separate overlay flows driven by their own state on `AppScaffoldViewModel` (`profileAvatarClicked`, `activeDialogMode: ViewCardMode?`) that conditionally compose over the scaffold.
 
 ### Supabase
 
@@ -95,13 +94,13 @@ Credentials are build-time injected via `Secrets` — copy [`local.properties.ex
 
 ## Proposed Improvements
 
-The codebase has a number of `TODO`/`FIXME` markers worth tracking as follow-up work:
+The codebase used to carry a number of `TODO`/`FIXME` markers. Most have since been addressed directly; the ones below are deliberately left open because fixing them blind — without live device testing or a product/credentials decision — would be guessing:
 
-- **State/architecture** — [`AppScaffold.kt`](composeApp/src/commonMain/kotlin/com/otg/bingo/AppScaffold.kt) questions whether its hoisted screen/dialog state should move into a ViewModel, and [`ViewCardViewModel.kt`](composeApp/src/commonMain/kotlin/com/otg/bingo/viewcard/ViewCardViewModel.kt) and [`AuthTokenStore.kt`](shared/src/commonMain/kotlin/com/otg/bingo/repository/internal/AuthTokenStore.kt) have open questions about injection and retry behavior on null reads.
-- **Networking/data** — [`BingoRepositoryImpl.kt`](shared/src/commonMain/kotlin/com/otg/bingo/repository/BingoRepositoryImpl.kt) has a known infinite-retry bug on HTTP 400 responses and a card-tiles-per-card model that's flagged as a temporary shape pending real persistence, [`MyCardsScreen.kt`](composeApp/src/commonMain/kotlin/com/otg/bingo/cards/MyCardsScreen.kt) doesn't yet handle a 401 by signing the user out, and [`AuthRepositoryImpl.kt`](shared/src/commonMain/kotlin/com/otg/bingo/repository/AuthRepositoryImpl.kt) has an open question about whether a method needs to be `suspend`.
-- **UI polish** — [`AppScaffold.kt`](composeApp/src/commonMain/kotlin/com/otg/bingo/AppScaffold.kt) flags excess top padding on Android 14, and [`ViewCardContent.kt`](composeApp/src/commonMain/kotlin/com/otg/bingo/viewcard/ViewCardContent.kt) has both a layout-in-dialog question and a pending switch to `Hyphens.Auto` text styling.
-- **Platform gaps** — iOS sign-in is incomplete: [`NavUtils.kt`](composeApp/src/iosMain/kotlin/com/otg/bingo/navigation/NavUtils.kt) (iOS actuals) has stubbed-out iOS-specific logic and an unhandled empty-avatar case, [`GoogleSignInPainter.ios.kt`](composeApp/src/iosMain/kotlin/com/otg/bingo/auth/GoogleSignInPainter.ios.kt) uses a placeholder image instead of the real Google button art, and [`ContentView.swift`](iosApp/OnTheGoBingo/OnTheGoBingo/ContentView.swift) doesn't implement Google sign-in for iOS at all.
-- **Build config** — [`AndroidManifest.xml`](composeApp/src/androidMain/AndroidManifest.xml) notes that the network security config (used for Charles Proxy debugging) should be scoped to debug builds only rather than shipping in release.
+- **Android 14 top padding** — [`AppScaffold.kt`](composeApp/src/commonMain/kotlin/com/otg/bingo/AppScaffold.kt) has a long-standing note that the Scaffold's top padding looks too large specifically on Android 14. The insets logic reads as correct (the `CenterAlignedTopAppBar` consumes the status bar inset itself, so `paddingValues` shouldn't double-count it), which points at a device/OEM-specific quirk rather than an obvious code bug — it needs to be reproduced and checked on an actual Android 14 device or emulator before changing anything.
+- **Tile-label hyphenation on iOS** — [`ViewCardContent.kt`](composeApp/src/commonMain/kotlin/com/otg/bingo/viewcard/ViewCardContent.kt) shrinks long tile-name text to fit rather than using `Hyphens.Auto`, because Compose Multiplatform doesn't support automatic hyphenation on iOS ([JetBrains/compose-multiplatform#4792](https://github.com/JetBrains/compose-multiplatform/issues/4792), tracked upstream as [CMP-4792](https://youtrack.jetbrains.com/issue/CMP-4792)). Still unresolved upstream as of Compose Multiplatform 1.9.2 (this project's version) — revisit once JetBrains ships it.
+- **Per-card tile persistence** — [`BingoRepositoryImpl.getCardTilesForCard`](shared/src/commonMain/kotlin/com/otg/bingo/repository/BingoRepositoryImpl.kt) derives a card's tiles from its game theme's shared tile set rather than from tiles persisted per-card, so every card for a given theme currently shows identical tiles (no per-card randomization). Making tiles vary per card would mean a new schema/migration (a `CardTiles`-per-`card_id` table, seeded on `saveCard()`) — a product and backend design decision, not a bug fix.
+- **iOS system back gesture** — [`SystemBackHandler`](composeApp/src/iosMain/kotlin/com/otg/bingo/navigation/NavUtils.kt) is a no-op on iOS (there's no `UINavigationController` push/pop stack to hook into; the whole app is one `ComposeUIViewController`). Its only remaining caller, [`SettingsScreen.kt`](composeApp/src/commonMain/kotlin/com/otg/bingo/auth/SettingsScreen.kt), already has a visible back-arrow `IconButton` that closes it, so there's no current user-facing gap. A real fix (e.g. an edge-swipe-to-dismiss gesture) would need `SystemBackHandler`'s signature to wrap content rather than being a bare side-effect call, which is a small API redesign worth doing deliberately rather than as a drive-by.
+- **Google sign-in on iOS** — [`ContentView.swift`](iosApp/OnTheGoBingo/OnTheGoBingo/ContentView.swift)'s `onGoogleSignInRequested` callback is still empty. Apple and Facebook sign-in each have a `*SignInHandler.swift`; a Google equivalent needs the GoogleSignIn-iOS SDK added to the Xcode project, an iOS OAuth client ID from Google Cloud Console, and a matching URL scheme/Info.plist entry — none of which can be wired up without those credentials and a real device/simulator sign-in test.
 
 ---
 
