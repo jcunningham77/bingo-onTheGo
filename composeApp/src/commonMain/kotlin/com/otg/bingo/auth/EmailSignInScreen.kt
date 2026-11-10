@@ -32,17 +32,17 @@ import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.text.input.PasswordVisualTransformation
 import androidx.compose.ui.unit.dp
-import com.otg.bingo.di.LocalAppComponent
 import com.otg.bingo.navigation.BrandingTopBar
 import com.otg.bingo.repository.AuthRepository
 import com.otg.bingo.repository.EmailVerificationRequiredException
 import kotlinx.coroutines.launch
+import org.koin.compose.koinInject
 
 @Composable
 fun EmailSignInScreen(
     onSuccess: () -> Unit,
     onBack: () -> Unit,
-    authRepository: AuthRepository = LocalAppComponent.current.authRepository,
+    authRepository: AuthRepository = koinInject(),
 ) {
     var email by remember { mutableStateOf("") }
     var password by remember { mutableStateOf("") }

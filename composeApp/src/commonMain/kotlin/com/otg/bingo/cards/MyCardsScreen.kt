@@ -29,7 +29,6 @@ import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.layout.ContentScale.Companion.Crop
 import androidx.compose.ui.unit.dp
 import coil3.compose.AsyncImage
-import com.otg.bingo.di.LocalAppComponent
 import com.otg.bingo.leaderboard.FloatingDeltaLabel
 import com.otg.bingo.model.Card
 import com.otg.bingo.util.TimeAgoText
@@ -38,13 +37,14 @@ import com.otg.bingo.viewcard.ViewCardDialog
 import com.otg.bingo.viewcard.ViewCardMode
 import com.otg.bingo.views.UiState
 import com.otg.bingo.views.toUIState
+import org.koin.compose.koinInject
 import kotlin.math.abs
 import kotlin.math.roundToInt
 
 @Composable
 fun MyCardsScreen(
     onNavigateToLeaderboard: () -> Unit = {},
-    viewCardsViewModel: ViewCardsViewModel = LocalAppComponent.current.viewCardsViewModel,
+    viewCardsViewModel: ViewCardsViewModel = koinInject(),
 ) {
     var viewingCardId by remember { mutableStateOf<Int?>(null) }
     var refreshKey by remember { mutableStateOf(0) }

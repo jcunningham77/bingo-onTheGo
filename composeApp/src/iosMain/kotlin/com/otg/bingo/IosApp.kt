@@ -1,11 +1,12 @@
 package com.otg.bingo
 
-import com.otg.bingo.di.AppComponent
-import com.otg.bingo.di.AppComponentImpl
+import com.otg.bingo.repository.AuthRepository
 import kotlinx.coroutines.flow.MutableStateFlow
+import org.koin.core.component.KoinComponent
+import org.koin.core.component.inject
 
-object IosApp {
-    val appComponent: AppComponent by lazy { AppComponentImpl() }
+object IosApp : KoinComponent {
+    val authRepository: AuthRepository by inject()
     val authState: MutableStateFlow<IosAuthState> = MutableStateFlow(IosAuthState.Loading)
 }
 

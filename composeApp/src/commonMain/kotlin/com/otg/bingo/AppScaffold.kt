@@ -22,7 +22,6 @@ import androidx.compose.ui.Modifier
 import com.otg.bingo.auth.SettingsScreen
 import com.otg.bingo.cards.MyCardsScreen
 import com.otg.bingo.createcard.gamethemes.GameThemeScreen
-import com.otg.bingo.di.LocalAppComponent
 import com.otg.bingo.leaderboard.LeaderboardScreen
 import com.otg.bingo.nav.Screen
 import com.otg.bingo.navigation.BrandingTopBarWithAvatar
@@ -30,9 +29,10 @@ import com.otg.bingo.navigation.NavigateToSignIn
 import com.otg.bingo.util.loggi
 import com.otg.bingo.viewcard.ViewCardDialog
 import com.otg.bingo.viewcard.ViewCardMode
+import org.koin.compose.koinInject
 
 @Composable
-fun AppScaffold(viewModel: AppScaffoldViewModel = LocalAppComponent.current.appScaffoldViewModel) {
+fun AppScaffold(viewModel: AppScaffoldViewModel = koinInject()) {
     val currentUserProfile by viewModel.userProfile().collectAsState(null)
     var currentScreen by viewModel::currentScreen
     var activeDialogMode by viewModel::activeDialogMode
