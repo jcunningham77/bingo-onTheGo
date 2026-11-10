@@ -30,13 +30,19 @@ import com.otg.bingo.auth.GoogleIdTokenAndroid
 import com.otg.bingo.auth.GoogleSignInButton
 import com.otg.bingo.auth.SignInButtonSpacer
 import com.otg.bingo.auth.SignInScreenLayout
+import com.otg.bingo.repository.AuthRepository
 import com.otg.bingo.repository.internal.OAuthData
 import com.otg.bingo.repository.internal.OauthProvider
 import com.otg.bingo.util.loggi
 import kotlinx.coroutines.launch
+import org.koin.core.component.KoinComponent
+import org.koin.core.component.inject
 
-class MainActivity : ComponentActivity() {
+class MainActivity :
+    ComponentActivity(),
+    KoinComponent {
     private val webClientId: String = BuildConfig.GOOGLE_WEB_CLIENT_ID
+    private val authRepository: AuthRepository by inject()
 
     private val googleIdToken by lazy { GoogleIdTokenAndroid(this, webClientId) }
     private val facebookOAuth by lazy { FacebookOAuthAndroid(this) }
@@ -49,10 +55,9 @@ class MainActivity : ComponentActivity() {
             showLoading()
             lifecycleScope.launch {
                 try {
-                    val authRepository = (application as AndroidApp).appComponent.authRepository
                     val authResult = authRepository.signIn(OAuthData(idToken, OauthProvider.GOOGLE))
                     if (authResult.isSuccess) {
-                        setContent { App((application as AndroidApp).appComponent) }
+                        setContent { App() }
                     } else {
                         Toast.makeText(
                             this@MainActivity,
@@ -81,9 +86,9 @@ class MainActivity : ComponentActivity() {
         actionBar?.hide()
 
         lifecycleScope.launch {
-            if ((application as AndroidApp).appComponent.authRepository.tryRestoreSession()) {
+            if (authRepository.tryRestoreSession()) {
                 loggi(" tryRestoreSession worked, forwarding to app.kt")
-                setContent { App((application as AndroidApp).appComponent) }
+                setContent { App() }
             } else {
                 showSignInScreen()
             }
@@ -126,12 +131,9 @@ class MainActivity : ComponentActivity() {
         loggi("OAuth callback received, exchanging tokens")
         showLoading()
         lifecycleScope.launch {
-            val result =
-                (application as AndroidApp)
-                    .appComponent.authRepository
-                    .signInWithOAuthCallback(accessToken, refreshToken, expiresIn)
+            val result = authRepository.signInWithOAuthCallback(accessToken, refreshToken, expiresIn)
             if (result.isSuccess) {
-                setContent { App((application as AndroidApp).appComponent) }
+                setContent { App() }
             } else {
                 loggi("signInWithOAuthCallback failed: ${result.exceptionOrNull()}")
                 showSignInScreen()
@@ -182,9 +184,9 @@ class MainActivity : ComponentActivity() {
     private fun showEmailSignInScreen() {
         setContent {
             EmailSignInScreen(
-                onSuccess = { setContent { App((application as AndroidApp).appComponent) } },
+                onSuccess = { setContent { App() } },
                 onBack = { showSignInScreen() },
-                (application as AndroidApp).appComponent.authRepository,
+                authRepository,
             )
         }
     }

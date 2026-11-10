@@ -11,7 +11,7 @@ import kotlinx.coroutines.flow.Flow
 
 /**
  * Holds AppScaffold's navigation/dialog state. AppScaffoldViewModel is an
- * Application-scoped singleton (see AppComponentImpl), so this state survives
+ * Application-scoped singleton (see the Koin module in di/AppModule.kt), so this state survives
  * Activity recreation (e.g. rotation) unlike plain `remember { mutableStateOf(...) }`
  * would inside the composable, which is torn down and rebuilt along with it.
  */

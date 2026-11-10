@@ -44,7 +44,6 @@ import androidx.compose.ui.unit.dp
 import coil3.compose.AsyncImage
 import com.otg.bingo.cards.ViewCardsDialog
 import com.otg.bingo.cards.ViewCardsMode
-import com.otg.bingo.di.LocalAppComponent
 import com.otg.bingo.model.LeaderboardUser
 import com.otg.bingo.theme.PositiveGreen40
 import com.otg.bingo.theme.PositiveGreen80
@@ -52,11 +51,12 @@ import com.otg.bingo.views.UiState
 import com.otg.bingo.views.toUIState
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
+import org.koin.compose.koinInject
 import kotlin.math.abs
 import kotlin.math.roundToInt
 
 @Composable
-fun LeaderboardScreen(leaderboardViewModel: LeaderboardViewModel = LocalAppComponent.current.leaderboardViewModel) {
+fun LeaderboardScreen(leaderboardViewModel: LeaderboardViewModel = koinInject()) {
     var uiState by remember { mutableStateOf<UiState>(UiState.Loading) }
     // Keyed by userId so we can diff incoming updates against the last-seen values.
     var previousUsers by remember { mutableStateOf<Map<String, LeaderboardUser>>(emptyMap()) }

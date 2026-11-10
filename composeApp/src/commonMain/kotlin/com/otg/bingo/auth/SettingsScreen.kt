@@ -37,7 +37,6 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.layout.ContentScale.Companion.Crop
 import androidx.compose.ui.unit.dp
-import com.otg.bingo.di.LocalAppComponent
 import com.otg.bingo.media.MediaPickerSheet
 import com.otg.bingo.media.rememberMediaPicker
 import com.otg.bingo.navigation.BrandingTopBar
@@ -45,10 +44,11 @@ import com.otg.bingo.navigation.SystemBackHandler
 import com.otg.bingo.util.loggi
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withTimeoutOrNull
+import org.koin.compose.koinInject
 
 @Composable
 fun SettingsScreen(
-    settingsViewModel: SettingsViewModel = LocalAppComponent.current.settingsViewModel,
+    settingsViewModel: SettingsViewModel = koinInject(),
     onClose: () -> Unit,
     onSignedOut: () -> Unit,
 ) {

@@ -8,6 +8,7 @@ import androidx.compose.runtime.getValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.window.ComposeUIViewController
+import com.otg.bingo.di.initKoin
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
@@ -29,7 +30,7 @@ fun MainViewController(
                 }
             }
 
-            IosAuthState.SignedIn -> App(IosApp.appComponent)
+            IosAuthState.SignedIn -> App()
 
             IosAuthState.SignedOut ->
                 IosSignInScreen(
@@ -41,9 +42,10 @@ fun MainViewController(
     }
 
 fun initializeSession() {
+    initKoin()
     CoroutineScope(Dispatchers.Default).launch {
         try {
-            val restored = IosApp.appComponent.authRepository.tryRestoreSession()
+            val restored = IosApp.authRepository.tryRestoreSession()
             IosApp.authState.value = if (restored) IosAuthState.SignedIn else IosAuthState.SignedOut
         } catch (e: Exception) {
             NSLog("initializeSession failed: $e")
@@ -56,7 +58,7 @@ fun signInWithApple(idToken: String) {
     CoroutineScope(Dispatchers.Default).launch {
         try {
             val result =
-                IosApp.appComponent.authRepository.signIn(
+                IosApp.authRepository.signIn(
                     com.otg.bingo.repository.internal.OAuthData(
                         token = idToken,
                         provider = com.otg.bingo.repository.internal.OauthProvider.APPLE,
@@ -82,7 +84,7 @@ fun signInWithFacebookOAuthCallback(
     CoroutineScope(Dispatchers.Default).launch {
         try {
             val result =
-                IosApp.appComponent.authRepository.signInWithOAuthCallback(
+                IosApp.authRepository.signInWithOAuthCallback(
                     accessToken = accessToken,
                     refreshToken = refreshToken,
                     expiresIn = expiresIn,

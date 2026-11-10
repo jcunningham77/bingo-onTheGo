@@ -22,18 +22,18 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.window.Dialog
 import androidx.compose.ui.window.DialogProperties
-import com.otg.bingo.di.LocalAppComponent
 import com.otg.bingo.model.Card
 import com.otg.bingo.viewcard.ViewCardDialog
 import com.otg.bingo.viewcard.ViewCardMode
 import com.otg.bingo.views.UiState
 import com.otg.bingo.views.toUIState
+import org.koin.compose.koinInject
 
 @Composable
 fun ViewCardsDialog(
     mode: ViewCardsMode,
     onClose: () -> Unit,
-    viewCardsViewModel: ViewCardsViewModel = LocalAppComponent.current.viewCardsViewModel,
+    viewCardsViewModel: ViewCardsViewModel = koinInject(),
 ) {
     var uiState by remember { mutableStateOf<UiState>(UiState.Loading) }
     var viewingCardId by remember { mutableStateOf<Int?>(null) }

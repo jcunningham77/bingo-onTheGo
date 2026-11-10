@@ -30,7 +30,7 @@ import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.window.Dialog
 import androidx.compose.ui.window.DialogProperties
-import com.otg.bingo.di.LocalAppComponent
+import org.koin.compose.koinInject
 
 @Composable
 fun ViewCardDialog(
@@ -41,7 +41,7 @@ fun ViewCardDialog(
     onNavigateToLeaderboard: () -> Unit = {},
 ) {
     val snackbarHostState = remember { SnackbarHostState() }
-    val viewCardViewModel = LocalAppComponent.current.viewCardViewModel
+    val viewCardViewModel = koinInject<ViewCardViewModel>()
     val gameThemeName by viewCardViewModel.gameThemeName.collectAsState()
     val appConfig by viewCardViewModel.appConfig.collectAsState()
     var showBingoCelebration by remember { mutableStateOf(false) }

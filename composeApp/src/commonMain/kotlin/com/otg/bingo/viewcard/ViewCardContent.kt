@@ -57,7 +57,6 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import coil3.compose.AsyncImage
-import com.otg.bingo.di.LocalAppComponent
 import com.otg.bingo.icons.toIcon
 import com.otg.bingo.icons.toPainter
 import com.otg.bingo.media.MediaPickerSheet
@@ -66,6 +65,7 @@ import com.otg.bingo.model.CardTile
 import com.otg.bingo.util.loggi
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withTimeoutOrNull
+import org.koin.compose.koinInject
 
 @Composable
 fun ViewCardContent(
@@ -76,7 +76,7 @@ fun ViewCardContent(
     onBingoAchieved: () -> Unit = {},
     snackbarHostState: SnackbarHostState = remember { SnackbarHostState() },
     modifier: Modifier = Modifier,
-    viewCardViewModel: ViewCardViewModel = LocalAppComponent.current.viewCardViewModel,
+    viewCardViewModel: ViewCardViewModel = koinInject(),
 ) {
     val playCardScope = rememberCoroutineScope()
     val tileUploadState by viewCardViewModel.tileUploadState.collectAsState()
