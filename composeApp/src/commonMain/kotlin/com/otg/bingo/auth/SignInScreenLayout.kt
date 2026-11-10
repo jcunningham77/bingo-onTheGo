@@ -57,12 +57,12 @@ private object WaveBottomShape : Shape {
     // See sign-in screen diagram for point numbering:
     //   1=leftCubitLeftEdge  2=leftCubitWaveDepth  3=leftCubitRightEdge
     //   4=rightCubitLeftEdge 5=rightCubitWaveDepth 6=rightCubitRightEdge
-    private val leftCubitLeftEdge = 0.80f
-    private val leftCubitWaveDepth = 0.90f
-    private val leftCubitRightEdge = 0.80f
-    private val rightCubitLeftEdge = 0.80f
-    private val rightCubitWaveDepth = 0.70f
-    private val rightCubitRightEdge = 0.50f
+    private val leftCubitLeftEdge = 0.61f
+    private val leftCubitWaveDepth = 0.82f
+    private val leftCubitRightEdge = 0.58f
+    private val rightCubitLeftEdge = 0.60f
+    private val rightCubitWaveDepth = 0.42f
+    private val rightCubitRightEdge = 0.65f
 
     override fun createOutline(
         size: Size,
@@ -77,7 +77,7 @@ private object WaveBottomShape : Shape {
                 // Right cubic: right edge → centre
                 cubicTo(
                     size.width,
-                    size.height * 1.0f,
+                    size.height * rightCubitRightEdge,
                     size.width * 0.65f,
                     size.height * rightCubitWaveDepth,
                     size.width * 0.5f,
@@ -105,7 +105,7 @@ fun SignInScreenLayout(buttons: @Composable ColumnScope.() -> Unit) {
             modifier =
                 Modifier
                     .fillMaxWidth()
-                    .fillMaxHeight(0.55f)
+                    .fillMaxHeight(0.74f)
                     .clip(WaveBottomShape)
                     .background(PrimaryBlue),
             contentAlignment = Alignment.Center,
@@ -129,8 +129,12 @@ fun SignInScreenLayout(buttons: @Composable ColumnScope.() -> Unit) {
                 }
             }
             Box(
-                modifier = Modifier.fillMaxSize().statusBarsPadding().padding(horizontal = 10.dp),
-                contentAlignment = Alignment.Center,
+                modifier =
+                    Modifier
+                        .fillMaxSize()
+                        .statusBarsPadding()
+                        .padding(horizontal = 10.dp, vertical = 150.dp),
+                contentAlignment = Alignment.TopCenter,
             ) {
                 BrandBannerStackedText(MaterialTheme.colorScheme.onPrimary)
             }
