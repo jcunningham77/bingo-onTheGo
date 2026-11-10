@@ -21,5 +21,12 @@ node_modules/
 # iOS secrets — copy Secrets.xcconfig.example → Secrets.xcconfig and fill in values
 iosApp/Configuration/Secrets.xcconfig
 
+# Firebase config — downloaded per-developer from the Firebase console, never committed
+composeApp/google-services.json
+iosApp/OnTheGoBingo/OnTheGoBingo/GoogleService-Info.plist
+
+# Supabase CLI local link state (per-machine, from `supabase link`)
+supabase/.temp/
+
 .claude/worktrees/*
 .claude/settings.local.json
