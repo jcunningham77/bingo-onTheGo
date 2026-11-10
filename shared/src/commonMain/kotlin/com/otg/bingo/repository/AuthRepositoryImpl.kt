@@ -1,5 +1,7 @@
 package com.otg.bingo.repository
 
+import com.otg.bingo.analytics.AnalyticsLogger
+import com.otg.bingo.analytics.CrashReporter
 import com.otg.bingo.model.UserProfile
 import com.otg.bingo.repository.internal.AuthTokenStore
 import com.otg.bingo.repository.internal.EmailPasswordRequest
@@ -39,6 +41,8 @@ class AuthRepositoryImpl(
     val httpClient: HttpClient,
     val authTokenStore: AuthTokenStore,
     val userProfileStore: UserProfileStore,
+    val analyticsLogger: AnalyticsLogger,
+    val crashReporter: CrashReporter,
     scope: CoroutineScope,
 ) : AuthRepository {
     @Suppress("ktlint:standard:backing-property-naming")
@@ -78,6 +82,7 @@ class AuthRepositoryImpl(
                         supabaseSession.user.userId,
                     )
                 setCurrentUser(userProfile)
+                analyticsLogger.logEvent("login", mapOf("method" to oAuthData.provider.name))
                 return Result.success(Unit)
             } else {
                 loggi(" error signing into Supabase ${response.status}")
@@ -85,6 +90,7 @@ class AuthRepositoryImpl(
             }
         }.onFailure { throwable ->
             loggi("error signInWithOauthToken, exception: $throwable, message: ${throwable.message}")
+            crashReporter.recordException(throwable)
         }
     }
 
@@ -111,7 +117,11 @@ class AuthRepositoryImpl(
                     session.user.userId,
                 ),
             )
-        }.onFailure { loggi("signInWithEmail error: $it") }
+            analyticsLogger.logEvent("login", mapOf("method" to "email"))
+        }.onFailure {
+            loggi("signInWithEmail error: $it")
+            crashReporter.recordException(it)
+        }
 
     override suspend fun signUpWithEmail(
         email: String,
@@ -149,11 +159,15 @@ class AuthRepositoryImpl(
                         signUpResponse.user.userId,
                     ),
                 )
+                analyticsLogger.logEvent("sign_up", mapOf("method" to "email"))
             } else {
                 // Confirmation email sent — surface a friendly message so the UI can display it
                 throw EmailVerificationRequiredException(email)
             }
-        }.onFailure { loggi("signUpWithEmail error: $it") }
+        }.onFailure {
+            loggi("signUpWithEmail error: $it")
+            if (it !is EmailVerificationRequiredException) crashReporter.recordException(it)
+        }
 
     override suspend fun signInWithOAuthCallback(
         accessToken: String,
@@ -187,8 +201,10 @@ class AuthRepositoryImpl(
                     user.userId,
                 )
             setCurrentUser(userProfile)
+            analyticsLogger.logEvent("login", mapOf("method" to "oauth_callback"))
         }.onFailure { throwable ->
             loggi("error signInWithOAuthCallback: $throwable")
+            crashReporter.recordException(throwable)
         }
 
     override suspend fun tryRestoreSession(): Boolean {
@@ -222,6 +238,7 @@ class AuthRepositoryImpl(
         loggi("setUser: $userProfile")
         userProfileStore.setUserProfile(userProfile)
         _currentUser.value = userProfile
+        crashReporter.setUserId(userProfile.userId)
     }
 
     override fun currentUser(): Flow<UserProfile?> = _currentUser.asStateFlow()
@@ -262,6 +279,7 @@ class AuthRepositoryImpl(
         _currentUser.value = null
         userProfileStore.setUserProfile(null)
         authTokenStore.clear()
+        crashReporter.setUserId(null)
         return Result.success(Unit)
     }
 }

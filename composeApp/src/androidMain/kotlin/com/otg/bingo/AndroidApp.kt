@@ -8,6 +8,6 @@ class AndroidApp : Application() {
     override fun onCreate() {
         super.onCreate()
         initSecureSettings(this.applicationContext)
-        initKoin()
+        initKoin(this)
     }
 }

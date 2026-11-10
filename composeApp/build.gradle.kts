@@ -1,11 +1,15 @@
 
 import org.jetbrains.kotlin.gradle.dsl.JvmTarget
+import java.io.File
 
 plugins {
     alias(libs.plugins.kotlinMultiplatform)
     alias(libs.plugins.androidApplication)
     alias(libs.plugins.composeMultiplatform)
     alias(libs.plugins.composeCompiler)
+    alias(libs.plugins.googleServices)
+    alias(libs.plugins.kotlinCocoapods)
+    alias(libs.plugins.firebaseCrashlyticsPlugin)
 }
 
 compose.resources {
@@ -27,6 +31,32 @@ kotlin {
         iosTarget.binaries.framework {
             baseName = "ComposeApp"
             isStatic = true
+        }
+    }
+
+    cocoapods {
+        version = "1.0"
+        summary = "OnTheGoBingo Compose Multiplatform module"
+        homepage = "https://github.com/jcunningham77/bingo-onTheGo"
+        ios.deploymentTarget = "16.0"
+
+        pod("FirebaseCore") {
+            version =
+                libs.versions.firebase.core.cocoapods
+                    .get()
+            extraOpts += listOf("-compiler-option", "-fmodules")
+        }
+        pod("FirebaseAnalytics") {
+            version =
+                libs.versions.firebase.cocoapods
+                    .get()
+            extraOpts += listOf("-compiler-option", "-fmodules")
+        }
+        pod("FirebaseCrashlytics") {
+            version =
+                libs.versions.firebase.cocoapods
+                    .get()
+            extraOpts += listOf("-compiler-option", "-fmodules")
         }
     }
 
@@ -59,12 +89,42 @@ kotlin {
             implementation(libs.kotlinx.datetime)
             implementation(libs.koin.core)
             implementation(libs.koin.compose)
+            implementation(libs.gitlive.firebase.app)
         }
 
         commonTest.dependencies {
             implementation(libs.kotlin.test)
         }
     }
+}
+
+// Works around KT-57741/KT-53174: the Kotlin cocoapods plugin's own synthetic Podfile
+// raises straggler pod deployment targets only to 11.0, below Firebase 12.x's 15.0 floor.
+// Patch the generated Podfile in place, before pods are installed, to raise to our target.
+val fixSyntheticPodfileDeploymentTarget by tasks.registering {
+    dependsOn("podGenIos")
+    val podfilePath =
+        layout.buildDirectory
+            .file("cocoapods/synthetic/ios/Podfile")
+            .get()
+            .asFile.absolutePath
+    doLast {
+        val podfile = File(podfilePath)
+        if (podfile.exists()) {
+            val patched =
+                podfile
+                    .readText()
+                    .replace(
+                        "if deployment_target_major < 11 || (deployment_target_major == 11 && deployment_target_minor < 0) then",
+                        "if deployment_target_major < 16 then",
+                    ).replace("version = \"#{11}.#{0}\"", "version = \"#{16}.#{0}\"")
+            podfile.writeText(patched)
+        }
+    }
+}
+
+tasks.matching { it.name == "podInstallSyntheticIos" }.configureEach {
+    dependsOn(fixSyntheticPodfileDeploymentTarget)
 }
 
 tasks.named("embedAndSignAppleFrameworkForXcode") {

@@ -49,6 +49,7 @@ fun initializeSession() {
             IosApp.authState.value = if (restored) IosAuthState.SignedIn else IosAuthState.SignedOut
         } catch (e: Exception) {
             NSLog("initializeSession failed: $e")
+            IosApp.crashReporter.recordException(e)
             IosApp.authState.value = IosAuthState.SignedOut
         }
     }
@@ -67,6 +68,7 @@ fun signInWithApple(idToken: String) {
             IosApp.authState.value = if (result.isSuccess) IosAuthState.SignedIn else IosAuthState.SignedOut
         } catch (e: Exception) {
             NSLog("signInWithApple failed: $e")
+            IosApp.crashReporter.recordException(e)
             IosApp.authState.value = IosAuthState.SignedOut
         }
     }
@@ -92,6 +94,7 @@ fun signInWithFacebookOAuthCallback(
             IosApp.authState.value = if (result.isSuccess) IosAuthState.SignedIn else IosAuthState.SignedOut
         } catch (e: Exception) {
             NSLog("signInWithFacebookOAuthCallback failed: $e")
+            IosApp.crashReporter.recordException(e)
             IosApp.authState.value = IosAuthState.SignedOut
         }
     }

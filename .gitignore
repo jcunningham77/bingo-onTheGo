@@ -28,5 +28,8 @@ iosApp/OnTheGoBingo/OnTheGoBingo/GoogleService-Info.plist
 # Supabase CLI local link state (per-machine, from `supabase link`)
 supabase/.temp/
 
+# Kotlin cocoapods plugin generated artifacts
+composeApp/composeApp.podspec
+
 .claude/worktrees/*
 .claude/settings.local.json

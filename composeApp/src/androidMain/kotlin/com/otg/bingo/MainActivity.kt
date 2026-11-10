@@ -22,6 +22,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
 import androidx.core.splashscreen.SplashScreen.Companion.installSplashScreen
 import androidx.lifecycle.lifecycleScope
+import com.otg.bingo.analytics.CrashReporter
 import com.otg.bingo.auth.EmailSignInButton
 import com.otg.bingo.auth.EmailSignInScreen
 import com.otg.bingo.auth.FacebookOAuthAndroid
@@ -43,6 +44,7 @@ class MainActivity :
     KoinComponent {
     private val webClientId: String = BuildConfig.GOOGLE_WEB_CLIENT_ID
     private val authRepository: AuthRepository by inject()
+    private val crashReporter: CrashReporter by inject()
 
     private val googleIdToken by lazy { GoogleIdTokenAndroid(this, webClientId) }
     private val facebookOAuth by lazy { FacebookOAuthAndroid(this) }
@@ -68,6 +70,7 @@ class MainActivity :
                     }
                 } catch (throwable: Throwable) {
                     loggi(" error signing in w supabase: $throwable")
+                    crashReporter.recordException(throwable)
                 }
             }
         }
@@ -161,16 +164,28 @@ class MainActivity :
                 GoogleSignInButton(
                     modifier = Modifier.height(48.dp).fillMaxWidth(.80f),
                     onClick = {
-                        googleIdToken.beginSignIn(
-                            launcher = oneTapLauncher,
-                            onError = { error -> loggi(" google sign in error: $error") },
-                        )
+                        try {
+                            googleIdToken.beginSignIn(
+                                launcher = oneTapLauncher,
+                                onError = { error -> loggi(" google sign in error: $error") },
+                            )
+                        } catch (throwable: Throwable) {
+                            loggi(" google beginSignIn threw: $throwable")
+                            crashReporter.recordException(throwable)
+                        }
                     },
                 )
                 SignInButtonSpacer()
                 FacebookSignInButton(
                     modifier = Modifier.height(48.dp).fillMaxWidth(.80f),
-                    onClick = { facebookOAuth.beginSignIn() },
+                    onClick = {
+                        try {
+                            facebookOAuth.beginSignIn()
+                        } catch (throwable: Throwable) {
+                            loggi(" facebook beginSignIn threw: $throwable")
+                            crashReporter.recordException(throwable)
+                        }
+                    },
                 )
                 SignInButtonSpacer()
                 EmailSignInButton(

@@ -1,5 +1,7 @@
 package com.otg.bingo.repository
 
+import com.otg.bingo.analytics.AnalyticsLogger
+import com.otg.bingo.analytics.CrashReporter
 import com.otg.bingo.model.Card
 import com.otg.bingo.model.CardOwnerInfo
 import com.otg.bingo.model.CardTile
@@ -35,6 +37,8 @@ class BingoRepositoryImpl(
     val httpClient: HttpClient,
     val authRepository: AuthRepository,
     val realtimeClient: SupabaseRealtimeClient,
+    val analyticsLogger: AnalyticsLogger,
+    val crashReporter: CrashReporter,
 ) : BingoRepository {
     override suspend fun getGameThemes(): Result<List<GameTheme>> {
         val themesHttpResponse = httpClient.get("${SUPABASE_HOST}/rest/v1/GameTheme")
@@ -184,18 +188,25 @@ class BingoRepositoryImpl(
 
         loggi("result = $saveCardResponse")
         if (!saveCardResponse.isSuccess()) {
-            return Result.failure(Exception("Supabase exception"))
+            val exception = Exception("Supabase exception")
+            crashReporter.recordException(exception)
+            return Result.failure(exception)
         }
 
         val newCardId =
             saveCardResponse.body<List<CardIdDto>>().firstOrNull()?.id
-                ?: return Result.failure(Exception("Card ID not returned"))
+                ?: run {
+                    val exception = Exception("Card ID not returned")
+                    crashReporter.recordException(exception)
+                    return Result.failure(exception)
+                }
 
         httpClient.post("${SUPABASE_HOST}/rest/v1/CompletedTiles") {
             header(HttpHeaders.ContentType, ContentType.Application.Json)
             setBody(mapOf("card_id" to newCardId, "tile_index" to 12))
         }
 
+        analyticsLogger.logEvent("card_created", mapOf("game_theme_id" to gameThemeId.toLong()))
         return Result.success(newCardId)
     }
 

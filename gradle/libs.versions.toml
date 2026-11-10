@@ -8,6 +8,7 @@ ktor = "3.0.3"
 ktlint = "12.2.0"
 kotlinxDatetime = "0.7.1"
 koin = "4.1.0"
+gitliveFirebase = "2.8.0"
 
 #Android
 agp = "8.13.0"
@@ -18,6 +19,12 @@ androidx-activity = "1.11.0"
 androidx-splash = "1.0.1"
 play-services-auth = "21.5.0"
 securityCrypto = "1.1.0"
+googleServices = "4.5.0"
+firebaseCrashlyticsPlugin = "3.0.7"
+
+#iOS
+firebase-cocoapods = "12.19.0"
+firebase-core-cocoapods = "12.19.3"
 
 [libraries]
 #Shared
@@ -32,6 +39,9 @@ ktor-serialization-kotlinx-json = { module = "io.ktor:ktor-serialization-kotlinx
 ktor-client-websockets = { module = "io.ktor:ktor-client-websockets", version.ref = "ktor" }
 koin-core = { module = "io.insert-koin:koin-core", version.ref = "koin" }
 koin-compose = { module = "io.insert-koin:koin-compose", version.ref = "koin" }
+gitlive-firebase-app = { module = "dev.gitlive:firebase-app", version.ref = "gitliveFirebase" }
+gitlive-firebase-analytics = { module = "dev.gitlive:firebase-analytics", version.ref = "gitliveFirebase" }
+gitlive-firebase-crashlytics = { module = "dev.gitlive:firebase-crashlytics", version.ref = "gitliveFirebase" }
 
 #Android
 ktor-client-okhttp = { module = "io.ktor:ktor-client-okhttp", version.ref = "ktor" }
@@ -54,3 +64,8 @@ ktlint = { id = "org.jlleitschuh.gradle.ktlint", version.ref = "ktlint" }
 #Android
 androidApplication = { id = "com.android.application", version.ref = "agp" }
 androidLibrary = { id = "com.android.library", version.ref = "agp" }
+googleServices = { id = "com.google.gms.google-services", version.ref = "googleServices" }
+firebaseCrashlyticsPlugin = { id = "com.google.firebase.crashlytics", version.ref = "firebaseCrashlyticsPlugin" }
+
+#iOS
+kotlinCocoapods = { id = "org.jetbrains.kotlin.native.cocoapods", version.ref = "kotlin" }

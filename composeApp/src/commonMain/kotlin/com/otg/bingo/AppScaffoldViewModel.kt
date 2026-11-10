@@ -3,6 +3,7 @@ package com.otg.bingo
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
+import com.otg.bingo.analytics.AnalyticsLogger
 import com.otg.bingo.model.UserProfile
 import com.otg.bingo.nav.Screen
 import com.otg.bingo.repository.AuthRepository
@@ -17,10 +18,17 @@ import kotlinx.coroutines.flow.Flow
  */
 class AppScaffoldViewModel(
     val authRepository: AuthRepository,
+    private val analyticsLogger: AnalyticsLogger,
 ) {
     fun userProfile(): Flow<UserProfile?> = authRepository.currentUser()
 
-    var currentScreen: Screen by mutableStateOf(Screen.CreateCard)
+    private var _currentScreen: Screen by mutableStateOf(Screen.CreateCard)
+    var currentScreen: Screen
+        get() = _currentScreen
+        set(value) {
+            _currentScreen = value
+            analyticsLogger.logEvent("screen_view", mapOf("screen_name" to value::class.simpleName.orEmpty()))
+        }
     var activeDialogMode: ViewCardMode? by mutableStateOf(null)
     var profileAvatarClicked: Int? by mutableStateOf(null)
     var signedOut: Boolean by mutableStateOf(false)

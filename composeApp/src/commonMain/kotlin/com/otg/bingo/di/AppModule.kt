@@ -1,6 +1,10 @@
 package com.otg.bingo.di
 
 import com.otg.bingo.AppScaffoldViewModel
+import com.otg.bingo.analytics.AnalyticsLogger
+import com.otg.bingo.analytics.CrashReporter
+import com.otg.bingo.analytics.FirebaseAnalyticsLogger
+import com.otg.bingo.analytics.FirebaseCrashReporter
 import com.otg.bingo.auth.SettingsViewModel
 import com.otg.bingo.cards.ViewCardsViewModel
 import com.otg.bingo.createcard.gamethemes.GameThemesViewModel
@@ -21,6 +25,8 @@ import com.otg.bingo.repository.internal.SupabaseRealtimeClient
 import com.otg.bingo.repository.internal.UserProfileStore
 import com.otg.bingo.repository.internal.UserProfileStoreImpl
 import com.otg.bingo.viewcard.ViewCardViewModel
+import dev.gitlive.firebase.Firebase
+import dev.gitlive.firebase.initialize
 import io.ktor.client.HttpClient
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
@@ -40,11 +46,14 @@ val appModule =
         single { AuthCallbackHolder() }
         single { CoroutineScope(Dispatchers.Default) }
 
+        single<AnalyticsLogger> { FirebaseAnalyticsLogger() }
+        single<CrashReporter> { FirebaseCrashReporter() }
+
         single<HttpClient>(mainHttpClient) { HttpClientFactory.build(get(), get()) }
         single<HttpClient>(webSocketHttpClient) { HttpClientFactory.buildWebSocketClient() }
 
         single<AuthRepository> {
-            AuthRepositoryImpl(get(mainHttpClient), get(), get(), get()).also { repo ->
+            AuthRepositoryImpl(get(mainHttpClient), get(), get(), get(), get(), get()).also { repo ->
                 val callbackHolder = get<AuthCallbackHolder>()
                 callbackHolder.onRefreshToken = { repo.tryRestoreSession() }
                 callbackHolder.onAuthFailure = {
@@ -57,11 +66,11 @@ val appModule =
             SupabaseRealtimeClient(get(webSocketHttpClient), get<AuthTokenStore>()::getAuthToken, get())
         }
 
-        single<BingoRepository> { BingoRepositoryImpl(get(mainHttpClient), get(), get()) }
+        single<BingoRepository> { BingoRepositoryImpl(get(mainHttpClient), get(), get(), get(), get()) }
         single<MediaRepository> { MediaRepositoryImpl(get(mainHttpClient), get()) }
         single<RemoteConfigRepository> { RemoteConfigRepositoryImpl(get(mainHttpClient), get()) }
 
-        single { AppScaffoldViewModel(get()) }
+        single { AppScaffoldViewModel(get(), get()) }
         single { ViewCardViewModel(get(), get(), get(), get()) }
         single { ViewCardsViewModel(get()) }
         single { LeaderboardViewModel(get()) }
@@ -71,9 +80,10 @@ val appModule =
 
 private var koinStarted = false
 
-fun initKoin() {
+fun initKoin(platformContext: Any? = null) {
     if (!koinStarted) {
         koinStarted = true
+        Firebase.initialize(platformContext)
         startKoin { modules(appModule) }
         // Eagerly wire AuthRepository so authCallbackHolder is ready before any HTTP request.
         KoinPlatform.getKoin().get<AuthRepository>()
