@@ -1,7 +1,6 @@
 package com.otg.bingo.auth
 
 import androidx.compose.foundation.BorderStroke
-import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.shape.RoundedCornerShape
@@ -19,7 +18,7 @@ import androidx.compose.ui.unit.dp
 import onthegobingo.composeapp.generated.resources.Res
 import onthegobingo.composeapp.generated.resources.apple_icon
 import onthegobingo.composeapp.generated.resources.facebook_icon
-import onthegobingo.composeapp.generated.resources.sign_in_w_google_light
+import onthegobingo.composeapp.generated.resources.google_icon
 import org.jetbrains.compose.resources.painterResource
 
 @Composable
@@ -31,7 +30,6 @@ fun GoogleSignInButton(
         border = BorderStroke(1.dp, Color.LightGray),
         onClick = onClick,
         modifier = modifier,
-        contentPadding = PaddingValues(0.dp),
         colors =
             ButtonDefaults.buttonColors(
                 containerColor = Color.White,
@@ -41,10 +39,12 @@ fun GoogleSignInButton(
         shape = RoundedCornerShape(4.dp),
     ) {
         Icon(
-            painter = painterResource(Res.drawable.sign_in_w_google_light),
-            contentDescription = "Sign in with Google",
+            painter = painterResource(Res.drawable.google_icon),
+            contentDescription = null,
             tint = Color.Unspecified,
         )
+        Spacer(Modifier.width(6.dp))
+        Text("Sign in with Google")
     }
 }
 
