@@ -10,4 +10,8 @@ actual object Secrets {
     actual val supabaseAnonKey: String =
         NSBundle.mainBundle.infoDictionary?.get("SUPABASE_ANON_KEY") as? String
             ?: error("SUPABASE_ANON_KEY missing from Info.plist — add it to Secrets.xcconfig")
+
+    actual val revenuecatApiKey: String =
+        NSBundle.mainBundle.infoDictionary?.get("REVENUECAT_API_KEY") as? String
+            ?: error("REVENUECAT_API_KEY missing from Info.plist — add it to Secrets.xcconfig")
 }

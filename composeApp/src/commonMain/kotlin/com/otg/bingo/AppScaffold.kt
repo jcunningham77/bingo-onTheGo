@@ -26,6 +26,7 @@ import com.otg.bingo.leaderboard.LeaderboardScreen
 import com.otg.bingo.nav.Screen
 import com.otg.bingo.navigation.BrandingTopBarWithAvatar
 import com.otg.bingo.navigation.NavigateToSignIn
+import com.otg.bingo.subscription.SubscriptionScreen
 import com.otg.bingo.util.loggi
 import com.otg.bingo.viewcard.ViewCardDialog
 import com.otg.bingo.viewcard.ViewCardMode
@@ -126,7 +127,12 @@ fun AppScaffold(viewModel: AppScaffoldViewModel = koinInject()) {
         SettingsScreen(
             onClose = { profileAvatarClicked = null },
             onSignedOut = { signedOut = true },
+            onManageSubscription = { viewModel.showSubscriptionScreen = true },
         )
+    }
+
+    if (viewModel.showSubscriptionScreen) {
+        SubscriptionScreen(onClose = { viewModel.showSubscriptionScreen = false })
     }
 
     val dialogMode = activeDialogMode

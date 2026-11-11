@@ -24,6 +24,9 @@ import com.otg.bingo.repository.internal.HttpClientFactory
 import com.otg.bingo.repository.internal.SupabaseRealtimeClient
 import com.otg.bingo.repository.internal.UserProfileStore
 import com.otg.bingo.repository.internal.UserProfileStoreImpl
+import com.otg.bingo.subscription.EntitlementRepository
+import com.otg.bingo.subscription.RevenueCatEntitlementRepository
+import com.otg.bingo.subscription.SubscriptionViewModel
 import com.otg.bingo.viewcard.ViewCardViewModel
 import dev.gitlive.firebase.Firebase
 import dev.gitlive.firebase.initialize
@@ -69,6 +72,7 @@ val appModule =
         single<BingoRepository> { BingoRepositoryImpl(get(mainHttpClient), get(), get(), get(), get()) }
         single<MediaRepository> { MediaRepositoryImpl(get(mainHttpClient), get()) }
         single<RemoteConfigRepository> { RemoteConfigRepositoryImpl(get(mainHttpClient), get()) }
+        single<EntitlementRepository> { RevenueCatEntitlementRepository(get(), get(), get()) }
 
         single { AppScaffoldViewModel(get(), get()) }
         single { ViewCardViewModel(get(), get(), get(), get()) }
@@ -76,6 +80,7 @@ val appModule =
         single { LeaderboardViewModel(get()) }
         single { GameThemesViewModel(get()) }
         single { SettingsViewModel(get(), get()) }
+        single { SubscriptionViewModel(get()) }
     }
 
 private var koinStarted = false
@@ -87,5 +92,7 @@ fun initKoin(platformContext: Any? = null) {
         startKoin { modules(appModule) }
         // Eagerly wire AuthRepository so authCallbackHolder is ready before any HTTP request.
         KoinPlatform.getKoin().get<AuthRepository>()
+        // Eagerly configure RevenueCat at launch so entitlement status is ready before it's needed.
+        KoinPlatform.getKoin().get<EntitlementRepository>()
     }
 }

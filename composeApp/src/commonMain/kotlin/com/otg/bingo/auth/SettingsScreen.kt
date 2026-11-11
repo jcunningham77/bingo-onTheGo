@@ -51,6 +51,7 @@ fun SettingsScreen(
     settingsViewModel: SettingsViewModel = koinInject(),
     onClose: () -> Unit,
     onSignedOut: () -> Unit,
+    onManageSubscription: () -> Unit = {},
 ) {
     val snackbarHostState = remember { SnackbarHostState() }
     val signOutScope = rememberCoroutineScope()
@@ -111,6 +112,7 @@ fun SettingsScreen(
             uploadState = uploadState,
             onAvatarClick = { showMediaSheet = true },
             onSignOut = { signOutScope.launch { settingsViewModel.signOut() } },
+            onManageSubscription = onManageSubscription,
         )
     }
 
@@ -130,6 +132,7 @@ internal fun SettingsContent(
     uploadState: SettingsViewModel.UploadState,
     onAvatarClick: () -> Unit,
     onSignOut: () -> Unit,
+    onManageSubscription: () -> Unit = {},
 ) {
     Column(
         modifier =
@@ -176,6 +179,10 @@ internal fun SettingsContent(
         }
 
         Spacer(Modifier.height(32.dp))
+
+        TextButton(onClick = onManageSubscription) {
+            Text("Manage subscription")
+        }
 
         TextButton(onClick = onSignOut) {
             Text("Sign out")

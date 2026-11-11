@@ -9,4 +9,5 @@ package com.otg.bingo
 expect object Secrets {
     val supabaseUrl: String
     val supabaseAnonKey: String
+    val revenuecatApiKey: String
 }

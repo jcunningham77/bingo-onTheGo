@@ -98,9 +98,12 @@ kotlin {
     }
 }
 
-// Works around KT-57741/KT-53174: the Kotlin cocoapods plugin's own synthetic Podfile
-// raises straggler pod deployment targets only to 11.0, below Firebase 12.x's 15.0 floor.
-// Patch the generated Podfile in place, before pods are installed, to raise to our target.
+// Works around KT-57741/KT-53174: the Kotlin cocoapods plugin's own synthetic Podfile raises
+// straggler pod deployment targets only to a low hardcoded floor (the exact number has changed
+// between Kotlin versions — 11.0, then 12.0 — but it's always below Firebase's 15.0 floor).
+// Patch the generated Podfile in place, before pods are installed, to raise to our target instead.
+// Matched by regex (not an exact literal) so a future Kotlin version bumping that floor again
+// doesn't silently turn this into a no-op.
 val fixSyntheticPodfileDeploymentTarget by tasks.registering {
     dependsOn("podGenIos")
     val podfilePath =
@@ -111,13 +114,19 @@ val fixSyntheticPodfileDeploymentTarget by tasks.registering {
     doLast {
         val podfile = File(podfilePath)
         if (podfile.exists()) {
+            @Suppress("ktlint:standard:max-line-length")
+            val deploymentTargetCondition =
+                Regex(
+                    """if deployment_target_major < \d+ \|\| \(deployment_target_major == \d+ && deployment_target_minor < 0\) then""",
+                )
             val patched =
                 podfile
                     .readText()
+                    .replace(deploymentTargetCondition, "if deployment_target_major < 16 then")
                     .replace(
-                        "if deployment_target_major < 11 || (deployment_target_major == 11 && deployment_target_minor < 0) then",
-                        "if deployment_target_major < 16 then",
-                    ).replace("version = \"#{11}.#{0}\"", "version = \"#{16}.#{0}\"")
+                        Regex("""version = "#\{\d+}\.#\{\d+}"""),
+                        "version = \"#{16}.#{0}",
+                    )
             podfile.writeText(patched)
         }
     }

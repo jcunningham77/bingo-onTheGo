@@ -12,6 +12,9 @@ supabase.anon.key=your-supabase-anon-key
 # ── Google OAuth ──────────────────────────────────────────────────────────────
 google.web.client.id=your-google-web-client-id.apps.googleusercontent.com
 
+# ── RevenueCat (Android/Google Play public API key) ────────────────────────────
+revenuecat.api.key=your-revenuecat-android-public-api-key
+
 # ── Charles Proxy (optional, for local network debugging) ─────────────────────
 charles.host=
 charles.port=8888

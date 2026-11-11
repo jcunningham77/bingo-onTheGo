@@ -33,4 +33,5 @@ class AppScaffoldViewModel(
     var profileAvatarClicked: Int? by mutableStateOf(null)
     var signedOut: Boolean by mutableStateOf(false)
     var hasSeenSignedInUser: Boolean by mutableStateOf(false)
+    var showSubscriptionScreen: Boolean by mutableStateOf(false)
 }

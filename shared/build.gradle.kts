@@ -37,6 +37,7 @@ kotlin {
             implementation(libs.kotlinx.datetime)
             implementation(libs.gitlive.firebase.analytics)
             implementation(libs.gitlive.firebase.crashlytics)
+            implementation(libs.revenuecat.kmp.core)
         }
         androidMain.dependencies {
             implementation(libs.ktor.client.okhttp)
@@ -70,6 +71,7 @@ android {
     val charlesPort = (findProperty("charles.port") as String?)?.toIntOrNull() ?: 0
     val supabaseUrl = (findProperty("supabase.url") as String?)?.trim().orEmpty()
     val supabaseAnonKey = (findProperty("supabase.anon.key") as String?)?.trim().orEmpty()
+    val revenuecatApiKey = (findProperty("revenuecat.api.key") as String?)?.trim().orEmpty()
 
     defaultConfig {
         minSdk =
@@ -80,5 +82,6 @@ android {
         buildConfigField("int", "CHARLES_PORT", "$charlesPort")
         buildConfigField("String", "SUPABASE_URL", "\"$supabaseUrl\"")
         buildConfigField("String", "SUPABASE_ANON_KEY", "\"$supabaseAnonKey\"")
+        buildConfigField("String", "REVENUECAT_API_KEY", "\"$revenuecatApiKey\"")
     }
 }
