@@ -3,6 +3,8 @@ package com.otg.bingo.subscription
 import com.otg.bingo.Secrets
 import com.otg.bingo.analytics.AnalyticsLogger
 import com.otg.bingo.analytics.CrashReporter
+import com.otg.bingo.model.UserAppConfig
+import com.otg.bingo.repository.UserConfigRepository
 import com.otg.bingo.util.loggi
 import com.revenuecat.purchases.kmp.Purchases
 import com.revenuecat.purchases.kmp.PurchasesConfiguration
@@ -33,6 +35,7 @@ import kotlinx.coroutines.launch
 class RevenueCatEntitlementRepository(
     private val analyticsLogger: AnalyticsLogger,
     private val crashReporter: CrashReporter,
+    private val userConfigRepository: UserConfigRepository,
     scope: CoroutineScope,
     private val entitlementId: String = "premium",
 ) : EntitlementRepository {
@@ -74,8 +77,12 @@ class RevenueCatEntitlementRepository(
         _customerInfo.asStateFlow().map { it.toSubscriptionStatus(entitlementId) }
 
     override val isAdFree: Flow<Boolean> =
-        combine(subscriptionStatus, _localAdFreeOverride.asStateFlow()) { status, override ->
-            status.isActive || override
+        combine(
+            subscriptionStatus,
+            _localAdFreeOverride.asStateFlow(),
+            userConfigRepository.getUserConfig().map { it.getOrDefault(UserAppConfig()).adsDisabled },
+        ) { status, override, remoteAdsDisabled ->
+            status.isActive || override || remoteAdsDisabled
         }
 
     override fun setLocalAdFreeOverride(enabled: Boolean) {

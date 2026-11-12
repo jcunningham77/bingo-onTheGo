@@ -17,6 +17,8 @@ import com.otg.bingo.repository.MediaRepository
 import com.otg.bingo.repository.MediaRepositoryImpl
 import com.otg.bingo.repository.RemoteConfigRepository
 import com.otg.bingo.repository.RemoteConfigRepositoryImpl
+import com.otg.bingo.repository.UserConfigRepository
+import com.otg.bingo.repository.UserConfigRepositoryImpl
 import com.otg.bingo.repository.internal.AuthCallbackHolder
 import com.otg.bingo.repository.internal.AuthTokenStore
 import com.otg.bingo.repository.internal.AuthTokenStoreImpl
@@ -72,7 +74,8 @@ val appModule =
         single<BingoRepository> { BingoRepositoryImpl(get(mainHttpClient), get(), get(), get(), get()) }
         single<MediaRepository> { MediaRepositoryImpl(get(mainHttpClient), get()) }
         single<RemoteConfigRepository> { RemoteConfigRepositoryImpl(get(mainHttpClient), get()) }
-        single<EntitlementRepository> { RevenueCatEntitlementRepository(get(), get(), get()) }
+        single<UserConfigRepository> { UserConfigRepositoryImpl(get(mainHttpClient), get()) }
+        single<EntitlementRepository> { RevenueCatEntitlementRepository(get(), get(), get(), get()) }
 
         single { AppScaffoldViewModel(get(), get()) }
         single { ViewCardViewModel(get(), get(), get(), get()) }
