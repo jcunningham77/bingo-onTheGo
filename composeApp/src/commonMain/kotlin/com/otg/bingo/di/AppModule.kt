@@ -1,6 +1,9 @@
 package com.otg.bingo.di
 
 import com.otg.bingo.AppScaffoldViewModel
+import com.otg.bingo.Secrets
+import com.otg.bingo.ads.AdProvider
+import com.otg.bingo.ads.AppLovinAdProvider
 import com.otg.bingo.analytics.AnalyticsLogger
 import com.otg.bingo.analytics.CrashReporter
 import com.otg.bingo.analytics.FirebaseAnalyticsLogger
@@ -9,6 +12,9 @@ import com.otg.bingo.auth.SettingsViewModel
 import com.otg.bingo.cards.ViewCardsViewModel
 import com.otg.bingo.createcard.gamethemes.GameThemesViewModel
 import com.otg.bingo.leaderboard.LeaderboardViewModel
+import com.otg.bingo.model.AdConfig
+import com.otg.bingo.model.AppConfig
+import com.otg.bingo.model.toAdConfig
 import com.otg.bingo.repository.AuthRepository
 import com.otg.bingo.repository.AuthRepositoryImpl
 import com.otg.bingo.repository.BingoRepository
@@ -35,6 +41,10 @@ import dev.gitlive.firebase.initialize
 import io.ktor.client.HttpClient
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.flow.SharingStarted
+import kotlinx.coroutines.flow.StateFlow
+import kotlinx.coroutines.flow.map
+import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.launch
 import org.koin.core.context.startKoin
 import org.koin.core.qualifier.named
@@ -76,6 +86,13 @@ val appModule =
         single<RemoteConfigRepository> { RemoteConfigRepositoryImpl(get(mainHttpClient), get()) }
         single<UserConfigRepository> { UserConfigRepositoryImpl(get(mainHttpClient), get()) }
         single<EntitlementRepository> { RevenueCatEntitlementRepository(get(), get(), get(), get()) }
+        single<AdProvider> { AppLovinAdProvider() }
+        single<StateFlow<AdConfig>> {
+            get<RemoteConfigRepository>()
+                .getConfig()
+                .map { it.getOrDefault(AppConfig()).toAdConfig() }
+                .stateIn(get<CoroutineScope>(), SharingStarted.Eagerly, AdConfig())
+        }
 
         single { AppScaffoldViewModel(get(), get()) }
         single { ViewCardViewModel(get(), get(), get(), get()) }
@@ -97,5 +114,9 @@ fun initKoin(platformContext: Any? = null) {
         KoinPlatform.getKoin().get<AuthRepository>()
         // Eagerly configure RevenueCat at launch so entitlement status is ready before it's needed.
         KoinPlatform.getKoin().get<EntitlementRepository>()
+        // No-ops until Secrets.appLovinSdkKey is set (AppLovin account not created yet).
+        KoinPlatform.getKoin().get<AdProvider>().initialize(Secrets.appLovinSdkKey, platformContext)
+        // Eagerly start fetching AdConfig so it's warm before the first AdBannerSlot/AdMrecSlot render.
+        KoinPlatform.getKoin().get<StateFlow<AdConfig>>()
     }
 }

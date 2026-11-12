@@ -72,6 +72,7 @@ android {
     val supabaseUrl = (findProperty("supabase.url") as String?)?.trim().orEmpty()
     val supabaseAnonKey = (findProperty("supabase.anon.key") as String?)?.trim().orEmpty()
     val revenuecatApiKey = (findProperty("revenuecat.api.key") as String?)?.trim().orEmpty()
+    val applovinSdkKey = (findProperty("applovin.sdk.key") as String?)?.trim().orEmpty()
 
     defaultConfig {
         minSdk =
@@ -83,5 +84,6 @@ android {
         buildConfigField("String", "SUPABASE_URL", "\"$supabaseUrl\"")
         buildConfigField("String", "SUPABASE_ANON_KEY", "\"$supabaseAnonKey\"")
         buildConfigField("String", "REVENUECAT_API_KEY", "\"$revenuecatApiKey\"")
+        buildConfigField("String", "APPLOVIN_SDK_KEY", "\"$applovinSdkKey\"")
     }
 }

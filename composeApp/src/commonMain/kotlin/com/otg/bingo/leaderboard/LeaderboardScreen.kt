@@ -42,6 +42,7 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.IntOffset
 import androidx.compose.ui.unit.dp
 import coil3.compose.AsyncImage
+import com.otg.bingo.ads.AdMrecSlot
 import com.otg.bingo.cards.ViewCardsDialog
 import com.otg.bingo.cards.ViewCardsMode
 import com.otg.bingo.model.LeaderboardUser
@@ -159,6 +160,7 @@ fun LeaderboardContent(
                 // key = userId keeps item identity stable across recompositions so
                 // Compose can track which row is which when the list reorders.
                 LazyColumn(modifier = Modifier.fillMaxSize()) {
+                    item { AdMrecSlot(screenName = "Leaderboard", modifier = Modifier.fillMaxWidth()) }
                     items(state.items, key = { (it as LeaderboardUser).userId }) { item ->
                         val user = item as LeaderboardUser
                         LeaderboardUserRow(

@@ -30,6 +30,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.unit.dp
 import coil3.compose.AsyncImage
+import com.otg.bingo.ads.AdMrecSlot
 import com.otg.bingo.model.Card
 import com.otg.bingo.views.UiState
 import onthegobingo.composeapp.generated.resources.Res
@@ -95,6 +96,9 @@ fun ViewCardsContent(
                         // key = card.id keeps item identity stable across recompositions so
                         // Compose can track which row is which when a realtime update lands.
                         LazyColumn(modifier = Modifier.fillMaxSize()) {
+                            if (mode is ViewCardsMode.ViewOwn) {
+                                item { AdMrecSlot(screenName = "MyCards", modifier = Modifier.fillMaxWidth()) }
+                            }
                             items(state.items, key = { (it as Card).id }) { item ->
                                 val card = item as Card
                                 CardItem(

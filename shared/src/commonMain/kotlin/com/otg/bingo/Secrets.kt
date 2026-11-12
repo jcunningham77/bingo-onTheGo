@@ -10,4 +10,7 @@ expect object Secrets {
     val supabaseUrl: String
     val supabaseAnonKey: String
     val revenuecatApiKey: String
+
+    /** Empty until the AppLovin MAX account exists — [com.otg.bingo.ads.AdProvider] no-ops then. */
+    val appLovinSdkKey: String
 }

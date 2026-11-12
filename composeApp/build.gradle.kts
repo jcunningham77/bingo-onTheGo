@@ -58,6 +58,12 @@ kotlin {
                     .get()
             extraOpts += listOf("-compiler-option", "-fmodules")
         }
+        pod("AppLovinSDK") {
+            version =
+                libs.versions.applovinSdk
+                    .get()
+            extraOpts += listOf("-compiler-option", "-fmodules")
+        }
     }
 
     compilerOptions {
@@ -71,6 +77,7 @@ kotlin {
             implementation(libs.androidx.splash)
             implementation(libs.androidx.activity.compose)
             implementation(libs.google.auth)
+            implementation(libs.applovin.sdk)
         }
         iosMain.dependencies {
             // TODO we probably don't need this

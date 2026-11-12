@@ -1,7 +1,9 @@
 package com.otg.bingo
 
 import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Add
@@ -19,6 +21,7 @@ import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
+import com.otg.bingo.ads.AdBannerSlot
 import com.otg.bingo.auth.SettingsScreen
 import com.otg.bingo.cards.MyCardsScreen
 import com.otg.bingo.createcard.gamethemes.GameThemeScreen
@@ -102,24 +105,27 @@ fun AppScaffold(viewModel: AppScaffoldViewModel = koinInject()) {
     ) { paddingValues ->
         // FIXME top padding seems too large on Android 14
         loggi("Composing AppScaffold Box, currentScreen = $currentScreen")
-        Box(
+        Column(
             modifier =
                 Modifier
                     .fillMaxSize()
                     .padding(paddingValues),
         ) {
-            when (currentScreen) {
-                Screen.CreateCard ->
-                    GameThemeScreen(
-                        onGameThemeSelected = { theme -> activeDialogMode = ViewCardMode.Create(theme) },
-                    )
+            Box(modifier = Modifier.weight(1f)) {
+                when (currentScreen) {
+                    Screen.CreateCard ->
+                        GameThemeScreen(
+                            onGameThemeSelected = { theme -> activeDialogMode = ViewCardMode.Create(theme) },
+                        )
 
-                Screen.MyCards ->
-                    MyCardsScreen(
-                        onNavigateToLeaderboard = { currentScreen = Screen.Leaderboard },
-                    )
-                Screen.Leaderboard -> LeaderboardScreen()
+                    Screen.MyCards ->
+                        MyCardsScreen(
+                            onNavigateToLeaderboard = { currentScreen = Screen.Leaderboard },
+                        )
+                    Screen.Leaderboard -> LeaderboardScreen()
+                }
             }
+            AdBannerSlot(modifier = Modifier.fillMaxWidth())
         }
     }
 
