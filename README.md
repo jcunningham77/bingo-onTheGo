@@ -25,7 +25,7 @@ The UI is built entirely in Compose Multiplatform, living under [`composeApp/src
 - [`viewcard/`](composeApp/src/commonMain/kotlin/com/otg/bingo/viewcard)
 - [`media/`](composeApp/src/commonMain/kotlin/com/otg/bingo/media)
 
-Theming is Material3 (`BingoTheme` in [`theme/Theme.kt`](composeApp/src/commonMain/kotlin/com/otg/bingo/theme/Theme.kt), with custom light/dark color schemes and shapes). [`AppScaffold.kt`](composeApp/src/commonMain/kotlin/com/otg/bingo/AppScaffold.kt) hosts a bottom `NavigationBar`; its screen/dialog state (which tab, which dialog is open) lives on [`AppScaffoldViewModel`](composeApp/src/commonMain/kotlin/com/otg/bingo/AppScaffoldViewModel.kt) rather than a bare `remember { mutableStateOf(...) }`, since the ViewModel is an Application-scoped singleton that survives Activity recreation (e.g. rotation) while Composition-scoped state does not. There's no dedicated state-management library beyond that. Overlay flows like Settings and the create/view card dialog are simple conditional composition over the scaffold, with [`ViewCardDialog`](composeApp/src/commonMain/kotlin/com/otg/bingo/viewcard/ViewCardDialog.kt) rendered as a full-screen Compose `Dialog`.
+Theming is Material3 (`BingoTheme` in [`theme/Theme.kt`](composeApp/src/commonMain/kotlin/com/otg/bingo/theme/Theme.kt), with custom light/dark color schemes and shapes). [`AppScaffold.kt`](composeApp/src/commonMain/kotlin/com/otg/bingo/AppScaffold.kt) hosts a bottom `NavigationBar`; its screen/dialog state (which tab, which dialog is open) lives on [`AppScaffoldViewModel`](composeApp/src/commonMain/kotlin/com/otg/bingo/AppScaffoldViewModel.kt) rather than a bare `remember { mutableStateOf(...) }`, since the ViewModel is an Application-scoped singleton that survives Activity recreation (e.g. rotation) while Composition-scoped state does not. There's no dedicated state-management library beyond that. Overlay flows like Settings, the subscription paywall, and the create/view card dialog are simple conditional composition over the scaffold, with [`ViewCardDialog`](composeApp/src/commonMain/kotlin/com/otg/bingo/viewcard/ViewCardDialog.kt) rendered as a full-screen Compose `Dialog`.
 
 ### Repo (Kotlin Flow)
 
@@ -34,17 +34,18 @@ Repositories live in [`shared/src/commonMain/kotlin/com/otg/bingo/repository/`](
 - [`BingoRepository`](shared/src/commonMain/kotlin/com/otg/bingo/repository/BingoRepository.kt) — the core domain repo: game themes, card CRUD, and per-tile completion
 - [`AuthRepository`](shared/src/commonMain/kotlin/com/otg/bingo/repository/AuthRepository.kt) — OAuth/email sign-in, sign-up, session restore, and sign-out
 - [`MediaRepository`](shared/src/commonMain/kotlin/com/otg/bingo/repository/MediaRepository.kt) — uploads photo evidence to Supabase Storage and links it to a tile or avatar
-- [`RemoteConfigRepository`](shared/src/commonMain/kotlin/com/otg/bingo/repository/RemoteConfigRepository.kt) — exposes remote feature-flag/config data
+- [`RemoteConfigRepository`](shared/src/commonMain/kotlin/com/otg/bingo/repository/RemoteConfigRepository.kt) — exposes the global `app_config` singleton row (feature flags, ad config — see Monetization below)
+- [`UserConfigRepository`](shared/src/commonMain/kotlin/com/otg/bingo/repository/UserConfigRepository.kt) — exposes per-user, RLS-scoped config from `user_app_config` (currently just `ads_disabled`, a manual per-user ad-free override)
 
 Internal support lives in [`repository/internal/`](shared/src/commonMain/kotlin/com/otg/bingo/repository/internal) — `SupabaseAuthPlugin`, `SupabaseRealtimeClient`, `AuthTokenStore`, `HttpClientFactory`, `SecureSettings`.
 
 ### Dependency Injection
 
-DI is manual — no Hilt/Koin/Dagger:
+DI is via [Koin](https://insert-koin.io/), not a hand-rolled component:
 
-- [`di/AppComponent.kt`](composeApp/src/commonMain/kotlin/com/otg/bingo/di/AppComponent.kt) is an interface declaring all singleton stores, repositories, and ViewModels
-- [`di/AppComponentImpl.kt`](composeApp/src/commonMain/kotlin/com/otg/bingo/di/AppComponentImpl.kt) is the sole implementation, wiring dependencies as `by lazy {}`
-- [`di/LocalAppComponent.kt`](composeApp/src/commonMain/kotlin/com/otg/bingo/di/LocalAppComponent.kt) exposes the component as a `CompositionLocal`, and composables default their ViewModel parameters to `LocalAppComponent.current.xViewModel`
+- [`di/AppModule.kt`](composeApp/src/commonMain/kotlin/com/otg/bingo/di/AppModule.kt) declares every singleton — stores, repositories, the Supabase/websocket `HttpClient`s, `EntitlementRepository`, `AdProvider`, the `AdConfig` `StateFlow`, and ViewModels — as Koin `single { }`/`single<Interface> { }` definitions in one `module { }`
+- `initKoin(platformContext)` starts Koin once per process, initializes Firebase, then eagerly resolves `AuthRepository`, `EntitlementRepository`, `AdProvider` (calling `.initialize(...)`), and the `AdConfig` `StateFlow` so they're warm before first use
+- Composables inject dependencies with `koinInject<X>()` (from `org.koin.compose`) rather than a `CompositionLocal`; ViewModels still default their composable parameters to a `koinInject()` call
 
 ### KMP
 
@@ -90,7 +91,25 @@ Supabase (Postgres + Auth + Storage + Realtime) is the entire backend, called di
 - [`AuthTokenStore`](shared/src/commonMain/kotlin/com/otg/bingo/repository/internal/AuthTokenStore.kt) — persists the session via `SecureSettings`
 - [`SupabaseRealtimeClient`](shared/src/commonMain/kotlin/com/otg/bingo/repository/internal/SupabaseRealtimeClient.kt) — a websocket client used by `BingoRepositoryImpl` and `RemoteConfigRepositoryImpl` for live updates
 
-Credentials are build-time injected via `Secrets` — copy [`local.properties.example`](local.properties.example) to `local.properties` and [`iosApp/Configuration/Secrets.xcconfig.example`](iosApp/Configuration/Secrets.xcconfig.example) to `Secrets.xcconfig` before building. Server-side schema and logic live in [`supabase/migrations/*.sql`](supabase/migrations) (leaderboard/progress views, the bingo-completion trigger, etc.) and [`supabase/functions/moderate-tile-photo/`](supabase/functions/moderate-tile-photo) (an edge function for moderating uploaded tile photos).
+Credentials are build-time injected via `Secrets` — copy [`local.properties.example`](local.properties.example) to `local.properties` and [`iosApp/Configuration/Secrets.xcconfig.example`](iosApp/Configuration/Secrets.xcconfig.example) to `Secrets.xcconfig` before building. Server-side schema and logic live in [`supabase/migrations/*.sql`](supabase/migrations) (leaderboard/progress views, the bingo-completion trigger, the global `app_config` row, the per-user `user_app_config` table, etc.) and [`supabase/functions/moderate-tile-photo/`](supabase/functions/moderate-tile-photo) (an edge function for moderating uploaded tile photos).
+
+### Subscriptions & Entitlements (RevenueCat)
+
+[`EntitlementRepository`](shared/src/commonMain/kotlin/com/otg/bingo/subscription/EntitlementRepository.kt) / [`RevenueCatEntitlementRepository`](shared/src/commonMain/kotlin/com/otg/bingo/subscription/RevenueCatEntitlementRepository.kt) wraps the RevenueCat KMP SDK (`Purchases`) to expose `subscriptionStatus`, `getOfferings()`, `purchase()`, and `restorePurchases()`. `isAdFree` is a 3-way `combine()` of the RevenueCat entitlement, an in-memory `setLocalAdFreeOverride` (session-only, e.g. a "restore purchases" UX moment), and `UserConfigRepository`'s per-user `ads_disabled` flag — so ad-free status can come from a real purchase, a local override, or a manually-flipped Supabase row. [`SubscriptionViewModel`](composeApp/src/commonMain/kotlin/com/otg/bingo/subscription/SubscriptionViewModel.kt) / [`SubscriptionScreen`](composeApp/src/commonMain/kotlin/com/otg/bingo/subscription/SubscriptionScreen.kt) drive the paywall UI, reached via Settings (`onManageSubscription` in `AppScaffold.kt`).
+
+### Ads (AppLovin MAX)
+
+Ads are gated behind [`AdConfig`](shared/src/commonMain/kotlin/com/otg/bingo/model/AdConfig.kt), a platform-agnostic projection of the ad-related columns on `AppConfig` (`ads_enabled`, `banner_ads_enabled`, `mrec_ads_enabled`, `mrec_screens`, and per-platform ad unit IDs), kept warm as a Koin `StateFlow` in `AppModule.kt`. Every field defaults to "off"/empty, so a failed fetch or an unconfigured `app_config` row is a safe no-op.
+
+- [`ads/AdProvider.kt`](composeApp/src/commonMain/kotlin/com/otg/bingo/ads/AdProvider.kt) — `AdProvider` interface + `expect class AppLovinAdProvider` (actuals in `androidMain`/`iosMain`) initializes the AppLovin MAX SDK (Maven on Android, CocoaPods `AppLovinSDK` on iOS) from `Secrets.appLovinSdkKey`, which itself defaults to `""` — ads are non-critical, so a missing key no-ops instead of crashing like other secrets do
+- [`ads/AdViews.kt`](composeApp/src/commonMain/kotlin/com/otg/bingo/ads/AdViews.kt) — `expect fun AdBannerView`/`AdMrecView`, wrapping native `MaxAdView` (Android) / `MAAdView` (iOS) with impression/click logging via `AnalyticsLogger`
+- [`ads/AdSlots.kt`](composeApp/src/commonMain/kotlin/com/otg/bingo/ads/AdSlots.kt) — `AdBannerSlot`/`AdMrecSlot` composables that gate on `EntitlementRepository.isAdFree` and `AdConfig` before rendering anything; placed as a persistent bottom banner in `AppScaffold.kt`, and as MREC slots in `MyCardsScreen` (owner view only) and `LeaderboardScreen`
+
+Until an AppLovin account/SDK key and real ad unit IDs are configured (locally and in the `app_config` Supabase row), this entire feature stays dormant by design.
+
+### Analytics & Crash Reporting (Firebase)
+
+[`AnalyticsLogger`](shared/src/commonMain/kotlin/com/otg/bingo/analytics/AnalyticsLogger.kt) / [`CrashReporter`](shared/src/commonMain/kotlin/com/otg/bingo/analytics/CrashReporter.kt) are thin interfaces over Firebase Analytics and Crashlytics, implemented via the [GitLive Firebase KMP SDK](https://github.com/GitLiveApp/firebase-kotlin-sdk) (`FirebaseAnalyticsLogger`/`FirebaseCrashReporter`). `Firebase.initialize(platformContext)` runs once from `initKoin()`.
 
 ## Proposed Improvements
 

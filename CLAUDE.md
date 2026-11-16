@@ -4,6 +4,8 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 
 For product context (what the app does, use cases) and a fuller technical overview (View/Repo/DI/KMP/Navigation/Supabase, plus known TODOs), read [README.md](./README.md) first. This file covers the operational specifics Claude Code needs day to day: build/test/lint commands and implementation details not spelled out in the README.
 
+**Keeping README.md in sync:** Whenever a change in this session touches something README.md describes — DI, a repository, a Supabase table/column, a new feature area (e.g. ads, subscriptions, analytics), navigation, or anything else under its Technical Overview — check whether that section is still accurate and update it as part of the same piece of work, not as an afterthought. Don't wait to be asked.
+
 ## Build Commands
 
 **Android:**
@@ -36,7 +38,7 @@ This is a **Kotlin Multiplatform** project with two Gradle modules — `shared/`
 
 ### Dependency Injection
 
-Manual DI — no Hilt/Koin. `AppComponent` (interface) declares all singletons; `AppComponentImpl` creates them as `lazy val`s. The component is passed into the `App()` composable and propagated via `LocalAppComponent` (a `CompositionLocal`). ViewModels and screens access dependencies via `LocalAppComponent.current`.
+[Koin](https://insert-koin.io/). `di/AppModule.kt` declares every singleton — repositories, `EntitlementRepository`, `AdProvider`, ViewModels, etc. — in one `module { }`. `initKoin()` starts Koin and eagerly resolves a few dependencies that need to be warm at launch (`AuthRepository`, `EntitlementRepository`, `AdProvider`, the `AdConfig` `StateFlow`). Composables and ViewModels pull dependencies with `koinInject<X>()`, not a `CompositionLocal`.
 
 ### Navigation
 
@@ -44,7 +46,7 @@ No Jetpack Navigation. Screen state is tracked with `mutableStateOf<Screen>` in 
 
 ### ViewModels
 
-Plain Kotlin classes (not AndroidX `ViewModel`). Created as lazy singletons in `AppComponentImpl` and injected via `LocalAppComponent`. They use Kotlin coroutines and `Flow` for async state.
+Plain Kotlin classes (not AndroidX `ViewModel`). Created as Koin singletons in `AppModule.kt` and injected via `koinInject()`. They use Kotlin coroutines and `Flow` for async state.
 
 ### Networking & Backend
 
@@ -70,6 +72,7 @@ Two OAuth flows are supported: Google and Facebook.
 | My saved cards | `MyCardsScreen` / `MyCardsViewModel` |
 | Leaderboard | `LeaderboardScreen` / `LeaderboardViewModel` |
 | Settings / sign out | `SettingsScreen` / `SettingsViewModel` |
+| Subscription paywall | `SubscriptionScreen` / `SubscriptionViewModel` |
 
 `ViewCardMode` controls the behavior of `ViewCardDialog`: `Create(gameThemeId)`, `ViewOwn(cardId)`, `ViewOther(cardId)`.
 
