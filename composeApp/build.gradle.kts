@@ -10,6 +10,7 @@ plugins {
     alias(libs.plugins.googleServices)
     alias(libs.plugins.kotlinCocoapods)
     alias(libs.plugins.firebaseCrashlyticsPlugin)
+    alias(libs.plugins.paparazzi)
 }
 
 compose.resources {
@@ -86,6 +87,7 @@ kotlin {
         commonMain.dependencies {
             implementation(projects.shared)
             implementation(compose.components.resources)
+            implementation(compose.components.uiToolingPreview)
             implementation(libs.coil.compose)
             implementation(libs.coil.network)
             implementation(compose.foundation)
@@ -101,6 +103,12 @@ kotlin {
 
         commonTest.dependencies {
             implementation(libs.kotlin.test)
+        }
+
+        val androidUnitTest by getting {
+            dependencies {
+                implementation(libs.junit)
+            }
         }
     }
 }
@@ -141,6 +149,62 @@ val fixSyntheticPodfileDeploymentTarget by tasks.registering {
 
 tasks.matching { it.name == "podInstallSyntheticIos" }.configureEach {
     dependsOn(fixSyntheticPodfileDeploymentTarget)
+}
+
+// Centralized preview review (plan Phase 2): copies every Paparazzi golden snapshot PNG into one
+// flat directory and generates a static HTML contact sheet grouped by test class (one per
+// *Preview.kt source file), so every composable's light/dark states can be scanned in one page
+// instead of bouncing between files in Android Studio. Paparazzi snapshot filenames are
+// `<package>_<TestClassName>_<testMethodName>.png` — splitting on "_" groups by feature area.
+val generatePreviewContactSheet by tasks.registering {
+    dependsOn("recordPaparazziDebug")
+    val snapshotsDir = layout.projectDirectory.dir("src/androidUnitTest/snapshots/images")
+    val outputDir = layout.buildDirectory.dir("preview-contact-sheet")
+    inputs.dir(snapshotsDir)
+    outputs.dir(outputDir)
+    doLast {
+        val sourceDir = snapshotsDir.asFile
+        val destRoot = outputDir.get().asFile
+        val destImages = File(destRoot, "images")
+        destImages.mkdirs()
+
+        val pngs = sourceDir.listFiles { f -> f.extension == "png" }?.sortedBy { it.name } ?: emptyList()
+        // Snapshot filenames are "<package>_<TestClassName>_<testMethodName>.png" — the middle
+        // segment (test class == one *Preview.kt source file) is the grouping key.
+        val byClassName = sortedMapOf<String, MutableList<Pair<String, String>>>()
+        for (png in pngs) {
+            png.copyTo(File(destImages, png.name), overwrite = true)
+            val parts = png.nameWithoutExtension.split("_")
+            val className = if (parts.size > 1) parts[1] else "unknown"
+            val testName = if (parts.size > 2) parts[2] else png.nameWithoutExtension
+            byClassName.getOrPut(className) { mutableListOf() }.add(testName to png.name)
+        }
+
+        val html = StringBuilder()
+        html.append("<!doctype html><html><head><meta charset=\"utf-8\">")
+        html.append("<title>Preview contact sheet</title><style>")
+        html.append("body{font-family:-apple-system,sans-serif;background:#111;color:#eee;margin:0;padding:24px}")
+        html.append("h1{font-size:20px}h2{font-size:16px;border-bottom:1px solid #444;padding-bottom:4px;margin-top:40px}")
+        html.append(".grid{display:flex;flex-wrap:wrap;gap:16px;margin-top:12px}")
+        html.append("figure{margin:0;background:#1c1c1c;border-radius:8px;padding:8px}")
+        html.append("figure img{display:block;max-width:220px;max-height:320px;border-radius:4px}")
+        html.append("figcaption{font-size:12px;color:#aaa;margin-top:6px;text-align:center;word-break:break-word}")
+        html.append("</style></head><body>")
+        html.append("<h1>Preview contact sheet (").append(pngs.size).append(" snapshots)</h1>")
+        for ((className, classShots) in byClassName) {
+            html.append("<h2>").append(className).append("</h2><div class=\"grid\">")
+            for ((testName, fileName) in classShots.sortedBy { it.first }) {
+                html.append("<figure><img src=\"images/").append(fileName).append("\" loading=\"lazy\">")
+                html.append("<figcaption>").append(testName).append("</figcaption></figure>")
+            }
+            html.append("</div>")
+        }
+        html.append("</body></html>")
+
+        val indexFile = File(destRoot, "index.html")
+        indexFile.writeText(html.toString())
+        logger.lifecycle("Preview contact sheet: file://" + indexFile.absolutePath)
+    }
 }
 
 tasks.named("embedAndSignAppleFrameworkForXcode") {

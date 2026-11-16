@@ -6,6 +6,8 @@ kotlin-coroutines = "1.10.2"
 coil = "3.0.0-rc01"
 ktor = "3.0.3"
 ktlint = "12.2.0"
+paparazzi = "2.0.0-alpha05"
+junit = "4.13.2"
 kotlinxDatetime = "0.7.1"
 koin = "4.1.0"
 gitliveFirebase = "2.8.0"
@@ -13,7 +15,7 @@ revenuecatKmp = "4.1.0"
 applovinSdk = "13.3.1"
 
 #Android
-agp = "8.13.0"
+agp = "8.13.2"
 android-compileSdk = "36"
 android-minSdk = "24"
 android-targetSdk = "36"
@@ -57,6 +59,9 @@ applovin-sdk = { module = "com.applovin:applovin-sdk", version.ref = "applovinSd
 #iOS
 ktor-client-darwin = { module = "io.ktor:ktor-client-darwin", version.ref = "ktor" }
 
+#Test
+junit = { module = "junit:junit", version.ref = "junit" }
+
 [plugins]
 #Shared
 composeMultiplatform = { id = "org.jetbrains.compose", version.ref = "composeMultiplatform" }
@@ -64,6 +69,7 @@ composeCompiler = { id = "org.jetbrains.kotlin.plugin.compose", version.ref = "k
 kotlinMultiplatform = { id = "org.jetbrains.kotlin.multiplatform", version.ref = "kotlin" }
 kotlinSerialization = { id = "org.jetbrains.kotlin.plugin.serialization", version.ref = "kotlin" }
 ktlint = { id = "org.jlleitschuh.gradle.ktlint", version.ref = "ktlint" }
+paparazzi = { id = "app.cash.paparazzi", version.ref = "paparazzi" }
 
 #Android
 androidApplication = { id = "com.android.application", version.ref = "agp" }
