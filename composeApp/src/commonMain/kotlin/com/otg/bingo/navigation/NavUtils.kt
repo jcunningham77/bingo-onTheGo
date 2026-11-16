@@ -92,7 +92,7 @@ fun Avatar(
                 Modifier
                     .size(40.dp)
                     .clip(CircleShape)
-                    .border(width = 2.dp, color = MaterialTheme.colorScheme.primary, shape = CircleShape),
+                    .border(width = 1.dp, color = MaterialTheme.colorScheme.outline, shape = CircleShape),
             // A blank (not null) avatarUrl - e.g. from an OAuth provider that returns "" rather than
             // omitting the field for a user with no profile photo - would otherwise be treated as a
             // real URL, fail to load, and (since `error` wasn't set) render nothing instead of falling

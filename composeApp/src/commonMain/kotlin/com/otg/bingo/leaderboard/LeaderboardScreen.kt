@@ -10,7 +10,6 @@ import androidx.compose.animation.scaleIn
 import androidx.compose.animation.togetherWith
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
-import androidx.compose.foundation.isSystemInDarkTheme
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
@@ -46,8 +45,7 @@ import com.otg.bingo.ads.AdMrecSlot
 import com.otg.bingo.cards.ViewCardsDialog
 import com.otg.bingo.cards.ViewCardsMode
 import com.otg.bingo.model.LeaderboardUser
-import com.otg.bingo.theme.PositiveGreen40
-import com.otg.bingo.theme.PositiveGreen80
+import com.otg.bingo.theme.BingoTheme
 import com.otg.bingo.views.UiState
 import com.otg.bingo.views.toUIState
 import kotlinx.coroutines.delay
@@ -279,7 +277,7 @@ fun FloatingDeltaLabel(
             modifier
                 .offset { IntOffset(0, yOffset.value.roundToInt()) }
                 .alpha(alpha.value),
-        color = if (isSystemInDarkTheme()) PositiveGreen80 else PositiveGreen40,
+        color = BingoTheme.extendedColors.positive,
         style = MaterialTheme.typography.labelSmall,
         fontWeight = FontWeight.Bold,
     )

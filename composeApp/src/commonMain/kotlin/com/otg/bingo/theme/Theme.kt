@@ -7,6 +7,9 @@ import androidx.compose.material3.Shapes
 import androidx.compose.material3.darkColorScheme
 import androidx.compose.material3.lightColorScheme
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.CompositionLocalProvider
+import androidx.compose.runtime.compositionLocalOf
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.unit.dp
 
 private val LightColorScheme =
@@ -78,14 +81,34 @@ private val BingoShapes =
         extraLarge = RoundedCornerShape(32.dp),
     )
 
+/** Semantic colors Material3's [androidx.compose.material3.ColorScheme] has no slot for. */
+data class BingoExtendedColors(
+    val positive: Color,
+)
+
+private val LightExtendedColors = BingoExtendedColors(positive = PositiveGreen40)
+private val DarkExtendedColors = BingoExtendedColors(positive = PositiveGreen80)
+
+private val LocalBingoExtendedColors = compositionLocalOf { LightExtendedColors }
+
 @Composable
 fun BingoTheme(
     darkTheme: Boolean = isSystemInDarkTheme(),
     content: @Composable () -> Unit,
 ) {
-    MaterialTheme(
-        colorScheme = if (darkTheme) DarkColorScheme else LightColorScheme,
-        shapes = BingoShapes,
-        content = content,
-    )
+    CompositionLocalProvider(
+        LocalBingoExtendedColors provides if (darkTheme) DarkExtendedColors else LightExtendedColors,
+    ) {
+        MaterialTheme(
+            colorScheme = if (darkTheme) DarkColorScheme else LightColorScheme,
+            shapes = BingoShapes,
+            content = content,
+        )
+    }
+}
+
+/** Mirrors [MaterialTheme]'s own object-plus-function pattern for theme-scoped accessors. */
+object BingoTheme {
+    val extendedColors: BingoExtendedColors
+        @Composable get() = LocalBingoExtendedColors.current
 }
