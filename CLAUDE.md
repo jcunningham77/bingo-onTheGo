@@ -20,6 +20,13 @@ For product context (what the app does, use cases) and a fuller technical overvi
 ./gradlew :shared:testDebugUnitTest      # shared module tests only
 ```
 
+**Preview/screenshot review** (see README.md's "Previews & screenshot review" for the full convention):
+```shell
+./gradlew :composeApp:recordPaparazziDebug         # record goldens after adding/changing a @Preview
+./gradlew :composeApp:verifyPaparazziDebug         # fail if a widget's render changed unexpectedly
+./gradlew :composeApp:generatePreviewContactSheet  # build composeApp/build/preview-contact-sheet/index.html
+```
+
 **iOS:** Open `/iosApp` in Xcode and run, or use the Android Studio run configuration.
 
 **Lint:**
