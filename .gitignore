@@ -33,3 +33,7 @@ composeApp/composeApp.podspec
 
 .claude/worktrees/*
 .claude/settings.local.json
+
+# Android release signing keystore — never committed, only its base64 lives in GitHub secrets
+*.jks
+*.keystore
