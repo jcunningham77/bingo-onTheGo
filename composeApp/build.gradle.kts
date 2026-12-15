@@ -151,12 +151,29 @@ tasks.matching { it.name == "podInstallSyntheticIos" }.configureEach {
     dependsOn(fixSyntheticPodfileDeploymentTarget)
 }
 
+// testDebugUnitTest isn't inherently configuration-cache incompatible — it's Paparazzi's plugin
+// (PaparazziPlugin.setupPaparazzi) attaching a task action that captures AGP's TestVariant by
+// closure, which isn't serializable. That hook is unconditional once Paparazzi is applied, so a
+// plain run with this project's default org.gradle.configuration-cache=true fails outright with
+// a ConcurrentModificationException while trying to serialize it, not just a warning. Opt these
+// specific tasks out rather than disabling the cache project-wide.
+tasks
+    .matching { it.name in setOf("testDebugUnitTest", "recordPaparazziDebug", "verifyPaparazziDebug") }
+    .configureEach {
+        notCompatibleWithConfigurationCache(
+            "Paparazzi's plugin hook on this task captures AGP's TestVariant, which isn't configuration-cache serializable",
+        )
+    }
+
 // Centralized preview review (plan Phase 2): copies every Paparazzi golden snapshot PNG into one
 // flat directory and generates a static HTML contact sheet grouped by test class (one per
 // *Preview.kt source file), so every composable's light/dark states can be scanned in one page
 // instead of bouncing between files in Android Studio. Paparazzi snapshot filenames are
 // `<package>_<TestClassName>_<testMethodName>.png` — splitting on "_" groups by feature area.
 val generatePreviewContactSheet by tasks.registering {
+    notCompatibleWithConfigurationCache(
+        "Depends on recordPaparazziDebug, which isn't configuration-cache compatible",
+    )
     dependsOn("recordPaparazziDebug")
     val snapshotsDir = layout.projectDirectory.dir("src/androidUnitTest/snapshots/images")
     val outputDir = layout.buildDirectory.dir("preview-contact-sheet")
