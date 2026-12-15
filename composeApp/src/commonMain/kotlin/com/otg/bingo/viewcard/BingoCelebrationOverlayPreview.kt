@@ -41,12 +41,14 @@ internal fun BingoCelebrationOverlayLivePreview_Dark() {
 internal fun BingoCelebrationAnimationPreview_Light() {
     BingoTheme(darkTheme = false) {
         val color = MaterialTheme.colorScheme.primaryContainer
-        BingoCelebrationAnimationContent(
-            cellScales = List(9) { 1f },
-            cellColors = List(9) { color },
-            checkmarkScale = 1f,
-            bingoLetterScales = List(6) { 1f },
-        )
+        CelebrationCard {
+            BingoCelebrationAnimationContent(
+                cellScales = List(9) { 1f },
+                cellColors = List(9) { color },
+                checkmarkScale = 1f,
+                bingoLetterScales = List(6) { 1f },
+            )
+        }
     }
 }
 
@@ -55,12 +57,14 @@ internal fun BingoCelebrationAnimationPreview_Light() {
 internal fun BingoCelebrationAnimationPreview_Dark() {
     BingoTheme(darkTheme = true) {
         val color = MaterialTheme.colorScheme.primaryContainer
-        BingoCelebrationAnimationContent(
-            cellScales = List(9) { 1f },
-            cellColors = List(9) { color },
-            checkmarkScale = 1f,
-            bingoLetterScales = List(6) { 1f },
-        )
+        CelebrationCard {
+            BingoCelebrationAnimationContent(
+                cellScales = List(9) { 1f },
+                cellColors = List(9) { color },
+                checkmarkScale = 1f,
+                bingoLetterScales = List(6) { 1f },
+            )
+        }
     }
 }
 
@@ -69,12 +73,14 @@ internal fun BingoCelebrationAnimationPreview_Dark() {
 internal fun BingoCelebrationAnimationInProgressPreview_Light() {
     BingoTheme(darkTheme = false) {
         val color = MaterialTheme.colorScheme.primaryContainer
-        BingoCelebrationAnimationContent(
-            cellScales = List(9) { index -> if (index < 5) 1f else 0f },
-            cellColors = List(9) { color },
-            checkmarkScale = 0f,
-            bingoLetterScales = List(6) { 0f },
-        )
+        CelebrationCard {
+            BingoCelebrationAnimationContent(
+                cellScales = List(9) { index -> if (index < 5) 1f else 0f },
+                cellColors = List(9) { color },
+                checkmarkScale = 0f,
+                bingoLetterScales = List(6) { 0f },
+            )
+        }
     }
 }
 
@@ -83,12 +89,14 @@ internal fun BingoCelebrationAnimationInProgressPreview_Light() {
 internal fun BingoCelebrationAnimationInProgressPreview_Dark() {
     BingoTheme(darkTheme = true) {
         val color = MaterialTheme.colorScheme.primaryContainer
-        BingoCelebrationAnimationContent(
-            cellScales = List(9) { index -> if (index < 5) 1f else 0f },
-            cellColors = List(9) { color },
-            checkmarkScale = 0f,
-            bingoLetterScales = List(6) { 0f },
-        )
+        CelebrationCard {
+            BingoCelebrationAnimationContent(
+                cellScales = List(9) { index -> if (index < 5) 1f else 0f },
+                cellColors = List(9) { color },
+                checkmarkScale = 0f,
+                bingoLetterScales = List(6) { 0f },
+            )
+        }
     }
 }
 
@@ -100,10 +108,12 @@ internal fun BingoCelebrationAnimationInProgressPreview_Dark() {
 @Composable
 internal fun BingoCelebrationPromptPreview_Light() {
     BingoTheme(darkTheme = false) {
-        BingoCelebrationPromptContent(
-            onNavigateToLeaderboard = {},
-            onDismiss = {},
-        )
+        CelebrationCard {
+            BingoCelebrationPromptContent(
+                onNavigateToLeaderboard = {},
+                onDismiss = {},
+            )
+        }
     }
 }
 
@@ -111,10 +121,12 @@ internal fun BingoCelebrationPromptPreview_Light() {
 @Composable
 internal fun BingoCelebrationPromptPreview_Dark() {
     BingoTheme(darkTheme = true) {
-        BingoCelebrationPromptContent(
-            onNavigateToLeaderboard = {},
-            onDismiss = {},
-        )
+        CelebrationCard {
+            BingoCelebrationPromptContent(
+                onNavigateToLeaderboard = {},
+                onDismiss = {},
+            )
+        }
     }
 }
 

@@ -135,16 +135,13 @@ fun BingoCelebrationOverlay(
         showPrompt = true
     }
 
-    Box(
+    CelebrationCard(
         modifier =
-            modifier
-                .graphicsLayer {
-                    scaleX = overlayScale.value
-                    scaleY = overlayScale.value
-                    alpha = overlayAlpha.value
-                }.clip(MaterialTheme.shapes.large)
-                .background(MaterialTheme.colorScheme.surface.copy(alpha = 0.97f)),
-        contentAlignment = Alignment.Center,
+            modifier.graphicsLayer {
+                scaleX = overlayScale.value
+                scaleY = overlayScale.value
+                alpha = overlayAlpha.value
+            },
     ) {
         AnimatedContent(
             targetState = showPrompt,
@@ -165,6 +162,23 @@ fun BingoCelebrationOverlay(
                 )
             }
         }
+    }
+}
+
+// Both *Content composables below assume this card background — previews must wrap in it too.
+@Composable
+internal fun CelebrationCard(
+    modifier: Modifier = Modifier,
+    content: @Composable () -> Unit,
+) {
+    Box(
+        modifier =
+            modifier
+                .clip(MaterialTheme.shapes.large)
+                .background(MaterialTheme.colorScheme.surface.copy(alpha = 0.97f)),
+        contentAlignment = Alignment.Center,
+    ) {
+        content()
     }
 }
 
