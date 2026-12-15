@@ -53,9 +53,7 @@ fun EmailSignInButton(
     modifier: Modifier = Modifier,
     onClick: () -> Unit = {},
 ) {
-    // Unlike the Google/Apple/Facebook buttons above, this one has no external branding
-    // guideline to follow, so it uses the app's default button shape like every other
-    // button in the app instead of a bespoke corner radius.
+    // Unlike the buttons above, no external branding spec applies — use the app's default shape.
     Button(
         onClick = onClick,
         modifier = modifier,
