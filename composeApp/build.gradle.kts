@@ -11,6 +11,7 @@ plugins {
     alias(libs.plugins.kotlinCocoapods)
     alias(libs.plugins.firebaseCrashlyticsPlugin)
     alias(libs.plugins.paparazzi)
+    alias(libs.plugins.kotlinSerialization)
 }
 
 compose.resources {
@@ -99,6 +100,8 @@ kotlin {
             implementation(libs.koin.core)
             implementation(libs.koin.compose)
             implementation(libs.gitlive.firebase.app)
+            implementation(libs.jetbrains.navigation3.ui)
+            implementation(libs.kotlinx.serialization.core)
         }
 
         commonTest.dependencies {

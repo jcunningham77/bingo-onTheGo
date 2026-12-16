@@ -54,7 +54,7 @@ This is a **Kotlin Multiplatform** project with two Gradle modules — `shared/`
 
 ### Navigation
 
-No Jetpack Navigation. Screen state is tracked with `mutableStateOf<Screen>` in `AppScaffold`. The `Screen` sealed class has three variants: `CreateCard`, `MyCards`, `Leaderboard`. Overlay flows (Settings, ViewCard dialog) are managed with additional `mutableStateOf` flags in `AppScaffold`.
+Navigation 3, via the Compose Multiplatform artifact (`org.jetbrains.androidx.navigation3:navigation3-ui`), not Android-only Jetpack Navigation. Routes are `@Serializable` `NavKey` sealed interfaces in `nav/Route.kt`; the tabs are `MainRoute.CreateCard`/`MyCards`/`Leaderboard`. `AppScaffoldViewModel.backStack` (a `mutableStateListOf<MainRoute>`) is rendered by `NavDisplay` in `AppScaffold`, and tab clicks go through `selectTab()`, which replaces the stack and logs `screen_view`. Overlay flows (Settings, subscription paywall, ViewCard dialog) are still `mutableStateOf` flags on `AppScaffoldViewModel`, not routes. When adding a route, mark it `@Serializable` (iOS has no reflection-based serialization).
 
 ### ViewModels
 

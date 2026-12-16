@@ -21,12 +21,14 @@ import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
+import androidx.navigation3.runtime.entryProvider
+import androidx.navigation3.ui.NavDisplay
 import com.otg.bingo.ads.AdBannerSlot
 import com.otg.bingo.auth.SettingsScreen
 import com.otg.bingo.cards.MyCardsScreen
 import com.otg.bingo.createcard.gamethemes.GameThemeScreen
 import com.otg.bingo.leaderboard.LeaderboardScreen
-import com.otg.bingo.nav.Screen
+import com.otg.bingo.nav.MainRoute
 import com.otg.bingo.navigation.BrandingTopBarWithAvatar
 import com.otg.bingo.navigation.NavigateToSignIn
 import com.otg.bingo.subscription.SubscriptionScreen
@@ -38,7 +40,7 @@ import org.koin.compose.koinInject
 @Composable
 fun AppScaffold(viewModel: AppScaffoldViewModel = koinInject()) {
     val currentUserProfile by viewModel.userProfile().collectAsState(null)
-    var currentScreen by viewModel::currentScreen
+    val currentTab = viewModel.currentTab
     var activeDialogMode by viewModel::activeDialogMode
     var profileAvatarClicked by viewModel::profileAvatarClicked
     var signedOut by viewModel::signedOut
@@ -72,8 +74,8 @@ fun AppScaffold(viewModel: AppScaffoldViewModel = koinInject()) {
                             style = MaterialTheme.typography.bodySmall,
                         )
                     },
-                    selected = currentScreen is Screen.CreateCard,
-                    onClick = { currentScreen = Screen.CreateCard },
+                    selected = currentTab == MainRoute.CreateCard,
+                    onClick = { viewModel.selectTab(MainRoute.CreateCard) },
                 )
                 NavigationBarItem(
                     icon = { Icon(Icons.Default.ViewList, null) },
@@ -83,8 +85,8 @@ fun AppScaffold(viewModel: AppScaffoldViewModel = koinInject()) {
                             style = MaterialTheme.typography.bodySmall,
                         )
                     },
-                    selected = currentScreen is Screen.MyCards,
-                    onClick = { currentScreen = Screen.MyCards },
+                    selected = currentTab == MainRoute.MyCards,
+                    onClick = { viewModel.selectTab(MainRoute.MyCards) },
                 )
                 NavigationBarItem(
                     icon = { Icon(Icons.Default.EmojiEvents, null) },
@@ -94,8 +96,8 @@ fun AppScaffold(viewModel: AppScaffoldViewModel = koinInject()) {
                             style = MaterialTheme.typography.bodySmall,
                         )
                     },
-                    selected = currentScreen is Screen.Leaderboard,
-                    onClick = { currentScreen = Screen.Leaderboard },
+                    selected = currentTab == MainRoute.Leaderboard,
+                    onClick = { viewModel.selectTab(MainRoute.Leaderboard) },
                 )
             }
         },
@@ -104,7 +106,7 @@ fun AppScaffold(viewModel: AppScaffoldViewModel = koinInject()) {
         },
     ) { paddingValues ->
         // FIXME top padding seems too large on Android 14
-        loggi("Composing AppScaffold Box, currentScreen = $currentScreen")
+        loggi("Composing AppScaffold Box, currentTab = $currentTab")
         Column(
             modifier =
                 Modifier
@@ -112,18 +114,24 @@ fun AppScaffold(viewModel: AppScaffoldViewModel = koinInject()) {
                     .padding(paddingValues),
         ) {
             Box(modifier = Modifier.weight(1f)) {
-                when (currentScreen) {
-                    Screen.CreateCard ->
-                        GameThemeScreen(
-                            onGameThemeSelected = { theme -> activeDialogMode = ViewCardMode.Create(theme) },
-                        )
-
-                    Screen.MyCards ->
-                        MyCardsScreen(
-                            onNavigateToLeaderboard = { currentScreen = Screen.Leaderboard },
-                        )
-                    Screen.Leaderboard -> LeaderboardScreen()
-                }
+                NavDisplay(
+                    backStack = viewModel.backStack,
+                    onBack = { if (viewModel.backStack.size > 1) viewModel.backStack.removeLastOrNull() },
+                    entryProvider =
+                        entryProvider<MainRoute> {
+                            entry<MainRoute.CreateCard> {
+                                GameThemeScreen(
+                                    onGameThemeSelected = { theme -> activeDialogMode = ViewCardMode.Create(theme) },
+                                )
+                            }
+                            entry<MainRoute.MyCards> {
+                                MyCardsScreen(
+                                    onNavigateToLeaderboard = { viewModel.selectTab(MainRoute.Leaderboard) },
+                                )
+                            }
+                            entry<MainRoute.Leaderboard> { LeaderboardScreen() }
+                        },
+                )
             }
             AdBannerSlot(modifier = Modifier.fillMaxWidth())
         }

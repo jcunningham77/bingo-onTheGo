@@ -13,6 +13,8 @@ koin = "4.1.0"
 gitliveFirebase = "2.8.0"
 revenuecatKmp = "4.1.0"
 applovinSdk = "13.3.1"
+navigation3Ui = "1.1.1"
+kotlinxSerializationCore = "1.9.0"
 
 #Android
 agp = "8.13.2"
@@ -47,6 +49,8 @@ gitlive-firebase-app = { module = "dev.gitlive:firebase-app", version.ref = "git
 gitlive-firebase-analytics = { module = "dev.gitlive:firebase-analytics", version.ref = "gitliveFirebase" }
 gitlive-firebase-crashlytics = { module = "dev.gitlive:firebase-crashlytics", version.ref = "gitliveFirebase" }
 revenuecat-kmp-core = { module = "com.revenuecat.purchases:purchases-kmp-core", version.ref = "revenuecatKmp" }
+jetbrains-navigation3-ui = { module = "org.jetbrains.androidx.navigation3:navigation3-ui", version.ref = "navigation3Ui" }
+kotlinx-serialization-core = { module = "org.jetbrains.kotlinx:kotlinx-serialization-core", version.ref = "kotlinxSerializationCore" }
 
 #Android
 ktor-client-okhttp = { module = "io.ktor:ktor-client-okhttp", version.ref = "ktor" }

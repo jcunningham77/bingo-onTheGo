@@ -1,11 +1,12 @@
 package com.otg.bingo
 
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateListOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
 import com.otg.bingo.analytics.AnalyticsLogger
 import com.otg.bingo.model.UserProfile
-import com.otg.bingo.nav.Screen
+import com.otg.bingo.nav.MainRoute
 import com.otg.bingo.repository.AuthRepository
 import com.otg.bingo.viewcard.ViewCardMode
 import kotlinx.coroutines.flow.Flow
@@ -22,13 +23,18 @@ class AppScaffoldViewModel(
 ) {
     fun userProfile(): Flow<UserProfile?> = authRepository.currentUser()
 
-    private var _currentScreen: Screen by mutableStateOf(Screen.CreateCard)
-    var currentScreen: Screen
-        get() = _currentScreen
-        set(value) {
-            _currentScreen = value
-            analyticsLogger.logEvent("screen_view", mapOf("screen_name" to value::class.simpleName.orEmpty()))
-        }
+    val backStack = mutableStateListOf<MainRoute>(MainRoute.CreateCard)
+
+    val currentTab: MainRoute
+        get() = backStack.last()
+
+    // Tabs replace the stack rather than push, so switching tabs never builds back history.
+    fun selectTab(tab: MainRoute) {
+        backStack.clear()
+        backStack.add(tab)
+        analyticsLogger.logEvent("screen_view", mapOf("screen_name" to tab::class.simpleName.orEmpty()))
+    }
+
     var activeDialogMode: ViewCardMode? by mutableStateOf(null)
     var profileAvatarClicked: Int? by mutableStateOf(null)
     var signedOut: Boolean by mutableStateOf(false)
