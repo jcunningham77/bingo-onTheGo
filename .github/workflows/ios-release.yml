@@ -129,9 +129,11 @@ jobs:
             CODE_SIGN_IDENTITY="Apple Distribution" \
             archive
 
-      - name: Set team ID in ExportOptions.plist
+      - name: Set team ID and provisioning profile in ExportOptions.plist
         run: |
+          PP_UUID=$(security cms -D -i $RUNNER_TEMP/build_pp.mobileprovision | plutil -extract UUID raw -)
           /usr/libexec/PlistBuddy -c "Set :teamID ${{ secrets.DEVELOPMENT_TEAM }}" iosApp/ExportOptions.plist
+          /usr/libexec/PlistBuddy -c "Set :provisioningProfiles:com.otg.bingo.ios.OnTheGoBingo $PP_UUID" iosApp/ExportOptions.plist
 
       - name: Export IPA
         run: |
