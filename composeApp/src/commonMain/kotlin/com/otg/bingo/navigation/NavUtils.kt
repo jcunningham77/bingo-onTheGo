@@ -45,9 +45,6 @@ expect fun SystemBackHandler(
     onBack: () -> Unit,
 )
 
-@Composable
-expect fun NavigateToSignIn()
-
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun BrandingTopBar(navigationIcon: @Composable (() -> Unit) = {}) {

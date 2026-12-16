@@ -30,7 +30,6 @@ import com.otg.bingo.createcard.gamethemes.GameThemeScreen
 import com.otg.bingo.leaderboard.LeaderboardScreen
 import com.otg.bingo.nav.MainRoute
 import com.otg.bingo.navigation.BrandingTopBarWithAvatar
-import com.otg.bingo.navigation.NavigateToSignIn
 import com.otg.bingo.subscription.SubscriptionScreen
 import com.otg.bingo.util.loggi
 import com.otg.bingo.viewcard.ViewCardDialog
@@ -38,12 +37,18 @@ import com.otg.bingo.viewcard.ViewCardMode
 import org.koin.compose.koinInject
 
 @Composable
-fun AppScaffold(viewModel: AppScaffoldViewModel = koinInject()) {
+fun AppScaffold(
+    onSignedOut: () -> Unit,
+    viewModel: AppScaffoldViewModel = koinInject(),
+) {
     val currentUserProfile by viewModel.userProfile().collectAsState(null)
     val currentTab = viewModel.currentTab
     var activeDialogMode by viewModel::activeDialogMode
     var profileAvatarClicked by viewModel::profileAvatarClicked
-    var signedOut by viewModel::signedOut
+    val signOut = {
+        viewModel.resetSession()
+        onSignedOut()
+    }
 
     // AppScaffold is only ever shown once a user is signed in, so a transition from a
     // non-null to a null profile means the session ended out from under us (e.g. a 401
@@ -54,12 +59,8 @@ fun AppScaffold(viewModel: AppScaffoldViewModel = koinInject()) {
         if (currentUserProfile != null) {
             hasSeenSignedInUser = true
         } else if (hasSeenSignedInUser) {
-            signedOut = true
+            signOut()
         }
-    }
-    if (signedOut) {
-        NavigateToSignIn()
-        return
     }
 
     Scaffold(
@@ -140,7 +141,7 @@ fun AppScaffold(viewModel: AppScaffoldViewModel = koinInject()) {
     if (profileAvatarClicked != null) {
         SettingsScreen(
             onClose = { profileAvatarClicked = null },
-            onSignedOut = { signedOut = true },
+            onSignedOut = signOut,
             onManageSubscription = { viewModel.showSubscriptionScreen = true },
         )
     }

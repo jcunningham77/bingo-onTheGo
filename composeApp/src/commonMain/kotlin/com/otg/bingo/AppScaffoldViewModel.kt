@@ -37,7 +37,16 @@ class AppScaffoldViewModel(
 
     var activeDialogMode: ViewCardMode? by mutableStateOf(null)
     var profileAvatarClicked: Int? by mutableStateOf(null)
-    var signedOut: Boolean by mutableStateOf(false)
     var hasSeenSignedInUser: Boolean by mutableStateOf(false)
     var showSubscriptionScreen: Boolean by mutableStateOf(false)
+
+    // This is an app-lifetime singleton, so per-session state must be cleared explicitly on sign-out.
+    fun resetSession() {
+        activeDialogMode = null
+        profileAvatarClicked = null
+        hasSeenSignedInUser = false
+        showSubscriptionScreen = false
+        backStack.clear()
+        backStack.add(MainRoute.CreateCard)
+    }
 }

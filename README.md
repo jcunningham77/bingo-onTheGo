@@ -73,7 +73,8 @@ Platform differences are isolated behind `expect`/`actual` declarations:
 - [`Platform`](shared/src/commonMain/kotlin/com/otg/bingo/Platform.kt) / `getPlatform()`
 - `SecureSettings` — Android Keystore vs. iOS Keychain
 - `HttpClientFactory` — OkHttp vs. Darwin engine, with Android forcing HTTP/1.1 to work around a Supabase Storage upload bug
-- `SystemBackHandler` / `NavigateToSignIn` (see [`navigation/NavUtils.kt`](composeApp/src/commonMain/kotlin/com/otg/bingo/navigation/NavUtils.kt)) — `SystemBackHandler` is a real Android `BackHandler` on Android but a no-op on iOS (see Proposed Improvements)
+- `SystemBackHandler` (see [`navigation/NavUtils.kt`](composeApp/src/commonMain/kotlin/com/otg/bingo/navigation/NavUtils.kt)) — a real Android `BackHandler` on Android but a no-op on iOS (see Proposed Improvements)
+- Sign-in provider buttons — the shared `App()` root takes them as a parameter, because starting each provider needs a platform SDK: Google One Tap and the Facebook browser flow in `MainActivity` on Android, and Apple and Facebook via Swift handlers on iOS
 - `MediaPicker`
 - `CardIcon.toPainter()`
 - `defaultAvatarPainter()`
@@ -96,7 +97,12 @@ Each targets `androidTarget()` plus `iosArm64()`/`iosSimulatorArm64()` (no Intel
 
 ### Navigation
 
-Navigation uses [Navigation 3](https://kotlinlang.org/docs/multiplatform/compose-navigation-3.html), via the Compose Multiplatform artifact `org.jetbrains.androidx.navigation3:navigation3-ui`, so the same code runs on Android and iOS. Routes live in [`nav/Route.kt`](composeApp/src/commonMain/kotlin/com/otg/bingo/nav/Route.kt) as `@Serializable` sealed interfaces implementing `NavKey`. `MainRoute` holds the three bottom-nav tabs (`CreateCard`, `MyCards`, `Leaderboard`), and a sibling `AuthRoute` group is planned for the sign-in flow. The back stack is a plain `mutableStateListOf<MainRoute>` on `AppScaffoldViewModel`, rendered by a `NavDisplay` in [`AppScaffold.kt`](composeApp/src/commonMain/kotlin/com/otg/bingo/AppScaffold.kt). Switching tabs replaces the stack rather than pushing, so tab switches don't build back history. Settings, the subscription paywall, and the create/view card dialog aren't routes yet; they're overlay flows driven by their own state on `AppScaffoldViewModel` (`profileAvatarClicked`, `showSubscriptionScreen`, `activeDialogMode: ViewCardMode?`) that conditionally compose over the scaffold. Moving sign-in and those overlays onto the back stack are the next migration phases.
+Navigation uses [Navigation 3](https://kotlinlang.org/docs/multiplatform/compose-navigation-3.html), via the Compose Multiplatform artifact `org.jetbrains.androidx.navigation3:navigation3-ui`, so the same code runs on Android and iOS. Routes live in [`nav/Route.kt`](composeApp/src/commonMain/kotlin/com/otg/bingo/nav/Route.kt) as `@Serializable` sealed interfaces implementing `NavKey`. There are two levels of back stack:
+
+- **Root (auth vs. main).** [`SessionNavigator`](composeApp/src/commonMain/kotlin/com/otg/bingo/nav/SessionNavigator.kt) is a Koin singleton that owns the root stack, rendered by a `NavDisplay` in [`App.kt`](composeApp/src/commonMain/kotlin/com/otg/bingo/App.kt). It holds either the auth flow (`AuthRoute.SignIn`, plus `AuthRoute.EmailSignIn` pushed on top) or `MainGraph`, which hosts `AppScaffold`. It runs session restore and every sign-in attempt for both platforms. On success it replaces the stack with `MainGraph`; on failure or sign-out it replaces it with `AuthRoute.SignIn`. Each platform only bridges its SDK callbacks into it: `MainActivity` on Android, and the `MainViewController.kt` functions that Swift calls on iOS.
+- **Tabs.** `MainRoute` holds the three bottom-nav tabs (`CreateCard`, `MyCards`, `Leaderboard`) on a `mutableStateListOf<MainRoute>` in `AppScaffoldViewModel`, rendered by a nested `NavDisplay` in [`AppScaffold.kt`](composeApp/src/commonMain/kotlin/com/otg/bingo/AppScaffold.kt). Switching tabs replaces the stack rather than pushing, so tab switches don't build back history.
+
+Settings, the subscription paywall, and the create/view card dialog aren't routes yet; they're overlay flows driven by their own state on `AppScaffoldViewModel` (`profileAvatarClicked`, `showSubscriptionScreen`, `activeDialogMode: ViewCardMode?`) that conditionally compose over the scaffold. Moving those onto the back stack is the next migration phase. `AppScaffoldViewModel` is an app-lifetime singleton, so `resetSession()` clears its per-session state on sign-out.
 
 ### Supabase
 

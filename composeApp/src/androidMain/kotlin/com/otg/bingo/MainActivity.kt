@@ -5,37 +5,26 @@ import android.net.Uri
 import android.os.Bundle
 import android.os.Handler
 import android.os.Looper
-import android.widget.Toast
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
 import androidx.activity.result.contract.ActivityResultContracts
-import androidx.compose.foundation.layout.Box
-import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
-import androidx.compose.foundation.layout.padding
-import androidx.compose.material3.CircularProgressIndicator
-import androidx.compose.material3.Scaffold
-import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
 import androidx.core.splashscreen.SplashScreen.Companion.installSplashScreen
-import androidx.lifecycle.lifecycleScope
 import com.otg.bingo.analytics.CrashReporter
 import com.otg.bingo.auth.EmailSignInButton
-import com.otg.bingo.auth.EmailSignInScreen
 import com.otg.bingo.auth.FacebookOAuthAndroid
 import com.otg.bingo.auth.FacebookSignInButton
 import com.otg.bingo.auth.GoogleIdTokenAndroid
 import com.otg.bingo.auth.GoogleSignInButton
 import com.otg.bingo.auth.SignInButtonSpacer
-import com.otg.bingo.auth.SignInScreenLayout
-import com.otg.bingo.repository.AuthRepository
+import com.otg.bingo.nav.SessionNavigator
 import com.otg.bingo.repository.internal.OAuthData
 import com.otg.bingo.repository.internal.OauthProvider
 import com.otg.bingo.util.loggi
-import kotlinx.coroutines.launch
 import org.koin.core.component.KoinComponent
 import org.koin.core.component.inject
 
@@ -43,7 +32,7 @@ class MainActivity :
     ComponentActivity(),
     KoinComponent {
     private val webClientId: String = BuildConfig.GOOGLE_WEB_CLIENT_ID
-    private val authRepository: AuthRepository by inject()
+    private val sessionNavigator: SessionNavigator by inject()
     private val crashReporter: CrashReporter by inject()
 
     private val googleIdToken by lazy { GoogleIdTokenAndroid(this, webClientId) }
@@ -54,25 +43,7 @@ class MainActivity :
             val googleOAuthResult = googleIdToken.extractOauthAccountData(result.data)
             val idToken = googleOAuthResult.idToken ?: return@registerForActivityResult
             loggi(" onTapLauncher - received googleOAuthResult from sign in: $googleOAuthResult")
-            showLoading()
-            lifecycleScope.launch {
-                try {
-                    val authResult = authRepository.signIn(OAuthData(idToken, OauthProvider.GOOGLE))
-                    if (authResult.isSuccess) {
-                        setContent { App() }
-                    } else {
-                        Toast.makeText(
-                            this@MainActivity,
-                            "Error signing in: ${authResult.exceptionOrNull()?.message}",
-                            Toast.LENGTH_SHORT,
-                        )
-                        showSignInScreen()
-                    }
-                } catch (throwable: Throwable) {
-                    loggi(" error signing in w supabase: $throwable")
-                    crashReporter.recordException(throwable)
-                }
-            }
+            sessionNavigator.signIn(OAuthData(idToken, OauthProvider.GOOGLE))
         }
 
     override fun onCreate(savedInstanceState: Bundle?) {
@@ -88,13 +59,26 @@ class MainActivity :
         super.onCreate(savedInstanceState)
         actionBar?.hide()
 
-        lifecycleScope.launch {
-            if (authRepository.tryRestoreSession()) {
-                loggi(" tryRestoreSession worked, forwarding to app.kt")
-                setContent { App() }
-            } else {
-                showSignInScreen()
-            }
+        sessionNavigator.restoreSession()
+        setContent {
+            App(
+                signInButtons = { onEmailSignIn ->
+                    GoogleSignInButton(
+                        modifier = Modifier.height(48.dp).fillMaxWidth(.80f),
+                        onClick = ::beginGoogleSignIn,
+                    )
+                    SignInButtonSpacer()
+                    FacebookSignInButton(
+                        modifier = Modifier.height(48.dp).fillMaxWidth(.80f),
+                        onClick = ::beginFacebookSignIn,
+                    )
+                    SignInButtonSpacer()
+                    EmailSignInButton(
+                        modifier = Modifier.height(48.dp).fillMaxWidth(.80f),
+                        onClick = onEmailSignIn,
+                    )
+                },
+            )
         }
     }
 
@@ -106,103 +90,48 @@ class MainActivity :
         }
     }
 
+    private fun beginGoogleSignIn() {
+        try {
+            googleIdToken.beginSignIn(
+                launcher = oneTapLauncher,
+                onError = { error -> loggi(" google sign in error: $error") },
+            )
+        } catch (throwable: Throwable) {
+            loggi(" google beginSignIn threw: $throwable")
+            crashReporter.recordException(throwable)
+        }
+    }
+
+    private fun beginFacebookSignIn() {
+        try {
+            facebookOAuth.beginSignIn()
+        } catch (throwable: Throwable) {
+            loggi(" facebook beginSignIn threw: $throwable")
+            crashReporter.recordException(throwable)
+        }
+    }
+
     private fun handleOAuthCallback(uri: Uri) {
         loggi("handle handleOAuthCallback $uri")
-        val fragment =
-            uri.fragment ?: run {
-                loggi("OAuth callback missing fragment")
-                showSignInScreen()
-                return
-            }
         val params =
-            fragment
-                .split("&")
-                .mapNotNull {
+            uri.fragment
+                ?.split("&")
+                ?.mapNotNull {
                     val parts = it.split("=", limit = 2)
                     if (parts.size == 2) parts[0] to parts[1] else null
-                }.toMap()
+                }?.toMap()
+                .orEmpty()
 
         val accessToken =
             params["access_token"] ?: run {
                 loggi("OAuth callback missing access_token")
-                showSignInScreen()
+                sessionNavigator.onSignedOut()
                 return
             }
         val refreshToken = params["refresh_token"]
         val expiresIn = params["expires_in"]?.toLongOrNull() ?: 3600L
 
         loggi("OAuth callback received, exchanging tokens")
-        showLoading()
-        lifecycleScope.launch {
-            val result = authRepository.signInWithOAuthCallback(accessToken, refreshToken, expiresIn)
-            if (result.isSuccess) {
-                setContent { App() }
-            } else {
-                loggi("signInWithOAuthCallback failed: ${result.exceptionOrNull()}")
-                showSignInScreen()
-            }
-        }
-    }
-
-    private fun showLoading() {
-        setContent {
-            Scaffold(modifier = Modifier.fillMaxSize()) { paddingValues ->
-                Box(
-                    Modifier
-                        .fillMaxSize()
-                        .padding(paddingValues),
-                ) {
-                    CircularProgressIndicator(Modifier.align(Alignment.Center))
-                }
-            }
-        }
-    }
-
-    fun showSignInScreen() {
-        setContent {
-            SignInScreenLayout {
-                GoogleSignInButton(
-                    modifier = Modifier.height(48.dp).fillMaxWidth(.80f),
-                    onClick = {
-                        try {
-                            googleIdToken.beginSignIn(
-                                launcher = oneTapLauncher,
-                                onError = { error -> loggi(" google sign in error: $error") },
-                            )
-                        } catch (throwable: Throwable) {
-                            loggi(" google beginSignIn threw: $throwable")
-                            crashReporter.recordException(throwable)
-                        }
-                    },
-                )
-                SignInButtonSpacer()
-                FacebookSignInButton(
-                    modifier = Modifier.height(48.dp).fillMaxWidth(.80f),
-                    onClick = {
-                        try {
-                            facebookOAuth.beginSignIn()
-                        } catch (throwable: Throwable) {
-                            loggi(" facebook beginSignIn threw: $throwable")
-                            crashReporter.recordException(throwable)
-                        }
-                    },
-                )
-                SignInButtonSpacer()
-                EmailSignInButton(
-                    modifier = Modifier.height(48.dp).fillMaxWidth(.80f),
-                    onClick = { showEmailSignInScreen() },
-                )
-            }
-        }
-    }
-
-    private fun showEmailSignInScreen() {
-        setContent {
-            EmailSignInScreen(
-                onSuccess = { setContent { App() } },
-                onBack = { showSignInScreen() },
-                authRepository,
-            )
-        }
+        sessionNavigator.signInWithOAuthCallback(accessToken, refreshToken, expiresIn)
     }
 }

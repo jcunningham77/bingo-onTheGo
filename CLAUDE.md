@@ -70,10 +70,11 @@ Plain Kotlin classes (not AndroidX `ViewModel`). Created as Koin singletons in `
 ### Authentication
 
 Two OAuth flows are supported: Google and Facebook.
-- Android: `GoogleIdTokenAndroid` / `FacebookOAuthAndroid` handle platform UI and extract tokens, which are exchanged with Supabase via `AuthRepository.signIn()`.
-- iOS: equivalent flows via `iosMain` / `AppleSignInHandler.swift` / `FacebookSignInHandler.swift`.
-- Session restoration on launch is handled by `AuthRepository.tryRestoreSession()`.
-- Sign-out navigates back to the sign-in screen via the platform-specific `NavigateToSignIn()` composable expect/actual.
+- Android: `GoogleIdTokenAndroid` / `FacebookOAuthAndroid` handle platform UI and extract tokens, which `MainActivity` hands to `SessionNavigator`.
+- iOS: `AppleSignInHandler.swift` / `FacebookSignInHandler.swift` call the top-level functions in `MainViewController.kt` (`signInWithApple`, `signInWithFacebookOAuthCallback`, …), which forward to `SessionNavigator`. Keep those function names stable; Swift calls them.
+- Session restore on launch: each platform entry point calls `SessionNavigator.restoreSession()` (idempotent, so Activity recreation is safe), which wraps `AuthRepository.tryRestoreSession()`.
+- `SessionNavigator` (commonMain, Koin singleton) runs session restore and all sign-in attempts, and owns the root back stack (`AuthRoute.*` vs. `MainGraph`). Platform code only starts provider SDK flows and forwards results to it; don't call `AuthRepository.signIn` or swap screens from platform code.
+- Sign-out goes through `AppScaffold`'s `signOut`, which calls `AppScaffoldViewModel.resetSession()` and then `SessionNavigator.onSignedOut()`. Any new per-session state on that singleton must be cleared in `resetSession()`.
 
 ### Key Screens & Components
 
