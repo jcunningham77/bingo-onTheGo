@@ -40,23 +40,24 @@ kotlin {
             isStatic = true
         }
 
+        // GitLive ships its own Firebase cinterop bindings; generating ours too duplicates symbols in Release links.
         pod("FirebaseCore") {
             version =
                 libs.versions.firebase.core.cocoapods
                     .get()
-            extraOpts += listOf("-compiler-option", "-fmodules")
+            linkOnly = true
         }
         pod("FirebaseAnalytics") {
             version =
                 libs.versions.firebase.cocoapods
                     .get()
-            extraOpts += listOf("-compiler-option", "-fmodules")
+            linkOnly = true
         }
         pod("FirebaseCrashlytics") {
             version =
                 libs.versions.firebase.cocoapods
                     .get()
-            extraOpts += listOf("-compiler-option", "-fmodules")
+            linkOnly = true
         }
         pod("AppLovinSDK") {
             version =
