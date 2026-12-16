@@ -6,12 +6,16 @@
 	objectVersion = 77;
 	objects = {
 
+/* Begin PBXBuildFile section */
+		57423092BBC865B3723FCD44 /* Pods_OnTheGoBingo.framework in Frameworks */ = {isa = PBXBuildFile; fileRef = 09C95466221CD839A8B09939 /* Pods_OnTheGoBingo.framework */; };
+/* End PBXBuildFile section */
+
 /* Begin PBXFileReference section */
+		00EDAF31E0ED82344097BE6F /* Pods-OnTheGoBingo.release.xcconfig */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = text.xcconfig; name = "Pods-OnTheGoBingo.release.xcconfig"; path = "Target Support Files/Pods-OnTheGoBingo/Pods-OnTheGoBingo.release.xcconfig"; sourceTree = "<group>"; };
+		09C95466221CD839A8B09939 /* Pods_OnTheGoBingo.framework */ = {isa = PBXFileReference; explicitFileType = wrapper.framework; includeInIndex = 0; path = Pods_OnTheGoBingo.framework; sourceTree = BUILT_PRODUCTS_DIR; };
 		160CAC542EC2D04D0035A63E /* OnTheGoBingo.app */ = {isa = PBXFileReference; explicitFileType = wrapper.application; includeInIndex = 0; path = OnTheGoBingo.app; sourceTree = BUILT_PRODUCTS_DIR; };
-		16C78A602EE7BD7E001DEE3D /* ComposeApp.framework */ = {isa = PBXFileReference; lastKnownFileType = wrapper.framework; name = ComposeApp.framework; path = ../../composeApp/build/bin/iosSimulatorArm64/debugFramework/ComposeApp.framework; sourceTree = "<group>"; };
-		16CA70892EC4104B0044D4F4 /* ComposeApp-device.framework */ = {isa = PBXFileReference; lastKnownFileType = wrapper.framework; name = "ComposeApp-device.framework"; path = ../../composeApp/build/bin/iosArm64/releaseFramework/ComposeApp.framework; sourceTree = "<group>"; };
-		16CA708B2EC413780044D4F4 /* ComposeApp-simulator.framework */ = {isa = PBXFileReference; lastKnownFileType = wrapper.framework; name = "ComposeApp-simulator.framework"; path = ../../composeApp/build/bin/iosSimulatorArm64/debugFramework/ComposeApp.framework; sourceTree = "<group>"; };
 		16CF00012EC2D04D0035A63E /* Config.xcconfig */ = {isa = PBXFileReference; lastKnownFileType = text.xcconfig; name = Config.xcconfig; path = ../Configuration/Config.xcconfig; sourceTree = SOURCE_ROOT; };
+		4BEAC6D9E39C10E08A0E806F /* Pods-OnTheGoBingo.debug.xcconfig */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = text.xcconfig; name = "Pods-OnTheGoBingo.debug.xcconfig"; path = "Target Support Files/Pods-OnTheGoBingo/Pods-OnTheGoBingo.debug.xcconfig"; sourceTree = "<group>"; };
 /* End PBXFileReference section */
 
 /* Begin PBXFileSystemSynchronizedBuildFileExceptionSet section */
@@ -40,6 +44,7 @@
 			isa = PBXFrameworksBuildPhase;
 			buildActionMask = 2147483647;
 			files = (
+				57423092BBC865B3723FCD44 /* Pods_OnTheGoBingo.framework in Frameworks */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
@@ -50,10 +55,10 @@
 			isa = PBXGroup;
 			children = (
 				16CF00012EC2D04D0035A63E /* Config.xcconfig */,
-				16C78A602EE7BD7E001DEE3D /* ComposeApp.framework */,
 				160CAC562EC2D04D0035A63E /* OnTheGoBingo */,
 				16CA70882EC4104B0044D4F4 /* Frameworks */,
 				160CAC552EC2D04D0035A63E /* Products */,
+				CFC8A8668477C8084DE5412E /* Pods */,
 			);
 			sourceTree = "<group>";
 		};
@@ -68,10 +73,19 @@
 		16CA70882EC4104B0044D4F4 /* Frameworks */ = {
 			isa = PBXGroup;
 			children = (
-				16CA708B2EC413780044D4F4 /* ComposeApp-simulator.framework */,
-				16CA70892EC4104B0044D4F4 /* ComposeApp-device.framework */,
+				09C95466221CD839A8B09939 /* Pods_OnTheGoBingo.framework */,
 			);
 			name = Frameworks;
+			sourceTree = "<group>";
+		};
+		CFC8A8668477C8084DE5412E /* Pods */ = {
+			isa = PBXGroup;
+			children = (
+				4BEAC6D9E39C10E08A0E806F /* Pods-OnTheGoBingo.debug.xcconfig */,
+				00EDAF31E0ED82344097BE6F /* Pods-OnTheGoBingo.release.xcconfig */,
+			);
+			name = Pods;
+			path = Pods;
 			sourceTree = "<group>";
 		};
 /* End PBXGroup section */
@@ -81,10 +95,12 @@
 			isa = PBXNativeTarget;
 			buildConfigurationList = 160CAC5F2EC2D04F0035A63E /* Build configuration list for PBXNativeTarget "OnTheGoBingo" */;
 			buildPhases = (
-				16CA70902EC4187A0044D4F4 /* ShellScript */,
+				C5186A536AF01DB1872011CF /* [CP] Check Pods Manifest.lock */,
 				160CAC502EC2D04D0035A63E /* Sources */,
 				160CAC512EC2D04D0035A63E /* Frameworks */,
 				160CAC522EC2D04D0035A63E /* Resources */,
+				CD477B64DBCEA35DD4CB0045 /* [CP] Embed Pods Frameworks */,
+				E8AB3865B15D4F8CC13FFCD8 /* [CP] Copy Pods Resources */,
 			);
 			buildRules = (
 			);
@@ -94,8 +110,6 @@
 				160CAC562EC2D04D0035A63E /* OnTheGoBingo */,
 			);
 			name = OnTheGoBingo;
-			packageProductDependencies = (
-			);
 			productName = OnTheGoBingo;
 			productReference = 160CAC542EC2D04D0035A63E /* OnTheGoBingo.app */;
 			productType = "com.apple.product-type.application";
@@ -145,7 +159,7 @@
 /* End PBXResourcesBuildPhase section */
 
 /* Begin PBXShellScriptBuildPhase section */
-		16CA70902EC4187A0044D4F4 /* ShellScript */ = {
+		C5186A536AF01DB1872011CF /* [CP] Check Pods Manifest.lock */ = {
 			isa = PBXShellScriptBuildPhase;
 			buildActionMask = 2147483647;
 			files = (
@@ -153,14 +167,53 @@
 			inputFileListPaths = (
 			);
 			inputPaths = (
+				"${PODS_PODFILE_DIR_PATH}/Podfile.lock",
+				"${PODS_ROOT}/Manifest.lock",
 			);
+			name = "[CP] Check Pods Manifest.lock";
 			outputFileListPaths = (
 			);
 			outputPaths = (
+				"$(DERIVED_FILE_DIR)/Pods-OnTheGoBingo-checkManifestLockResult.txt",
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 			shellPath = /bin/sh;
-			shellScript = "# Type a script or drag a script file from your workspace to insert its path.\ncd \"$SRCROOT/../../\"\nset -e\necho \"Current directory: $(pwd)\"\necho \"SRCROOT: $SRCROOT\"\ncd \"$SRCROOT/../../\"\necho \"Changed to: $(pwd)\"\nls -la\nif [ -f \"./gradlew\" ]; then\n    echo \"Found gradlew, executing...\"\n    ./gradlew :composeApp:embedAndSignAppleFrameworkForXcode\nelse\n    echo \"ERROR: gradlew not found\"\n    exit 1\nfi\n";
+			shellScript = "diff \"${PODS_PODFILE_DIR_PATH}/Podfile.lock\" \"${PODS_ROOT}/Manifest.lock\" > /dev/null\nif [ $? != 0 ] ; then\n    # print error to STDERR\n    echo \"error: The sandbox is not in sync with the Podfile.lock. Run 'pod install' or update your CocoaPods installation.\" >&2\n    exit 1\nfi\n# This output is used by Xcode 'outputs' to avoid re-running this script phase.\necho \"SUCCESS\" > \"${SCRIPT_OUTPUT_FILE_0}\"\n";
+			showEnvVarsInLog = 0;
+		};
+		CD477B64DBCEA35DD4CB0045 /* [CP] Embed Pods Frameworks */ = {
+			isa = PBXShellScriptBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+			);
+			inputFileListPaths = (
+				"${PODS_ROOT}/Target Support Files/Pods-OnTheGoBingo/Pods-OnTheGoBingo-frameworks-${CONFIGURATION}-input-files.xcfilelist",
+			);
+			name = "[CP] Embed Pods Frameworks";
+			outputFileListPaths = (
+				"${PODS_ROOT}/Target Support Files/Pods-OnTheGoBingo/Pods-OnTheGoBingo-frameworks-${CONFIGURATION}-output-files.xcfilelist",
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+			shellPath = /bin/sh;
+			shellScript = "\"${PODS_ROOT}/Target Support Files/Pods-OnTheGoBingo/Pods-OnTheGoBingo-frameworks.sh\"\n";
+			showEnvVarsInLog = 0;
+		};
+		E8AB3865B15D4F8CC13FFCD8 /* [CP] Copy Pods Resources */ = {
+			isa = PBXShellScriptBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+			);
+			inputFileListPaths = (
+				"${PODS_ROOT}/Target Support Files/Pods-OnTheGoBingo/Pods-OnTheGoBingo-resources-${CONFIGURATION}-input-files.xcfilelist",
+			);
+			name = "[CP] Copy Pods Resources";
+			outputFileListPaths = (
+				"${PODS_ROOT}/Target Support Files/Pods-OnTheGoBingo/Pods-OnTheGoBingo-resources-${CONFIGURATION}-output-files.xcfilelist",
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+			shellPath = /bin/sh;
+			shellScript = "\"${PODS_ROOT}/Target Support Files/Pods-OnTheGoBingo/Pods-OnTheGoBingo-resources.sh\"\n";
+			showEnvVarsInLog = 0;
 		};
 /* End PBXShellScriptBuildPhase section */
 
@@ -177,6 +230,7 @@
 /* Begin XCBuildConfiguration section */
 		160CAC5D2EC2D04F0035A63E /* Debug */ = {
 			isa = XCBuildConfiguration;
+			baseConfigurationReference = 16CF00012EC2D04D0035A63E /* Config.xcconfig */;
 			buildSettings = {
 				ALWAYS_SEARCH_USER_PATHS = NO;
 				ASSETCATALOG_COMPILER_GENERATE_SWIFT_ASSET_SYMBOL_EXTENSIONS = YES;
@@ -240,6 +294,7 @@
 		};
 		160CAC5E2EC2D04F0035A63E /* Release */ = {
 			isa = XCBuildConfiguration;
+			baseConfigurationReference = 16CF00012EC2D04D0035A63E /* Config.xcconfig */;
 			buildSettings = {
 				ALWAYS_SEARCH_USER_PATHS = NO;
 				ASSETCATALOG_COMPILER_GENERATE_SWIFT_ASSET_SYMBOL_EXTENSIONS = YES;
@@ -296,7 +351,7 @@
 		};
 		160CAC602EC2D04F0035A63E /* Debug */ = {
 			isa = XCBuildConfiguration;
-			baseConfigurationReference = 16CF00012EC2D04D0035A63E /* Config.xcconfig */;
+			baseConfigurationReference = 4BEAC6D9E39C10E08A0E806F /* Pods-OnTheGoBingo.debug.xcconfig */;
 			buildSettings = {
 				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
 				ASSETCATALOG_COMPILER_GLOBAL_ACCENT_COLOR_NAME = AccentColor;
@@ -305,7 +360,6 @@
 				CURRENT_PROJECT_VERSION = 1;
 				DEVELOPMENT_TEAM = 6DQ84DL6A4;
 				ENABLE_PREVIEWS = YES;
-				"FRAMEWORK_SEARCH_PATHS[arch=*]" = "$(SRCROOT)/../../composeApp/build/bin/iosSimulatorArm64/debugFramework";
 				GENERATE_INFOPLIST_FILE = YES;
 				INFOPLIST_FILE = OnTheGoBingo/Info.plist;
 				INFOPLIST_KEY_UIApplicationSceneManifest_Generation = YES;
@@ -319,10 +373,6 @@
 					"@executable_path/Frameworks",
 				);
 				MARKETING_VERSION = 1.0;
-				OTHER_LDFLAGS = (
-					"-framework",
-					"ComposeApp\n",
-				);
 				PRODUCT_BUNDLE_IDENTIFIER = com.otg.bingo.ios.OnTheGoBingo;
 				PRODUCT_NAME = "$(TARGET_NAME)";
 				STRING_CATALOG_GENERATE_SYMBOLS = YES;
@@ -337,7 +387,7 @@
 		};
 		160CAC612EC2D04F0035A63E /* Release */ = {
 			isa = XCBuildConfiguration;
-			baseConfigurationReference = 16CF00012EC2D04D0035A63E /* Config.xcconfig */;
+			baseConfigurationReference = 00EDAF31E0ED82344097BE6F /* Pods-OnTheGoBingo.release.xcconfig */;
 			buildSettings = {
 				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
 				ASSETCATALOG_COMPILER_GLOBAL_ACCENT_COLOR_NAME = AccentColor;
@@ -346,7 +396,6 @@
 				CURRENT_PROJECT_VERSION = 1;
 				DEVELOPMENT_TEAM = 6DQ84DL6A4;
 				ENABLE_PREVIEWS = YES;
-				"FRAMEWORK_SEARCH_PATHS[arch=*]" = "$(SRCROOT)/../../composeApp/build/bin/iosArm64/releaseFramework";
 				GENERATE_INFOPLIST_FILE = YES;
 				INFOPLIST_FILE = OnTheGoBingo/Info.plist;
 				INFOPLIST_KEY_UIApplicationSceneManifest_Generation = YES;
@@ -360,10 +409,6 @@
 					"@executable_path/Frameworks",
 				);
 				MARKETING_VERSION = 1.0;
-				OTHER_LDFLAGS = (
-					"-framework",
-					"ComposeApp\n",
-				);
 				PRODUCT_BUNDLE_IDENTIFIER = com.otg.bingo.ios.OnTheGoBingo;
 				PRODUCT_NAME = "$(TARGET_NAME)";
 				STRING_CATALOG_GENERATE_SYMBOLS = YES;

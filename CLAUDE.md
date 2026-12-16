@@ -27,7 +27,12 @@ For product context (what the app does, use cases) and a fuller technical overvi
 ./gradlew :composeApp:generatePreviewContactSheet  # build composeApp/build/preview-contact-sheet/index.html
 ```
 
-**iOS:** Open `/iosApp` in Xcode and run, or use the Android Studio run configuration.
+**iOS:** Run `./gradlew :composeApp:podInstall` (needs `LANG=en_US.UTF-8`), then build the **workspace**, not the project:
+```shell
+xcodebuild -workspace iosApp/OnTheGoBingo/OnTheGoBingo.xcworkspace -scheme OnTheGoBingo \
+  -configuration Debug -destination 'platform=iOS Simulator,name=iPhone 17 Pro' build
+```
+Building `OnTheGoBingo.xcodeproj` directly fails at link time (Firebase/AppLovin symbols missing). Local testing is Simulator-only; physical devices get builds via TestFlight.
 
 **Lint:**
 ```shell
@@ -91,4 +96,4 @@ Coil 3 (`coil-compose` + `coil-network`) with a singleton `ImageLoader` configur
 
 ### Release
 
-iOS releases to TestFlight are automated via `.github/workflows/ios-release.yml`, triggered on version tags (`v*.*.*`) or manual dispatch. It builds the KMP iOS framework, signs, and uploads via App Store Connect API. Required GitHub secrets are documented in the workflow file.
+iOS releases to TestFlight are automated via `.github/workflows/ios-release.yml`, triggered on version tags (`v*.*.*`) or manual dispatch. It runs `podInstall`, archives the workspace, signs, and uploads via App Store Connect API. Required GitHub secrets are documented in the workflow file, including `GOOGLE_SERVICE_INFO_PLIST_BASE64` (Firebase's iOS config; without it the app crashes at launch).

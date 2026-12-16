@@ -92,7 +92,7 @@ Each targets `androidTarget()` plus `iosArm64()`/`iosSimulatorArm64()` (no Intel
 - `./gradlew :composeApp:assembleDebug` / `:installDebug` — build/install the Android app
 - `./gradlew test` or `:shared:testDebugUnitTest` — run tests
 - `./gradlew ktlintCheck` / `ktlintFormat` — check/fix style
-- Open [`/iosApp`](iosApp) in Xcode to build and run iOS
+- `./gradlew :composeApp:podInstall`, then open `iosApp/OnTheGoBingo/OnTheGoBingo.xcworkspace` (not the `.xcodeproj`) in Xcode to build and run iOS. The shared `ComposeApp` framework is integrated as a CocoaPods pod (see [`iosApp/OnTheGoBingo/Podfile`](iosApp/OnTheGoBingo/Podfile)), which is also how Firebase and AppLovin get linked into the app; the pod's own build phase compiles the Kotlin framework, so there's no separate Gradle step. Use the Simulator for day-to-day testing: a free Personal Team can't provision this app for a physical device because it uses the Sign In with Apple capability. Physical-device builds go through TestFlight via `ios-release.yml`.
 
 ### Navigation
 

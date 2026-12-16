@@ -25,21 +25,20 @@ kotlin {
         }
     }
 
-    listOf(
-        iosArm64(),
-        iosSimulatorArm64(),
-    ).forEach { iosTarget ->
-        iosTarget.binaries.framework {
-            baseName = "ComposeApp"
-            isStatic = true
-        }
-    }
+    iosArm64()
+    iosSimulatorArm64()
 
     cocoapods {
         version = "1.0"
         summary = "OnTheGoBingo Compose Multiplatform module"
         homepage = "https://github.com/jcunningham77/bingo-onTheGo"
         ios.deploymentTarget = "16.0"
+        podfile = project.file("../iosApp/OnTheGoBingo/Podfile")
+
+        framework {
+            baseName = "ComposeApp"
+            isStatic = true
+        }
 
         pod("FirebaseCore") {
             version =
@@ -213,21 +212,6 @@ val generatePreviewContactSheet by tasks.registering {
         indexFile.writeText(html.toString())
         logger.lifecycle("Preview contact sheet: file://" + indexFile.absolutePath)
     }
-}
-
-tasks.named("embedAndSignAppleFrameworkForXcode") {
-    val configuration = System.getenv("CONFIGURATION")?.uppercase() ?: "DEBUG"
-    val platformName = System.getenv("PLATFORM_NAME") ?: "iphonesimulator"
-
-    val buildTaskName =
-        when {
-            platformName == "iphonesimulator" -> "linkDebugFrameworkIosSimulatorArm64"
-            configuration == "RELEASE" -> "linkReleaseFrameworkIosArm64"
-            else -> "linkDebugFrameworkIosArm64"
-        }
-
-    logger.lifecycle("Depending on build task: $buildTaskName")
-    dependsOn(buildTaskName)
 }
 
 android {
