@@ -156,7 +156,7 @@ tasks.matching { it.name == "podInstallSyntheticIos" }.configureEach {
 
 // Paparazzi's setupPaparazzi hook on these tasks captures a non-serializable AGP object; see commit message.
 tasks
-    .matching { it.name in setOf("testDebugUnitTest", "recordPaparazziDebug", "verifyPaparazziDebug") }
+    .matching { it.name.endsWith("UnitTest") || it.name.contains("Paparazzi") }
     .configureEach {
         notCompatibleWithConfigurationCache(
             "Paparazzi's plugin hook on this task captures AGP's TestVariant, which isn't configuration-cache serializable",
