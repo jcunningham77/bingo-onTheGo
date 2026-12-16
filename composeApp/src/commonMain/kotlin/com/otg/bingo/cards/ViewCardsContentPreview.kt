@@ -24,7 +24,8 @@ private val samplePreviewCards =
         ),
         Card(
             id = 2,
-            createdAt = Clock.System.now() - 26.hours,
+            // Under 24h renders "Nh"; 1-7 days renders a weekday, which changes daily and breaks the golden.
+            createdAt = Clock.System.now() - 20.hours,
             gameTheme = GameTheme(id = 2, name = "Holiday Party", imgUrl = ""),
             percentageCompletion = 100f,
             isComplete = true,
