@@ -16,52 +16,31 @@ import androidx.compose.material3.NavigationBarItem
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
-import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.navigation3.runtime.entryProvider
 import androidx.navigation3.ui.NavDisplay
 import com.otg.bingo.ads.AdBannerSlot
-import com.otg.bingo.auth.SettingsScreen
 import com.otg.bingo.cards.MyCardsScreen
 import com.otg.bingo.createcard.gamethemes.GameThemeScreen
 import com.otg.bingo.leaderboard.LeaderboardScreen
+import com.otg.bingo.nav.AppNavigator
 import com.otg.bingo.nav.MainRoute
+import com.otg.bingo.nav.SettingsRoute
+import com.otg.bingo.nav.ViewCardRoute
 import com.otg.bingo.navigation.BrandingTopBarWithAvatar
-import com.otg.bingo.subscription.SubscriptionScreen
 import com.otg.bingo.util.loggi
-import com.otg.bingo.viewcard.ViewCardDialog
 import com.otg.bingo.viewcard.ViewCardMode
 import org.koin.compose.koinInject
 
 @Composable
 fun AppScaffold(
-    onSignedOut: () -> Unit,
+    navigator: AppNavigator = koinInject(),
     viewModel: AppScaffoldViewModel = koinInject(),
 ) {
     val currentUserProfile by viewModel.userProfile().collectAsState(null)
-    val currentTab = viewModel.currentTab
-    var activeDialogMode by viewModel::activeDialogMode
-    var profileAvatarClicked by viewModel::profileAvatarClicked
-    val signOut = {
-        viewModel.resetSession()
-        onSignedOut()
-    }
-
-    // AppScaffold is only ever shown once a user is signed in, so a transition from a
-    // non-null to a null profile means the session ended out from under us (e.g. a 401
-    // from the API triggered an automatic sign-out) rather than the user never having
-    // signed in — route to the sign-in screen the same as an explicit sign-out would.
-    var hasSeenSignedInUser by viewModel::hasSeenSignedInUser
-    LaunchedEffect(currentUserProfile) {
-        if (currentUserProfile != null) {
-            hasSeenSignedInUser = true
-        } else if (hasSeenSignedInUser) {
-            signOut()
-        }
-    }
+    val currentTab = navigator.currentTab
 
     Scaffold(
         modifier = Modifier.fillMaxSize(),
@@ -76,7 +55,7 @@ fun AppScaffold(
                         )
                     },
                     selected = currentTab == MainRoute.CreateCard,
-                    onClick = { viewModel.selectTab(MainRoute.CreateCard) },
+                    onClick = { navigator.selectTab(MainRoute.CreateCard) },
                 )
                 NavigationBarItem(
                     icon = { Icon(Icons.Default.ViewList, null) },
@@ -87,7 +66,7 @@ fun AppScaffold(
                         )
                     },
                     selected = currentTab == MainRoute.MyCards,
-                    onClick = { viewModel.selectTab(MainRoute.MyCards) },
+                    onClick = { navigator.selectTab(MainRoute.MyCards) },
                 )
                 NavigationBarItem(
                     icon = { Icon(Icons.Default.EmojiEvents, null) },
@@ -98,12 +77,12 @@ fun AppScaffold(
                         )
                     },
                     selected = currentTab == MainRoute.Leaderboard,
-                    onClick = { viewModel.selectTab(MainRoute.Leaderboard) },
+                    onClick = { navigator.selectTab(MainRoute.Leaderboard) },
                 )
             }
         },
         topBar = {
-            BrandingTopBarWithAvatar(currentUserProfile?.avatarUrl, onClick = { profileAvatarClicked = 1 })
+            BrandingTopBarWithAvatar(currentUserProfile?.avatarUrl, onClick = { navigator.push(SettingsRoute) })
         },
     ) { paddingValues ->
         // FIXME top padding seems too large on Android 14
@@ -116,18 +95,20 @@ fun AppScaffold(
         ) {
             Box(modifier = Modifier.weight(1f)) {
                 NavDisplay(
-                    backStack = viewModel.backStack,
-                    onBack = { if (viewModel.backStack.size > 1) viewModel.backStack.removeLastOrNull() },
+                    backStack = navigator.tabBackStack,
+                    onBack = { if (navigator.tabBackStack.size > 1) navigator.tabBackStack.removeLastOrNull() },
                     entryProvider =
                         entryProvider<MainRoute> {
                             entry<MainRoute.CreateCard> {
                                 GameThemeScreen(
-                                    onGameThemeSelected = { theme -> activeDialogMode = ViewCardMode.Create(theme) },
+                                    onGameThemeSelected = { theme ->
+                                        navigator.push(ViewCardRoute(ViewCardMode.Create(theme)))
+                                    },
                                 )
                             }
                             entry<MainRoute.MyCards> {
                                 MyCardsScreen(
-                                    onNavigateToLeaderboard = { viewModel.selectTab(MainRoute.Leaderboard) },
+                                    onNavigateToLeaderboard = { navigator.selectTab(MainRoute.Leaderboard) },
                                 )
                             }
                             entry<MainRoute.Leaderboard> { LeaderboardScreen() }
@@ -136,28 +117,5 @@ fun AppScaffold(
             }
             AdBannerSlot(modifier = Modifier.fillMaxWidth())
         }
-    }
-
-    if (profileAvatarClicked != null) {
-        SettingsScreen(
-            onClose = { profileAvatarClicked = null },
-            onSignedOut = signOut,
-            onManageSubscription = { viewModel.showSubscriptionScreen = true },
-        )
-    }
-
-    if (viewModel.showSubscriptionScreen) {
-        SubscriptionScreen(onClose = { viewModel.showSubscriptionScreen = false })
-    }
-
-    val dialogMode = activeDialogMode
-    if (dialogMode != null) {
-        ViewCardDialog(
-            dialogMode,
-            onClose = { activeDialogMode = null },
-            onCreateCardSuccess = { cardId ->
-                activeDialogMode = ViewCardMode.ViewOwn(cardId)
-            },
-        )
     }
 }

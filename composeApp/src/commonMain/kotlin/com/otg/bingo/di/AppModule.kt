@@ -15,7 +15,7 @@ import com.otg.bingo.leaderboard.LeaderboardViewModel
 import com.otg.bingo.model.AdConfig
 import com.otg.bingo.model.AppConfig
 import com.otg.bingo.model.toAdConfig
-import com.otg.bingo.nav.SessionNavigator
+import com.otg.bingo.nav.AppNavigator
 import com.otg.bingo.repository.AuthRepository
 import com.otg.bingo.repository.AuthRepositoryImpl
 import com.otg.bingo.repository.BingoRepository
@@ -95,8 +95,8 @@ val appModule =
                 .stateIn(get<CoroutineScope>(), SharingStarted.Eagerly, AdConfig())
         }
 
-        single { SessionNavigator(get(), get()) }
-        single { AppScaffoldViewModel(get(), get()) }
+        single { AppNavigator(get(), get(), get()) }
+        single { AppScaffoldViewModel(get()) }
         single { ViewCardViewModel(get(), get(), get(), get()) }
         single { ViewCardsViewModel(get()) }
         single { LeaderboardViewModel(get()) }

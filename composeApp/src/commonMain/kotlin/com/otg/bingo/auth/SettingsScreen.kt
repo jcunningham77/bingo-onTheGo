@@ -40,7 +40,6 @@ import androidx.compose.ui.unit.dp
 import com.otg.bingo.media.MediaPickerSheet
 import com.otg.bingo.media.rememberMediaPicker
 import com.otg.bingo.navigation.BrandingTopBar
-import com.otg.bingo.navigation.SystemBackHandler
 import com.otg.bingo.util.loggi
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withTimeoutOrNull
@@ -89,8 +88,6 @@ fun SettingsScreen(
             }
         }
     }
-
-    SystemBackHandler(onBack = onClose)
 
     Scaffold(
         modifier = Modifier.fillMaxSize(),

@@ -32,8 +32,29 @@ import androidx.compose.ui.window.Dialog
 import androidx.compose.ui.window.DialogProperties
 import org.koin.compose.koinInject
 
+val ViewCardDialogProperties =
+    DialogProperties(
+        usePlatformDefaultWidth = false,
+        dismissOnBackPress = true,
+        dismissOnClickOutside = false,
+    )
+
 @Composable
 fun ViewCardDialog(
+    mode: ViewCardMode,
+    onClose: () -> Unit,
+    onCreateCardSuccess: (cardId: Int) -> Unit = {},
+    onCardDeleted: () -> Unit = {},
+    onNavigateToLeaderboard: () -> Unit = {},
+) {
+    Dialog(onDismissRequest = onClose, properties = ViewCardDialogProperties) {
+        ViewCardDialogContent(mode, onClose, onCreateCardSuccess, onCardDeleted, onNavigateToLeaderboard)
+    }
+}
+
+// The dialog body without its window, for hosts that supply their own (e.g. Nav3's DialogSceneStrategy).
+@Composable
+fun ViewCardDialogContent(
     mode: ViewCardMode,
     onClose: () -> Unit,
     onCreateCardSuccess: (cardId: Int) -> Unit = {},
@@ -46,74 +67,64 @@ fun ViewCardDialog(
     val appConfig by viewCardViewModel.appConfig.collectAsState()
     var showBingoCelebration by remember { mutableStateOf(false) }
 
-    Dialog(
-        onDismissRequest = onClose,
-        properties =
-            DialogProperties(
-                usePlatformDefaultWidth = false,
-                dismissOnBackPress = true,
-                dismissOnClickOutside = false,
-            ),
-    ) {
-        Box(modifier = Modifier.fillMaxSize()) {
-            Surface(
-                modifier =
-                    Modifier
-                        .fillMaxHeight(if (appConfig.showTileIcons) 0.9f else 0.75f)
-                        .width(340.dp)
-                        .padding(horizontal = 10.dp)
-                        .align(Alignment.Center),
-                shape = MaterialTheme.shapes.large,
-            ) {
-                Box(modifier = Modifier.fillMaxSize()) {
-                    ViewCardContent(
-                        mode,
-                        onClose,
-                        onCreateCardSuccess,
-                        onCardDeleted,
-                        onBingoAchieved = { showBingoCelebration = true },
-                        snackbarHostState = snackbarHostState,
-                        modifier = Modifier.padding(top = 48.dp),
+    Box(modifier = Modifier.fillMaxSize()) {
+        Surface(
+            modifier =
+                Modifier
+                    .fillMaxHeight(if (appConfig.showTileIcons) 0.9f else 0.75f)
+                    .width(340.dp)
+                    .padding(horizontal = 10.dp)
+                    .align(Alignment.Center),
+            shape = MaterialTheme.shapes.large,
+        ) {
+            Box(modifier = Modifier.fillMaxSize()) {
+                ViewCardContent(
+                    mode,
+                    onClose,
+                    onCreateCardSuccess,
+                    onCardDeleted,
+                    onBingoAchieved = { showBingoCelebration = true },
+                    snackbarHostState = snackbarHostState,
+                    modifier = Modifier.padding(top = 48.dp),
+                )
+                Row(
+                    modifier =
+                        Modifier
+                            .fillMaxWidth()
+                            .align(Alignment.TopStart)
+                            .height(48.dp),
+                    verticalAlignment = Alignment.CenterVertically,
+                ) {
+                    Spacer(Modifier.width(48.dp))
+                    Text(
+                        text = gameThemeName ?: "",
+                        style = MaterialTheme.typography.titleMedium,
+                        modifier = Modifier.weight(1f),
+                        textAlign = TextAlign.Center,
                     )
-                    Row(
-                        modifier =
-                            Modifier
-                                .fillMaxWidth()
-                                .align(Alignment.TopStart)
-                                .height(48.dp),
-                        verticalAlignment = Alignment.CenterVertically,
-                    ) {
-                        Spacer(Modifier.width(48.dp))
-                        Text(
-                            text = gameThemeName ?: "",
-                            style = MaterialTheme.typography.titleMedium,
-                            modifier = Modifier.weight(1f),
-                            textAlign = TextAlign.Center,
-                        )
-                        IconButton(onClick = onClose) {
-                            Icon(
-                                imageVector = Icons.Filled.Close,
-                                contentDescription = "Close",
-                            )
-                        }
-                    }
-                    if (showBingoCelebration) {
-                        BingoCelebrationOverlay(
-                            onNavigateToLeaderboard = {
-                                showBingoCelebration = false
-                                onNavigateToLeaderboard()
-                            },
-                            onDismiss = { showBingoCelebration = false },
-                            modifier = Modifier.matchParentSize(),
+                    IconButton(onClick = onClose) {
+                        Icon(
+                            imageVector = Icons.Filled.Close,
+                            contentDescription = "Close",
                         )
                     }
                 }
+                if (showBingoCelebration) {
+                    BingoCelebrationOverlay(
+                        onNavigateToLeaderboard = {
+                            showBingoCelebration = false
+                            onNavigateToLeaderboard()
+                        },
+                        onDismiss = { showBingoCelebration = false },
+                        modifier = Modifier.matchParentSize(),
+                    )
+                }
             }
-
-            SnackbarHost(
-                hostState = snackbarHostState,
-                modifier = Modifier.align(Alignment.BottomCenter),
-            )
         }
+
+        SnackbarHost(
+            hostState = snackbarHostState,
+            modifier = Modifier.align(Alignment.BottomCenter),
+        )
     }
 }

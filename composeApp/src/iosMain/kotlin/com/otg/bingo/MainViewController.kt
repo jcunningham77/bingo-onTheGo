@@ -44,15 +44,15 @@ fun MainViewController(
 
 fun initializeSession() {
     initKoin()
-    IosApp.sessionNavigator.restoreSession()
+    IosApp.navigator.restoreSession()
 }
 
 fun signInWithApple(idToken: String) {
-    IosApp.sessionNavigator.signIn(OAuthData(token = idToken, provider = OauthProvider.APPLE))
+    IosApp.navigator.signIn(OAuthData(token = idToken, provider = OauthProvider.APPLE))
 }
 
 fun signInWithAppleFailed() {
-    IosApp.sessionNavigator.onSignedOut()
+    IosApp.navigator.onSignedOut()
 }
 
 fun signInWithFacebookOAuthCallback(
@@ -60,5 +60,5 @@ fun signInWithFacebookOAuthCallback(
     refreshToken: String?,
     expiresIn: Long,
 ) {
-    IosApp.sessionNavigator.signInWithOAuthCallback(accessToken, refreshToken, expiresIn)
+    IosApp.navigator.signInWithOAuthCallback(accessToken, refreshToken, expiresIn)
 }

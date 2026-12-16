@@ -5,28 +5,41 @@ import androidx.compose.foundation.layout.ColumnScope
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.navigation3.runtime.entryProvider
+import androidx.navigation3.scene.DialogSceneStrategy
 import androidx.navigation3.ui.NavDisplay
 import coil3.ImageLoader
 import coil3.compose.setSingletonImageLoaderFactory
 import coil3.request.crossfade
 import coil3.util.DebugLogger
 import com.otg.bingo.auth.EmailSignInScreen
+import com.otg.bingo.auth.SettingsScreen
 import com.otg.bingo.auth.SignInScreenLayout
+import com.otg.bingo.nav.AppNavigator
 import com.otg.bingo.nav.AuthRoute
 import com.otg.bingo.nav.MainGraph
 import com.otg.bingo.nav.Route
-import com.otg.bingo.nav.SessionNavigator
+import com.otg.bingo.nav.SettingsRoute
+import com.otg.bingo.nav.SubscriptionRoute
+import com.otg.bingo.nav.ViewCardRoute
+import com.otg.bingo.subscription.SubscriptionScreen
 import com.otg.bingo.theme.BingoTheme
+import com.otg.bingo.viewcard.ViewCardDialogContent
+import com.otg.bingo.viewcard.ViewCardDialogProperties
+import com.otg.bingo.viewcard.ViewCardMode
 import org.koin.compose.koinInject
 
 // Shared root for both platforms; only the sign-in provider buttons are platform-specific.
 @Composable
 fun App(
     signInButtons: @Composable ColumnScope.(onEmailSignIn: () -> Unit) -> Unit,
-    sessionNavigator: SessionNavigator = koinInject(),
+    navigator: AppNavigator = koinInject(),
 ) {
     setSingletonImageLoaderFactory { context ->
         ImageLoader
@@ -37,7 +50,7 @@ fun App(
     }
 
     BingoTheme {
-        if (sessionNavigator.isBusy || sessionNavigator.backStack.isEmpty()) {
+        if (navigator.isBusy || navigator.backStack.isEmpty()) {
             Box(Modifier.fillMaxSize()) {
                 CircularProgressIndicator(Modifier.align(Alignment.Center))
             }
@@ -45,21 +58,39 @@ fun App(
         }
 
         NavDisplay(
-            backStack = sessionNavigator.backStack,
-            onBack = { if (sessionNavigator.backStack.size > 1) sessionNavigator.backStack.removeLastOrNull() },
+            backStack = navigator.backStack,
+            onBack = navigator::pop,
+            sceneStrategies = remember { listOf(DialogSceneStrategy()) },
             entryProvider =
                 entryProvider<Route> {
                     entry<AuthRoute.SignIn> {
-                        SignInScreenLayout { signInButtons(sessionNavigator::showEmailSignIn) }
+                        SignInScreenLayout { signInButtons { navigator.push(AuthRoute.EmailSignIn) } }
                     }
                     entry<AuthRoute.EmailSignIn> {
-                        EmailSignInScreen(
-                            onSuccess = sessionNavigator::onSignedIn,
-                            onBack = { sessionNavigator.backStack.removeLastOrNull() },
-                        )
+                        EmailSignInScreen(onSuccess = navigator::onSignedIn, onBack = navigator::pop)
                     }
                     entry<MainGraph> {
-                        AppScaffold(onSignedOut = sessionNavigator::onSignedOut)
+                        AppScaffold()
+                    }
+                    entry<SettingsRoute> {
+                        SettingsScreen(
+                            onClose = navigator::pop,
+                            onSignedOut = navigator::onSignedOut,
+                            onManageSubscription = { navigator.push(SubscriptionRoute) },
+                        )
+                    }
+                    entry<SubscriptionRoute> {
+                        SubscriptionScreen(onClose = navigator::pop)
+                    }
+                    entry<ViewCardRoute>(metadata = DialogSceneStrategy.dialog(ViewCardDialogProperties)) { route ->
+                        // Creating a card switches the same dialog to the new card, as before, without a new entry.
+                        var mode by remember(route) { mutableStateOf(route.mode) }
+                        ViewCardDialogContent(
+                            mode = mode,
+                            onClose = navigator::pop,
+                            onCreateCardSuccess = { cardId -> mode = ViewCardMode.ViewOwn(cardId) },
+                            onNavigateToLeaderboard = navigator::goToLeaderboard,
+                        )
                     }
                 },
         )

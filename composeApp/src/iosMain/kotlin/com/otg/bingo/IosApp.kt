@@ -1,9 +1,9 @@
 package com.otg.bingo
 
-import com.otg.bingo.nav.SessionNavigator
+import com.otg.bingo.nav.AppNavigator
 import org.koin.core.component.KoinComponent
 import org.koin.core.component.inject
 
 object IosApp : KoinComponent {
-    val sessionNavigator: SessionNavigator by inject()
+    val navigator: AppNavigator by inject()
 }

@@ -39,12 +39,6 @@ import org.jetbrains.compose.resources.painterResource
 import org.jetbrains.compose.resources.stringResource
 import org.jetbrains.compose.resources.Font as ResFont
 
-@Composable
-expect fun SystemBackHandler(
-    enabled: Boolean = true,
-    onBack: () -> Unit,
-)
-
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun BrandingTopBar(navigationIcon: @Composable (() -> Unit) = {}) {

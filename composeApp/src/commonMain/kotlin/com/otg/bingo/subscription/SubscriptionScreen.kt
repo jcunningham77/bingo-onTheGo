@@ -33,7 +33,6 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
 import com.otg.bingo.navigation.BrandingTopBar
-import com.otg.bingo.navigation.SystemBackHandler
 import kotlinx.coroutines.launch
 import org.koin.compose.koinInject
 
@@ -68,8 +67,6 @@ fun SubscriptionScreen(
             }
         }
     }
-
-    SystemBackHandler(onBack = onClose)
 
     Scaffold(
         modifier = Modifier.fillMaxSize(),

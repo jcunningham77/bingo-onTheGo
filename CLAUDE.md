@@ -54,7 +54,7 @@ This is a **Kotlin Multiplatform** project with two Gradle modules — `shared/`
 
 ### Navigation
 
-Navigation 3, via the Compose Multiplatform artifact (`org.jetbrains.androidx.navigation3:navigation3-ui`), not Android-only Jetpack Navigation. Routes are `@Serializable` `NavKey` sealed interfaces in `nav/Route.kt`; the tabs are `MainRoute.CreateCard`/`MyCards`/`Leaderboard`. `AppScaffoldViewModel.backStack` (a `mutableStateListOf<MainRoute>`) is rendered by `NavDisplay` in `AppScaffold`, and tab clicks go through `selectTab()`, which replaces the stack and logs `screen_view`. Overlay flows (Settings, subscription paywall, ViewCard dialog) are still `mutableStateOf` flags on `AppScaffoldViewModel`, not routes. When adding a route, mark it `@Serializable` (iOS has no reflection-based serialization).
+Navigation 3, via the Compose Multiplatform artifact (`org.jetbrains.androidx.navigation3:navigation3-ui`), not Android-only Jetpack Navigation. Routes are `@Serializable` `NavKey` sealed interfaces in `nav/Route.kt`; the tabs are `MainRoute.CreateCard`/`MyCards`/`Leaderboard`. `AppNavigator` (commonMain, Koin singleton) owns both back stacks: the root stack rendered in `App.kt` (auth routes, `MainGraph`, and `SettingsRoute`/`SubscriptionRoute`/`ViewCardRoute` pushed on top), and `tabBackStack` rendered by the nested `NavDisplay` in `AppScaffold`. Open screens with `navigator.push(...)`, close them with `navigator.pop()`, and switch tabs with `selectTab()`, which replaces the tab stack and logs `screen_view`. Dialog-style routes use `DialogSceneStrategy.dialog(...)` metadata so the screen behind stays visible. Don't add `mutableStateOf` overlay flags for new screens; add a route. When adding a route, mark it `@Serializable` (iOS has no reflection-based serialization).
 
 ### ViewModels
 
@@ -70,11 +70,11 @@ Plain Kotlin classes (not AndroidX `ViewModel`). Created as Koin singletons in `
 ### Authentication
 
 Two OAuth flows are supported: Google and Facebook.
-- Android: `GoogleIdTokenAndroid` / `FacebookOAuthAndroid` handle platform UI and extract tokens, which `MainActivity` hands to `SessionNavigator`.
-- iOS: `AppleSignInHandler.swift` / `FacebookSignInHandler.swift` call the top-level functions in `MainViewController.kt` (`signInWithApple`, `signInWithFacebookOAuthCallback`, …), which forward to `SessionNavigator`. Keep those function names stable; Swift calls them.
-- Session restore on launch: each platform entry point calls `SessionNavigator.restoreSession()` (idempotent, so Activity recreation is safe), which wraps `AuthRepository.tryRestoreSession()`.
-- `SessionNavigator` (commonMain, Koin singleton) runs session restore and all sign-in attempts, and owns the root back stack (`AuthRoute.*` vs. `MainGraph`). Platform code only starts provider SDK flows and forwards results to it; don't call `AuthRepository.signIn` or swap screens from platform code.
-- Sign-out goes through `AppScaffold`'s `signOut`, which calls `AppScaffoldViewModel.resetSession()` and then `SessionNavigator.onSignedOut()`. Any new per-session state on that singleton must be cleared in `resetSession()`.
+- Android: `GoogleIdTokenAndroid` / `FacebookOAuthAndroid` handle platform UI and extract tokens, which `MainActivity` hands to `AppNavigator`.
+- iOS: `AppleSignInHandler.swift` / `FacebookSignInHandler.swift` call the top-level functions in `MainViewController.kt` (`signInWithApple`, `signInWithFacebookOAuthCallback`, …), which forward to `AppNavigator`. Keep those function names stable; Swift calls them.
+- Session restore on launch: each platform entry point calls `AppNavigator.restoreSession()` (idempotent, so Activity recreation is safe), which wraps `AuthRepository.tryRestoreSession()`.
+- `AppNavigator` runs session restore and all sign-in attempts, and swaps the root stack between `AuthRoute.SignIn` and `MainGraph`. Platform code only starts provider SDK flows and forwards results to it; don't call `AuthRepository.signIn` or swap screens from platform code.
+- Sign-out (Settings) and session expiry both end in `AppNavigator.onSignedOut()`, which replaces the root stack and resets tabs. Expiry is detected inside `AppNavigator` by observing `AuthRepository.currentUser()`. Don't move it back into a composable: `MainGraph` leaves composition while full screens are pushed, and a `collectAsState(null)` check would read its first `null` frame as an expired session.
 
 ### Key Screens & Components
 

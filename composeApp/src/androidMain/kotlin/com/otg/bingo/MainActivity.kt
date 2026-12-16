@@ -21,7 +21,7 @@ import com.otg.bingo.auth.FacebookSignInButton
 import com.otg.bingo.auth.GoogleIdTokenAndroid
 import com.otg.bingo.auth.GoogleSignInButton
 import com.otg.bingo.auth.SignInButtonSpacer
-import com.otg.bingo.nav.SessionNavigator
+import com.otg.bingo.nav.AppNavigator
 import com.otg.bingo.repository.internal.OAuthData
 import com.otg.bingo.repository.internal.OauthProvider
 import com.otg.bingo.util.loggi
@@ -32,7 +32,7 @@ class MainActivity :
     ComponentActivity(),
     KoinComponent {
     private val webClientId: String = BuildConfig.GOOGLE_WEB_CLIENT_ID
-    private val sessionNavigator: SessionNavigator by inject()
+    private val navigator: AppNavigator by inject()
     private val crashReporter: CrashReporter by inject()
 
     private val googleIdToken by lazy { GoogleIdTokenAndroid(this, webClientId) }
@@ -43,7 +43,7 @@ class MainActivity :
             val googleOAuthResult = googleIdToken.extractOauthAccountData(result.data)
             val idToken = googleOAuthResult.idToken ?: return@registerForActivityResult
             loggi(" onTapLauncher - received googleOAuthResult from sign in: $googleOAuthResult")
-            sessionNavigator.signIn(OAuthData(idToken, OauthProvider.GOOGLE))
+            navigator.signIn(OAuthData(idToken, OauthProvider.GOOGLE))
         }
 
     override fun onCreate(savedInstanceState: Bundle?) {
@@ -59,7 +59,7 @@ class MainActivity :
         super.onCreate(savedInstanceState)
         actionBar?.hide()
 
-        sessionNavigator.restoreSession()
+        navigator.restoreSession()
         setContent {
             App(
                 signInButtons = { onEmailSignIn ->
@@ -125,13 +125,13 @@ class MainActivity :
         val accessToken =
             params["access_token"] ?: run {
                 loggi("OAuth callback missing access_token")
-                sessionNavigator.onSignedOut()
+                navigator.onSignedOut()
                 return
             }
         val refreshToken = params["refresh_token"]
         val expiresIn = params["expires_in"]?.toLongOrNull() ?: 3600L
 
         loggi("OAuth callback received, exchanging tokens")
-        sessionNavigator.signInWithOAuthCallback(accessToken, refreshToken, expiresIn)
+        navigator.signInWithOAuthCallback(accessToken, refreshToken, expiresIn)
     }
 }
