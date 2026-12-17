@@ -33,6 +33,13 @@ data class ViewCardRoute(
     val mode: ViewCardMode,
 ) : Route
 
+// One tile of the open card, as a dialog stacked over its ViewCardRoute.
+@Serializable
+data class TileDetailRoute(
+    val mode: ViewCardMode,
+    val tileIndex: Int,
+) : Route
+
 // A user's card list, also a dialog; a ViewCardRoute can stack on top of it.
 @Serializable
 data class ViewCardsRoute(

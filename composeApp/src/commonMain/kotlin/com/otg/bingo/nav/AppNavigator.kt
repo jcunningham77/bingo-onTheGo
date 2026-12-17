@@ -83,6 +83,15 @@ class AppNavigator(
         if (backStack.size > 1) backStack[backStack.lastIndex] = route
     }
 
+    // Swaps an entry in place, even one beneath the top (e.g. the card under an open tile dialog).
+    fun replace(
+        old: Route,
+        new: Route,
+    ) {
+        val index = backStack.lastIndexOf(old)
+        if (index > 0) backStack[index] = new
+    }
+
     // Tabs replace the stack rather than push, so switching tabs never builds back history.
     fun selectTab(tab: MainRoute) {
         tabBackStack.clear()

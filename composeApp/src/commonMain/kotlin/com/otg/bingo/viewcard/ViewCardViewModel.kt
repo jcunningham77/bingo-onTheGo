@@ -1,5 +1,6 @@
 package com.otg.bingo.viewcard
 
+import androidx.compose.ui.geometry.Rect
 import com.otg.bingo.model.AppConfig
 import com.otg.bingo.model.CardOwnerInfo
 import com.otg.bingo.model.CardTile
@@ -18,6 +19,8 @@ import kotlinx.coroutines.flow.asSharedFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.launch
+import kotlinx.coroutines.sync.Mutex
+import kotlinx.coroutines.sync.withLock
 
 class ViewCardViewModel(
     val repository: BingoRepository,
@@ -50,12 +53,34 @@ class ViewCardViewModel(
         ) : TileUploadState
     }
 
+    // Window bounds of each tile on the open card, so the tile dialog can grow out of the tapped tile.
+    val tileBounds = mutableMapOf<Int, Rect>()
+
+    // While a tile dialog is open it shows errors inline, so the card's snackbar stays quiet.
+    var isTileDialogOpen = false
+
+    private val _tiles = MutableStateFlow<List<CardTile>?>(null)
+    val tiles: StateFlow<List<CardTile>?> = _tiles.asStateFlow()
+
+    private val _loadError = MutableStateFlow(false)
+    val loadError: StateFlow<Boolean> = _loadError.asStateFlow()
+
+    // Id of the card saved from the open Create card by its first action.
+    private var savedCardId: Int? = null
+    private val saveMutex = Mutex()
+
     suspend fun uploadTileMedia(
-        cardId: Int,
+        mode: ViewCardMode,
         tileIndex: Int,
         bytes: ByteArray,
     ) {
         _tileUploadState.value += (tileIndex to TileUploadState.Loading)
+        val started = startCard(mode)
+        val cardId =
+            started?.cardId ?: run {
+                _tileUploadState.value -= tileIndex
+                return
+            }
 
         // Ensure a CompletedTiles row exists before we PATCH it with the media id.
         val alreadyCompleted = tileIndex in _completedIndices.value
@@ -63,11 +88,13 @@ class ViewCardViewModel(
             val completeResult = repository.setTileCompleted(cardId, tileIndex, true)
             if (completeResult.isFailure) {
                 _tileUploadState.value -= tileIndex
+                undoStart(started)
                 _events.tryEmit(ViewCardUiEvent.ErrorMessage("Failed to mark tile complete"))
                 return
             }
             _completedIndices.value = _completedIndices.value + tileIndex
         }
+        finishStart(started)
 
         val uploadResult =
             mediaRepository.uploadMedia(
@@ -104,9 +131,6 @@ class ViewCardViewModel(
     private val _completedIndices = MutableStateFlow<Set<Int>>(emptySet())
     val completedIndices: StateFlow<Set<Int>> = _completedIndices.asStateFlow()
 
-    private val _hasExistingIncompleteCard = MutableStateFlow(false)
-    val hasExistingIncompleteCard: StateFlow<Boolean> = _hasExistingIncompleteCard.asStateFlow()
-
     private val _cardOwnerInfo = MutableStateFlow<CardOwnerInfo?>(null)
     val cardOwnerInfo: StateFlow<CardOwnerInfo?> = _cardOwnerInfo.asStateFlow()
 
@@ -119,51 +143,71 @@ class ViewCardViewModel(
     private val _gameThemeName = MutableStateFlow<String?>(null)
     val gameThemeName: StateFlow<String?> = _gameThemeName.asStateFlow()
 
-    suspend fun loadTiles(mode: ViewCardMode): Result<List<CardTile>> {
+    suspend fun load(mode: ViewCardMode) {
+        // A card just saved from Create keeps its tiles and marks; only its nameplate needs loading.
+        if (mode is ViewCardMode.ViewOwn && mode.cardId == savedCardId) {
+            loadOwnCardInfo(mode.cardId)
+            return
+        }
+        savedCardId = null
+        tileBounds.clear()
+        _tiles.value = null
+        _loadError.value = false
         _completedIndices.value = emptySet()
         _tileUploadState.value = emptyMap()
         _cardOwnerInfo.value = null
         _gameThemeName.value = null
         _isCardComplete.value = false
         _isCardVerified.value = false
-        return when (mode) {
-            is ViewCardMode.Create -> {
-                _gameThemeName.value = mode.gameTheme.name
-                repository
-                    .hasIncompleteCardForTheme(mode.gameTheme.id)
-                    .onSuccess { _hasExistingIncompleteCard.value = it }
-                repository.getCardTilesForTheme(mode.gameTheme.id)
-            }
-
-            is ViewCardMode.ViewOwn -> {
-                repository.getCard(mode.cardId).onSuccess { card ->
-                    _gameThemeName.value = card.gameTheme.name
-                    _isCardComplete.value = card.isComplete
-                    _isCardVerified.value = card.isVerified
-                    authRepository.currentUser().first()?.let { user ->
-                        _cardOwnerInfo.value =
-                            CardOwnerInfo(
-                                username = user.displayName ?: "You",
-                                avatarUrl = user.avatarUrl,
-                                createdAt = card.createdAt,
-                            )
+        val tilesResult =
+            when (mode) {
+                is ViewCardMode.Create -> {
+                    val existingId = repository.incompleteCardIdForTheme(mode.gameTheme.id).getOrNull()
+                    if (existingId != null) {
+                        _events.tryEmit(ViewCardUiEvent.OpenExistingCard(existingId))
+                        return
                     }
+                    _gameThemeName.value = mode.gameTheme.name
+                    repository.getCardTilesForTheme(mode.gameTheme.id)
                 }
-                val tilesResult = repository.getCardTilesForCard(mode.cardId)
-                loadCompletedTilesWithMedia(mode.cardId)
-                tilesResult
-            }
 
-            is ViewCardMode.ViewOther -> {
-                repository.getCard(mode.cardId).onSuccess { card ->
-                    _gameThemeName.value = card.gameTheme.name
-                    _isCardComplete.value = card.isComplete
-                    _isCardVerified.value = card.isVerified
+                is ViewCardMode.ViewOwn -> {
+                    loadOwnCardInfo(mode.cardId)
+                    val result = repository.getCardTilesForCard(mode.cardId)
+                    loadCompletedTilesWithMedia(mode.cardId)
+                    result
                 }
-                val tilesResult = repository.getCardTilesForCard(mode.cardId)
-                loadCompletedTilesWithMedia(mode.cardId)
-                repository.getCardOwnerInfo(mode.cardId).onSuccess { _cardOwnerInfo.value = it }
-                tilesResult
+
+                is ViewCardMode.ViewOther -> {
+                    repository.getCard(mode.cardId).onSuccess { card ->
+                        _gameThemeName.value = card.gameTheme.name
+                        _isCardComplete.value = card.isComplete
+                        _isCardVerified.value = card.isVerified
+                    }
+                    val result = repository.getCardTilesForCard(mode.cardId)
+                    loadCompletedTilesWithMedia(mode.cardId)
+                    repository.getCardOwnerInfo(mode.cardId).onSuccess { _cardOwnerInfo.value = it }
+                    result
+                }
+            }
+        tilesResult.fold(
+            onSuccess = { _tiles.value = it },
+            onFailure = { _loadError.value = true },
+        )
+    }
+
+    private suspend fun loadOwnCardInfo(cardId: Int) {
+        repository.getCard(cardId).onSuccess { card ->
+            _gameThemeName.value = card.gameTheme.name
+            _isCardComplete.value = card.isComplete
+            _isCardVerified.value = card.isVerified
+            authRepository.currentUser().first()?.let { user ->
+                _cardOwnerInfo.value =
+                    CardOwnerInfo(
+                        username = user.displayName ?: "You",
+                        avatarUrl = user.avatarUrl,
+                        createdAt = card.createdAt,
+                    )
             }
         }
     }
@@ -179,16 +223,44 @@ class ViewCardViewModel(
         }
     }
 
-    suspend fun playCard(gameThemeId: Int) {
-        val result = repository.saveCard(gameThemeId)
-        result.fold(
-            onSuccess = { cardId ->
-                _events.tryEmit(ViewCardUiEvent.CreateCardSuccessMessage("Card successfully played", cardId))
-            },
-            onFailure = {
-                _events.tryEmit(ViewCardUiEvent.ErrorMessage("Technical issue, please try again later"))
-            },
-        )
+    private class Started(
+        val cardId: Int,
+        val isNew: Boolean,
+    )
+
+    // Resolves the card an action applies to, saving a Create card on its first action. Null = can't act.
+    private suspend fun startCard(mode: ViewCardMode): Started? =
+        when (mode) {
+            is ViewCardMode.ViewOwn -> Started(mode.cardId, isNew = false)
+            is ViewCardMode.ViewOther -> null
+            is ViewCardMode.Create ->
+                saveMutex.withLock {
+                    savedCardId?.let { return@withLock Started(it, isNew = false) }
+                    repository.saveCard(mode.gameTheme.id).fold(
+                        onSuccess = { id ->
+                            savedCardId = id
+                            _completedIndices.value += FREE_SPACE_INDEX
+                            Started(id, isNew = true)
+                        },
+                        onFailure = {
+                            _events.tryEmit(ViewCardUiEvent.ErrorMessage("Couldn't start your card, please try again"))
+                            null
+                        },
+                    )
+                }
+        }
+
+    // Emitted only once the first action lands, so the route swap never reloads over an in-flight mark.
+    private fun finishStart(started: Started) {
+        if (started.isNew) _events.tryEmit(ViewCardUiEvent.CardStarted(started.cardId))
+    }
+
+    // A first action that fails after its save rolls the save back, so no empty card is left behind.
+    private suspend fun undoStart(started: Started) {
+        if (!started.isNew) return
+        repository.deleteCard(started.cardId)
+        savedCardId = null
+        _completedIndices.value -= FREE_SPACE_INDEX
     }
 
     suspend fun deleteCard(cardId: Int) {
@@ -200,35 +272,43 @@ class ViewCardViewModel(
         }
     }
 
+    // Returns whether the change landed.
     suspend fun markTileComplete(
-        cardId: Int,
+        mode: ViewCardMode,
         tileIndex: Int,
         completed: Boolean,
-    ) {
+    ): Boolean {
+        val started = startCard(mode) ?: return false
         val previous = _completedIndices.value
         _completedIndices.value = if (completed) previous + tileIndex else previous - tileIndex
 
-        val result = repository.setTileCompleted(cardId, tileIndex, completed)
+        val result = repository.setTileCompleted(started.cardId, tileIndex, completed)
         if (result.isFailure) {
             _completedIndices.value = previous
+            undoStart(started)
             _events.tryEmit(ViewCardUiEvent.ErrorMessage("Technical issue, please try again later"))
-            return
+            return false
         }
+        finishStart(started)
 
         repository
-            .getCardCompleted(cardId)
+            .getCardCompleted(started.cardId)
             .onSuccess { isComplete ->
                 _isCardComplete.value = isComplete
                 if (isComplete) _events.tryEmit(ViewCardUiEvent.BingoAchieved)
             }
+        return true
     }
 
     private val _events = MutableSharedFlow<ViewCardUiEvent>(extraBufferCapacity = 1)
     val events: SharedFlow<ViewCardUiEvent> = _events.asSharedFlow()
 
     sealed interface ViewCardUiEvent {
-        data class CreateCardSuccessMessage(
-            val message: String,
+        data class CardStarted(
+            val cardId: Int,
+        ) : ViewCardUiEvent
+
+        data class OpenExistingCard(
             val cardId: Int,
         ) : ViewCardUiEvent
 
@@ -239,5 +319,9 @@ class ViewCardViewModel(
         data object BingoAchieved : ViewCardUiEvent
 
         data object CardDeleted : ViewCardUiEvent
+    }
+
+    companion object {
+        const val FREE_SPACE_INDEX = 12
     }
 }

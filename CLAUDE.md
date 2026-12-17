@@ -54,7 +54,7 @@ This is a **Kotlin Multiplatform** project with two Gradle modules — `shared/`
 
 ### Navigation
 
-Navigation 3, via the Compose Multiplatform artifact (`org.jetbrains.androidx.navigation3:navigation3-ui`), not Android-only Jetpack Navigation. Routes are `@Serializable` `NavKey` sealed interfaces in `nav/Route.kt`; the tabs are `MainRoute.CreateCard`/`MyCards`/`Leaderboard`. `AppNavigator` (commonMain, Koin singleton) owns both back stacks: the root stack rendered in `App.kt` (auth routes, `MainGraph`, and `SettingsRoute`/`SubscriptionRoute`/`ViewCardRoute`/`ViewCardsRoute` pushed on top), and `tabBackStack` rendered by the nested `NavDisplay` in `AppScaffold`. Open screens with `navigator.push(...)`, close them with `navigator.pop()`, and switch tabs with `selectTab()`, which replaces the tab stack and logs `screen_view`. Dialog-style routes use `DialogSceneStrategy.dialog(...)` metadata so the screen behind stays visible. Don't add `mutableStateOf` overlay flags for new screens; add a route. When adding a route, mark it `@Serializable` (iOS has no reflection-based serialization).
+Navigation 3, via the Compose Multiplatform artifact (`org.jetbrains.androidx.navigation3:navigation3-ui`), not Android-only Jetpack Navigation. Routes are `@Serializable` `NavKey` sealed interfaces in `nav/Route.kt`; the tabs are `MainRoute.CreateCard`/`MyCards`/`Leaderboard`. `AppNavigator` (commonMain, Koin singleton) owns both back stacks: the root stack rendered in `App.kt` (auth routes, `MainGraph`, and `SettingsRoute`/`SubscriptionRoute`/`ViewCardRoute`/`ViewCardsRoute`/`TileDetailRoute` pushed on top), and `tabBackStack` rendered by the nested `NavDisplay` in `AppScaffold`. Open screens with `navigator.push(...)`, close them with `navigator.pop()`, and switch tabs with `selectTab()`, which replaces the tab stack and logs `screen_view`. Dialog-style routes use `DialogSceneStrategy.dialog(...)` metadata so the screen behind stays visible. Don't add `mutableStateOf` overlay flags for new screens; add a route. When adding a route, mark it `@Serializable` (iOS has no reflection-based serialization).
 
 ### ViewModels
 
@@ -82,13 +82,14 @@ Two OAuth flows are supported: Google and Facebook.
 |---|---|
 | Game theme picker (create card flow) | `GameThemeScreen` / `GameThemesViewModel` |
 | View/Create/Edit a bingo card | `ViewCardDialogContent` (via `ViewCardRoute`) / `ViewCardViewModel` |
+| One tile: complete, photo, un-complete | `TileDetailDialogContent` (via `TileDetailRoute`) / `ViewCardViewModel` |
 | Another user's card list | `ViewCardsDialogContent` (via `ViewCardsRoute`) / `ViewCardsViewModel` |
 | My saved cards | `MyCardsScreen` / `MyCardsViewModel` |
 | Leaderboard | `LeaderboardScreen` / `LeaderboardViewModel` |
 | Settings / sign out | `SettingsScreen` / `SettingsViewModel` |
 | Subscription paywall | `SubscriptionScreen` / `SubscriptionViewModel` |
 
-`ViewCardMode` controls the behavior of `ViewCardDialogContent`: `Create(gameThemeId)`, `ViewOwn(cardId)`, `ViewOther(cardId)`.
+`ViewCardMode` controls the behavior of `ViewCardDialogContent`: `Create(gameTheme)`, `ViewOwn(cardId)`, `ViewOther(cardId)`. `Create` is a playable but unsaved card: `ViewCardViewModel.startCard` saves it on the first tile completion or photo (never the free space), and rolls the save back if that first action fails. `ViewCardViewModel` is a singleton holding the one open card (tiles, marks, uploads), which both the card dialog and the tile dialog read.
 
 `UIState` (`views/UIState.kt`) is the common sealed class for async state across ViewModels — use it for loading/success/error.
 

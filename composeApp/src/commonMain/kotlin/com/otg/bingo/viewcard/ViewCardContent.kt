@@ -10,10 +10,9 @@ import androidx.compose.animation.core.tween
 import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
 import androidx.compose.animation.togetherWith
-import androidx.compose.foundation.ExperimentalFoundationApi
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
-import androidx.compose.foundation.combinedClickable
+import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -30,7 +29,6 @@ import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Star
 import androidx.compose.material3.AlertDialog
-import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.Icon
@@ -50,7 +48,10 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.geometry.Rect
 import androidx.compose.ui.layout.ContentScale
+import androidx.compose.ui.layout.boundsInWindow
+import androidx.compose.ui.layout.onGloballyPositioned
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
@@ -59,117 +60,74 @@ import androidx.compose.ui.unit.sp
 import coil3.compose.AsyncImage
 import com.otg.bingo.icons.toIcon
 import com.otg.bingo.icons.toPainter
-import com.otg.bingo.media.MediaPickerSheet
-import com.otg.bingo.media.rememberMediaPicker
 import com.otg.bingo.model.CardTile
-import com.otg.bingo.util.loggi
 import kotlinx.coroutines.launch
-import kotlinx.coroutines.withTimeoutOrNull
 import org.koin.compose.koinInject
 
 @Composable
 fun ViewCardContent(
     mode: ViewCardMode,
-    onClose: () -> Unit,
-    onCreateCardSuccess: (cardId: Int) -> Unit = {},
+    onCardStarted: (cardId: Int) -> Unit = {},
+    onOpenCard: (cardId: Int) -> Unit = {},
     onCardDeleted: () -> Unit = {},
     onBingoAchieved: () -> Unit = {},
+    onTileClick: (index: Int) -> Unit = {},
     snackbarHostState: SnackbarHostState = remember { SnackbarHostState() },
     modifier: Modifier = Modifier,
     viewCardViewModel: ViewCardViewModel = koinInject(),
 ) {
-    val playCardScope = rememberCoroutineScope()
+    val scope = rememberCoroutineScope()
     val tileUploadState by viewCardViewModel.tileUploadState.collectAsState()
     val cardOwnerInfo by viewCardViewModel.cardOwnerInfo.collectAsState()
+    val tiles by viewCardViewModel.tiles.collectAsState()
+    val loadError by viewCardViewModel.loadError.collectAsState()
+    val completedIndices by viewCardViewModel.completedIndices.collectAsState()
+    val isCardComplete by viewCardViewModel.isCardComplete.collectAsState()
+    val isCardVerified by viewCardViewModel.isCardVerified.collectAsState()
+    val appConfig by viewCardViewModel.appConfig.collectAsState()
+    var showDeleteConfirmation by remember { mutableStateOf(false) }
 
-    var longPressedTileIndex by remember { mutableStateOf<Int?>(null) }
-    var showMediaSheet by remember { mutableStateOf(false) }
-
-    val mediaPicker =
-        rememberMediaPicker { bytes ->
-            val capturedIndex = longPressedTileIndex ?: return@rememberMediaPicker
-            longPressedTileIndex = null
-            if (bytes != null && mode is ViewCardMode.ViewOwn) {
-                playCardScope.launch {
-                    viewCardViewModel.uploadTileMedia(mode.cardId, capturedIndex, bytes)
-                }
+    LaunchedEffect(viewCardViewModel) {
+        viewCardViewModel.events.collect { event ->
+            when (event) {
+                is ViewCardViewModel.ViewCardUiEvent.CardStarted -> onCardStarted(event.cardId)
+                is ViewCardViewModel.ViewCardUiEvent.OpenExistingCard -> onOpenCard(event.cardId)
+                is ViewCardViewModel.ViewCardUiEvent.ErrorMessage ->
+                    if (!viewCardViewModel.isTileDialogOpen) snackbarHostState.showSnackbar(event.message)
+                is ViewCardViewModel.ViewCardUiEvent.BingoAchieved -> onBingoAchieved()
+                is ViewCardViewModel.ViewCardUiEvent.CardDeleted -> onCardDeleted()
             }
         }
+    }
+
+    LaunchedEffect(mode) { viewCardViewModel.load(mode) }
+
+    if (showDeleteConfirmation) {
+        AlertDialog(
+            onDismissRequest = { showDeleteConfirmation = false },
+            title = { Text("Delete Card") },
+            text = { Text("Are you sure you want to delete this card? This cannot be undone.") },
+            confirmButton = {
+                TextButton(
+                    onClick = {
+                        showDeleteConfirmation = false
+                        if (mode is ViewCardMode.ViewOwn) {
+                            scope.launch { viewCardViewModel.deleteCard(mode.cardId) }
+                        }
+                    },
+                ) {
+                    Text("Delete", color = MaterialTheme.colorScheme.error)
+                }
+            },
+            dismissButton = {
+                TextButton(onClick = { showDeleteConfirmation = false }) {
+                    Text("Cancel")
+                }
+            },
+        )
+    }
 
     Box(modifier = modifier.fillMaxSize()) {
-        // region events
-        LaunchedEffect(viewCardViewModel) {
-            viewCardViewModel.events.collect { event ->
-                when (event) {
-                    is ViewCardViewModel.ViewCardUiEvent.CreateCardSuccessMessage -> {
-                        launch {
-                            withTimeoutOrNull(1000) {
-                                loggi("showing success snackbar")
-                                snackbarHostState.showSnackbar(event.message)
-                            }
-                            onCreateCardSuccess(event.cardId)
-                        }
-                    }
-
-                    is ViewCardViewModel.ViewCardUiEvent.ErrorMessage ->
-                        snackbarHostState.showSnackbar(event.message)
-
-                    is ViewCardViewModel.ViewCardUiEvent.BingoAchieved ->
-                        onBingoAchieved()
-
-                    is ViewCardViewModel.ViewCardUiEvent.CardDeleted -> onCardDeleted()
-                }
-            }
-        }
-        // endregion events
-
-        // region state
-        var selectedIndices by remember { mutableStateOf(emptySet<Int>()) }
-        val completedIndices by viewCardViewModel.completedIndices.collectAsState()
-
-        var tiles by remember { mutableStateOf<List<CardTile>?>(null) }
-        var loadError by remember { mutableStateOf(false) }
-        var showDeleteConfirmation by remember { mutableStateOf(false) }
-
-        LaunchedEffect(mode) {
-            tiles = null
-            loadError = false
-            val result = viewCardViewModel.loadTiles(mode)
-            result.fold(
-                onSuccess = { tiles = it },
-                onFailure = { loadError = true },
-            )
-        }
-
-        if (showDeleteConfirmation) {
-            AlertDialog(
-                onDismissRequest = { showDeleteConfirmation = false },
-                title = { Text("Delete Card") },
-                text = { Text("Are you sure you want to delete this card? This cannot be undone.") },
-                confirmButton = {
-                    TextButton(
-                        onClick = {
-                            showDeleteConfirmation = false
-                            if (mode is ViewCardMode.ViewOwn) {
-                                playCardScope.launch { viewCardViewModel.deleteCard(mode.cardId) }
-                            }
-                        },
-                    ) {
-                        Text("Delete", color = MaterialTheme.colorScheme.error)
-                    }
-                },
-                dismissButton = {
-                    TextButton(onClick = { showDeleteConfirmation = false }) {
-                        Text("Cancel")
-                    }
-                },
-            )
-        }
-
-        val isCardComplete by viewCardViewModel.isCardComplete.collectAsState()
-        val isCardVerified by viewCardViewModel.isCardVerified.collectAsState()
-        val appConfig by viewCardViewModel.appConfig.collectAsState()
-
         if (loadError) {
             Box(Modifier.padding(32.dp)) {
                 Text("Error loading data...")
@@ -191,50 +149,14 @@ fun ViewCardContent(
                 CardTileGrid(
                     tiles = tiles,
                     showIcon = appConfig.showTileIcons,
-                    selectedIndices = if (mode is ViewCardMode.Create) selectedIndices else completedIndices,
+                    selectedIndices = completedIndices,
                     tileUploadState = tileUploadState,
-                    onTileClick = { index ->
-                        if (mode is ViewCardMode.ViewOwn && index != 12) {
-                            playCardScope.launch {
-                                viewCardViewModel.markTileComplete(mode.cardId, index, index !in completedIndices)
-                            }
-                        }
-                    },
-                    onTileLongClick = { index ->
-                        if (mode is ViewCardMode.ViewOwn && index != 12) {
-                            longPressedTileIndex = index
-                            showMediaSheet = true
-                        }
-                    },
+                    onTileClick = onTileClick,
+                    onTileBounds = { index, bounds -> viewCardViewModel.tileBounds[index] = bounds },
                 )
-                val hasExistingIncompleteCard by viewCardViewModel.hasExistingIncompleteCard.collectAsState()
-                if (mode is ViewCardMode.Create && tiles != null) {
-                    if (hasExistingIncompleteCard) {
-                        Text(
-                            text = "Finish your existing ${mode.gameTheme.name} card before playing again",
-                            style = MaterialTheme.typography.bodyMedium,
-                            color = MaterialTheme.colorScheme.onSurfaceVariant,
-                            textAlign = TextAlign.Center,
-                            modifier =
-                                Modifier
-                                    .align(Alignment.CenterHorizontally)
-                                    .padding(horizontal = 24.dp, vertical = 8.dp),
-                        )
-                    } else {
-                        Button(
-                            modifier = Modifier.align(Alignment.CenterHorizontally),
-                            onClick = {
-                                playCardScope.launch {
-                                    viewCardViewModel.playCard(mode.gameTheme.id)
-                                }
-                            },
-                        ) {
-                            Text(text = "Play card!", color = MaterialTheme.colorScheme.onPrimary)
-                        }
-                    }
-                } else if (mode is ViewCardMode.ViewOwn && tiles != null) {
+                if (tiles != null && mode !is ViewCardMode.ViewOther) {
                     Text(
-                        text = "Long-press a tile to upload photo proof!",
+                        text = if (mode is ViewCardMode.Create) "Tap a tile to start playing!" else "Tap a tile to mark it or add a photo",
                         style = MaterialTheme.typography.bodySmall,
                         color = MaterialTheme.colorScheme.onSurfaceVariant,
                         textAlign = TextAlign.Center,
@@ -243,6 +165,8 @@ fun ViewCardContent(
                                 .align(Alignment.CenterHorizontally)
                                 .padding(horizontal = 24.dp, vertical = 4.dp),
                     )
+                }
+                if (mode is ViewCardMode.ViewOwn && tiles != null) {
                     TextButton(
                         modifier = Modifier.align(Alignment.CenterHorizontally),
                         colors =
@@ -260,16 +184,6 @@ fun ViewCardContent(
             }
         }
     }
-
-    if (showMediaSheet) {
-        MediaPickerSheet(
-            onDismiss = { showMediaSheet = false },
-            onSourceSelected = { source ->
-                showMediaSheet = false
-                mediaPicker.launch(source)
-            },
-        )
-    }
 }
 
 @Composable
@@ -280,7 +194,7 @@ fun CardTileGrid(
     selectedIndices: Set<Int> = emptySet(),
     tileUploadState: Map<Int, ViewCardViewModel.TileUploadState> = emptyMap(),
     onTileClick: (index: Int) -> Unit = {},
-    onTileLongClick: (index: Int) -> Unit = {},
+    onTileBounds: (index: Int, bounds: Rect) -> Unit = { _, _ -> },
 ) {
     Column(
         modifier = modifier.padding(8.dp),
@@ -312,7 +226,7 @@ fun CardTileGrid(
                                 showIcon = showIcon,
                                 uploadState = tileUploadState[index],
                                 onClick = { onTileClick(index) },
-                                onLongClick = { onTileLongClick(index) },
+                                modifier = Modifier.onGloballyPositioned { onTileBounds(index, it.boundsInWindow()) },
                             )
                         }
                     }
@@ -380,24 +294,22 @@ fun CardTileShimmer(
     )
 }
 
-@OptIn(ExperimentalFoundationApi::class)
 @Composable
 fun CardTileItem(
     tile: CardTile,
+    modifier: Modifier = Modifier,
     isSelected: Boolean = false,
     showIcon: Boolean = true,
     uploadState: ViewCardViewModel.TileUploadState? = null,
     onClick: () -> Unit = {},
-    onLongClick: () -> Unit = {},
 ) {
     val backgroundColor =
         if (isSelected) MaterialTheme.colorScheme.primaryContainer else MaterialTheme.colorScheme.surface
     val contentColor =
         if (isSelected) MaterialTheme.colorScheme.onPrimaryContainer else MaterialTheme.colorScheme.onSurface
     val hasPhoto = uploadState is ViewCardViewModel.TileUploadState.Done
-    var showFullScreenPhoto by remember { mutableStateOf(false) }
 
-    Box(modifier = Modifier.aspectRatio(if (showIcon) 3f / 5f else 1f)) {
+    Box(modifier = modifier.aspectRatio(if (showIcon) 3f / 5f else 1f)) {
         Surface(
             modifier = Modifier.matchParentSize(),
             shape = MaterialTheme.shapes.medium,
@@ -409,7 +321,7 @@ fun CardTileItem(
                 modifier =
                     Modifier
                         .matchParentSize()
-                        .combinedClickable(onClick = onClick, onLongClick = onLongClick),
+                        .clickable(onClick = onClick),
                 verticalArrangement = if (hasPhoto) Arrangement.Bottom else Arrangement.Center,
                 horizontalAlignment = Alignment.CenterHorizontally,
             ) {
@@ -473,10 +385,7 @@ fun CardTileItem(
                             .padding(3.dp)
                             .clip(MaterialTheme.shapes.medium)
                             .align(Alignment.TopCenter)
-                            .combinedClickable(
-                                onClick = { showFullScreenPhoto = true },
-                                onLongClick = onLongClick,
-                            ),
+                            .clickable(onClick = onClick),
                 )
                 if (uploadState.isVerified) {
                     Icon(
@@ -493,24 +402,5 @@ fun CardTileItem(
             }
             null -> Unit
         }
-    }
-
-    if (showFullScreenPhoto && uploadState is ViewCardViewModel.TileUploadState.Done) {
-        AlertDialog(
-            onDismissRequest = { showFullScreenPhoto = false },
-            confirmButton = {
-                TextButton(onClick = { showFullScreenPhoto = false }) {
-                    Text("Close")
-                }
-            },
-            text = {
-                AsyncImage(
-                    model = uploadState.publicUrl,
-                    contentDescription = "Photo proof",
-                    contentScale = ContentScale.Fit,
-                    modifier = Modifier.fillMaxWidth(),
-                )
-            },
-        )
     }
 }

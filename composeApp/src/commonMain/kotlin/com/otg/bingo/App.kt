@@ -27,10 +27,13 @@ import com.otg.bingo.nav.MainGraph
 import com.otg.bingo.nav.Route
 import com.otg.bingo.nav.SettingsRoute
 import com.otg.bingo.nav.SubscriptionRoute
+import com.otg.bingo.nav.TileDetailRoute
 import com.otg.bingo.nav.ViewCardRoute
 import com.otg.bingo.nav.ViewCardsRoute
 import com.otg.bingo.subscription.SubscriptionScreen
 import com.otg.bingo.theme.BingoTheme
+import com.otg.bingo.viewcard.TileDetailDialogContent
+import com.otg.bingo.viewcard.TileDetailDialogProperties
 import com.otg.bingo.viewcard.ViewCardDialogContent
 import com.otg.bingo.viewcard.ViewCardDialogProperties
 import com.otg.bingo.viewcard.ViewCardMode
@@ -87,10 +90,15 @@ fun App(
                         ViewCardDialogContent(
                             mode = route.mode,
                             onClose = navigator::pop,
-                            onCreateCardSuccess = { cardId -> navigator.replaceTop(ViewCardRoute(ViewCardMode.ViewOwn(cardId))) },
+                            onCardStarted = { cardId -> navigator.replace(route, ViewCardRoute(ViewCardMode.ViewOwn(cardId))) },
+                            onOpenCard = { cardId -> navigator.replace(route, ViewCardRoute(ViewCardMode.ViewOwn(cardId))) },
                             onCardDeleted = navigator::pop,
+                            onTileClick = { index -> navigator.push(TileDetailRoute(route.mode, index)) },
                             onNavigateToLeaderboard = navigator::goToLeaderboard,
                         )
+                    }
+                    entry<TileDetailRoute>(metadata = DialogSceneStrategy.dialog(TileDetailDialogProperties)) { route ->
+                        TileDetailDialogContent(mode = route.mode, tileIndex = route.tileIndex, onClose = navigator::pop)
                     }
                     entry<ViewCardsRoute>(metadata = DialogSceneStrategy.dialog(ViewCardsDialogProperties)) { route ->
                         ViewCardsDialogContent(

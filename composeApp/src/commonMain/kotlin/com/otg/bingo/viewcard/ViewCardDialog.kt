@@ -43,8 +43,10 @@ val ViewCardDialogProperties =
 fun ViewCardDialogContent(
     mode: ViewCardMode,
     onClose: () -> Unit,
-    onCreateCardSuccess: (cardId: Int) -> Unit = {},
+    onCardStarted: (cardId: Int) -> Unit = {},
+    onOpenCard: (cardId: Int) -> Unit = {},
     onCardDeleted: () -> Unit = {},
+    onTileClick: (index: Int) -> Unit = {},
     onNavigateToLeaderboard: () -> Unit = {},
 ) {
     val snackbarHostState = remember { SnackbarHostState() }
@@ -65,11 +67,12 @@ fun ViewCardDialogContent(
         ) {
             Box(modifier = Modifier.fillMaxSize()) {
                 ViewCardContent(
-                    mode,
-                    onClose,
-                    onCreateCardSuccess,
-                    onCardDeleted,
+                    mode = mode,
+                    onCardStarted = onCardStarted,
+                    onOpenCard = onOpenCard,
+                    onCardDeleted = onCardDeleted,
                     onBingoAchieved = { showBingoCelebration = true },
+                    onTileClick = onTileClick,
                     snackbarHostState = snackbarHostState,
                     modifier = Modifier.padding(top = 48.dp),
                 )

@@ -159,7 +159,7 @@ class BingoRepositoryImpl(
         }
     }
 
-    override suspend fun hasIncompleteCardForTheme(gameThemeId: Int): Result<Boolean> {
+    override suspend fun incompleteCardIdForTheme(gameThemeId: Int): Result<Int?> {
         val userId =
             authRepository.currentUser().first()?.userId
                 ?: return Result.failure(Exception("No user logged in"))
@@ -168,7 +168,7 @@ class BingoRepositoryImpl(
                 "${SUPABASE_HOST}/rest/v1/Card?game_theme_id=eq.$gameThemeId&completed=eq.false&user_id=eq.$userId&select=id",
             )
         return if (response.isSuccess()) {
-            Result.success(response.body<List<CardIdDto>>().isNotEmpty())
+            Result.success(response.body<List<CardIdDto>>().firstOrNull()?.id)
         } else {
             Result.failure(Exception("GET incomplete card check failed"))
         }

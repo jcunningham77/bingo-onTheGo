@@ -174,6 +174,16 @@ fun GameThemesPager(
                                         style = MaterialTheme.typography.headlineMedium,
                                         color = Color.White,
                                     )
+                                    Text(
+                                        modifier =
+                                            Modifier
+                                                .align(Alignment.BottomEnd)
+                                                .padding(16.dp)
+                                                .padding(horizontal = 8.dp, vertical = 8.dp),
+                                        text = "Tap to play",
+                                        style = MaterialTheme.typography.labelLarge,
+                                        color = Color.White.copy(alpha = 0.85f),
+                                    )
                                 }
 
                                 if (pagerState.currentPage < gameThemes.size - 1) {
