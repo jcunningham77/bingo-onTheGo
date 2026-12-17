@@ -28,10 +28,12 @@ import io.ktor.http.ContentType
 import io.ktor.http.HttpHeaders
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.flow.Flow
+import kotlinx.coroutines.flow.MutableSharedFlow
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.flatMapLatest
 import kotlinx.coroutines.flow.flow
 import kotlinx.coroutines.flow.flowOf
+import kotlinx.coroutines.flow.merge
 
 class BingoRepositoryImpl(
     val httpClient: HttpClient,
@@ -40,6 +42,9 @@ class BingoRepositoryImpl(
     val analyticsLogger: AnalyticsLogger,
     val crashReporter: CrashReporter,
 ) : BingoRepository {
+    // Our own writes, so lists refresh without waiting on realtime.
+    private val localCardChanges = MutableSharedFlow<Unit>(extraBufferCapacity = 1)
+
     override suspend fun getGameThemes(): Result<List<GameTheme>> {
         val themesHttpResponse = httpClient.get("${SUPABASE_HOST}/rest/v1/GameTheme")
 
@@ -175,7 +180,9 @@ class BingoRepositoryImpl(
             return Result.failure(Exception("DELETE completed tiles failed"))
         }
         val deleteCardResponse = httpClient.delete("${SUPABASE_HOST}/rest/v1/Card?id=eq.$cardId")
-        return if (deleteCardResponse.isSuccess()) Result.success(Unit) else Result.failure(Exception("DELETE card failed"))
+        if (!deleteCardResponse.isSuccess()) return Result.failure(Exception("DELETE card failed"))
+        localCardChanges.tryEmit(Unit)
+        return Result.success(Unit)
     }
 
     override suspend fun saveCard(gameThemeId: Int): Result<Int> {
@@ -223,7 +230,7 @@ class BingoRepositoryImpl(
                         // 1. Initial fetch — show data immediately on load
                         emit(fetchMyCards(userProfile.userId))
                         // 2. Re-fetch whenever Card or CompletedTiles rows change
-                        realtimeClient.tableChanges("Card", "CompletedTiles").collect {
+                        merge(realtimeClient.tableChanges("Card", "CompletedTiles"), localCardChanges).collect {
                             emit(fetchMyCards(userProfile.userId))
                         }
                     }

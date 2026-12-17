@@ -23,12 +23,14 @@ import androidx.navigation3.runtime.entryProvider
 import androidx.navigation3.ui.NavDisplay
 import com.otg.bingo.ads.AdBannerSlot
 import com.otg.bingo.cards.MyCardsScreen
+import com.otg.bingo.cards.ViewCardsMode
 import com.otg.bingo.createcard.gamethemes.GameThemeScreen
 import com.otg.bingo.leaderboard.LeaderboardScreen
 import com.otg.bingo.nav.AppNavigator
 import com.otg.bingo.nav.MainRoute
 import com.otg.bingo.nav.SettingsRoute
 import com.otg.bingo.nav.ViewCardRoute
+import com.otg.bingo.nav.ViewCardsRoute
 import com.otg.bingo.navigation.BrandingTopBarWithAvatar
 import com.otg.bingo.util.loggi
 import com.otg.bingo.viewcard.ViewCardMode
@@ -108,10 +110,18 @@ fun AppScaffold(
                             }
                             entry<MainRoute.MyCards> {
                                 MyCardsScreen(
-                                    onNavigateToLeaderboard = { navigator.selectTab(MainRoute.Leaderboard) },
+                                    onCardClick = { cardId -> navigator.push(ViewCardRoute(ViewCardMode.ViewOwn(cardId))) },
                                 )
                             }
-                            entry<MainRoute.Leaderboard> { LeaderboardScreen() }
+                            entry<MainRoute.Leaderboard> {
+                                LeaderboardScreen(
+                                    onUserClick = { user ->
+                                        navigator.push(
+                                            ViewCardsRoute(ViewCardsMode.ViewOther(user.userId, user.username, user.avatarUrl)),
+                                        )
+                                    },
+                                )
+                            }
                         },
                 )
             }

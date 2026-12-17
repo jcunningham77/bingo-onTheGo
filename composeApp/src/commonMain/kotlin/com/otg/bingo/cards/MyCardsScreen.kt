@@ -33,8 +33,6 @@ import com.otg.bingo.leaderboard.FloatingDeltaLabel
 import com.otg.bingo.model.Card
 import com.otg.bingo.util.TimeAgoText
 import com.otg.bingo.util.loggi
-import com.otg.bingo.viewcard.ViewCardDialog
-import com.otg.bingo.viewcard.ViewCardMode
 import com.otg.bingo.views.UiState
 import com.otg.bingo.views.toUIState
 import org.koin.compose.koinInject
@@ -43,33 +41,15 @@ import kotlin.math.roundToInt
 
 @Composable
 fun MyCardsScreen(
-    onNavigateToLeaderboard: () -> Unit = {},
+    onCardClick: (cardId: Int) -> Unit = {},
     viewCardsViewModel: ViewCardsViewModel = koinInject(),
 ) {
-    var viewingCardId by remember { mutableStateOf<Int?>(null) }
-    var refreshKey by remember { mutableStateOf(0) }
-
-    viewingCardId?.let { cardId ->
-        ViewCardDialog(
-            mode = ViewCardMode.ViewOwn(cardId),
-            onClose = { viewingCardId = null },
-            onCardDeleted = {
-                viewingCardId = null
-                refreshKey++
-            },
-            onNavigateToLeaderboard = {
-                viewingCardId = null
-                onNavigateToLeaderboard()
-            },
-        )
-    }
-
     var uiState by remember { mutableStateOf<UiState>(UiState.Loading) }
     // Keyed by card id so we can diff incoming realtime updates against the last-seen values.
     var previousCards by remember { mutableStateOf<Map<Int, Card>>(emptyMap()) }
     var activeDeltasByCard by remember { mutableStateOf<Map<Int, String>>(emptyMap()) }
 
-    LaunchedEffect(refreshKey) {
+    LaunchedEffect(Unit) {
         viewCardsViewModel.cards(ViewCardsMode.ViewOwn).collect { result ->
             val newUiState = result.toUIState()
 
@@ -104,7 +84,7 @@ fun MyCardsScreen(
     ViewCardsContent(
         mode = ViewCardsMode.ViewOwn,
         uiState = uiState,
-        onCardClick = { card -> viewingCardId = card.id },
+        onCardClick = { card -> onCardClick(card.id) },
         activeDeltasByCard = activeDeltasByCard,
         onDeltaDismissed = { cardId -> activeDeltasByCard = activeDeltasByCard - cardId },
     )

@@ -18,6 +18,9 @@ import coil3.util.DebugLogger
 import com.otg.bingo.auth.EmailSignInScreen
 import com.otg.bingo.auth.SettingsScreen
 import com.otg.bingo.auth.SignInScreenLayout
+import com.otg.bingo.cards.ViewCardsDialogContent
+import com.otg.bingo.cards.ViewCardsDialogProperties
+import com.otg.bingo.cards.ViewCardsMode
 import com.otg.bingo.nav.AppNavigator
 import com.otg.bingo.nav.AuthRoute
 import com.otg.bingo.nav.MainGraph
@@ -25,6 +28,7 @@ import com.otg.bingo.nav.Route
 import com.otg.bingo.nav.SettingsRoute
 import com.otg.bingo.nav.SubscriptionRoute
 import com.otg.bingo.nav.ViewCardRoute
+import com.otg.bingo.nav.ViewCardsRoute
 import com.otg.bingo.subscription.SubscriptionScreen
 import com.otg.bingo.theme.BingoTheme
 import com.otg.bingo.viewcard.ViewCardDialogContent
@@ -84,7 +88,22 @@ fun App(
                             mode = route.mode,
                             onClose = navigator::pop,
                             onCreateCardSuccess = { cardId -> navigator.replaceTop(ViewCardRoute(ViewCardMode.ViewOwn(cardId))) },
+                            onCardDeleted = navigator::pop,
                             onNavigateToLeaderboard = navigator::goToLeaderboard,
+                        )
+                    }
+                    entry<ViewCardsRoute>(metadata = DialogSceneStrategy.dialog(ViewCardsDialogProperties)) { route ->
+                        ViewCardsDialogContent(
+                            mode = route.mode,
+                            onClose = navigator::pop,
+                            onCardClick = { cardId ->
+                                val cardMode =
+                                    when (route.mode) {
+                                        is ViewCardsMode.ViewOther -> ViewCardMode.ViewOther(cardId)
+                                        ViewCardsMode.ViewOwn -> ViewCardMode.ViewOwn(cardId)
+                                    }
+                                navigator.push(ViewCardRoute(cardMode))
+                            },
                         )
                     }
                 },

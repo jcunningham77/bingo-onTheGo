@@ -28,7 +28,6 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
-import androidx.compose.ui.window.Dialog
 import androidx.compose.ui.window.DialogProperties
 import org.koin.compose.koinInject
 
@@ -39,20 +38,7 @@ val ViewCardDialogProperties =
         dismissOnClickOutside = false,
     )
 
-@Composable
-fun ViewCardDialog(
-    mode: ViewCardMode,
-    onClose: () -> Unit,
-    onCreateCardSuccess: (cardId: Int) -> Unit = {},
-    onCardDeleted: () -> Unit = {},
-    onNavigateToLeaderboard: () -> Unit = {},
-) {
-    Dialog(onDismissRequest = onClose, properties = ViewCardDialogProperties) {
-        ViewCardDialogContent(mode, onClose, onCreateCardSuccess, onCardDeleted, onNavigateToLeaderboard)
-    }
-}
-
-// The dialog body without its window, for hosts that supply their own (e.g. Nav3's DialogSceneStrategy).
+// The dialog body; its window comes from Nav3's DialogSceneStrategy (see ViewCardRoute in App.kt).
 @Composable
 fun ViewCardDialogContent(
     mode: ViewCardMode,

@@ -1,6 +1,7 @@
 package com.otg.bingo.nav
 
 import androidx.navigation3.runtime.NavKey
+import com.otg.bingo.cards.ViewCardsMode
 import com.otg.bingo.viewcard.ViewCardMode
 import kotlinx.serialization.Serializable
 
@@ -30,6 +31,12 @@ data object SubscriptionRoute : Route
 @Serializable
 data class ViewCardRoute(
     val mode: ViewCardMode,
+) : Route
+
+// A user's card list, also a dialog; a ViewCardRoute can stack on top of it.
+@Serializable
+data class ViewCardsRoute(
+    val mode: ViewCardsMode,
 ) : Route
 
 @Serializable

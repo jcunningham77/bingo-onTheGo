@@ -42,8 +42,6 @@ import androidx.compose.ui.unit.IntOffset
 import androidx.compose.ui.unit.dp
 import coil3.compose.AsyncImage
 import com.otg.bingo.ads.AdMrecSlot
-import com.otg.bingo.cards.ViewCardsDialog
-import com.otg.bingo.cards.ViewCardsMode
 import com.otg.bingo.model.LeaderboardUser
 import com.otg.bingo.theme.BingoTheme
 import com.otg.bingo.views.UiState
@@ -55,12 +53,14 @@ import kotlin.math.abs
 import kotlin.math.roundToInt
 
 @Composable
-fun LeaderboardScreen(leaderboardViewModel: LeaderboardViewModel = koinInject()) {
+fun LeaderboardScreen(
+    onUserClick: (LeaderboardUser) -> Unit = {},
+    leaderboardViewModel: LeaderboardViewModel = koinInject(),
+) {
     var uiState by remember { mutableStateOf<UiState>(UiState.Loading) }
     // Keyed by userId so we can diff incoming updates against the last-seen values.
     var previousUsers by remember { mutableStateOf<Map<String, LeaderboardUser>>(emptyMap()) }
     var activeDeltasByUser by remember { mutableStateOf<Map<String, String>>(emptyMap()) }
-    var viewingUserCards by remember { mutableStateOf<LeaderboardUser?>(null) }
 
     LaunchedEffect(Unit) {
         leaderboardViewModel.leaderboardUsers().collect { result ->
@@ -103,23 +103,11 @@ fun LeaderboardScreen(leaderboardViewModel: LeaderboardViewModel = koinInject())
         }
     }
 
-    viewingUserCards?.let { user ->
-        ViewCardsDialog(
-            mode =
-                ViewCardsMode.ViewOther(
-                    userId = user.userId,
-                    username = user.username,
-                    avatarUrl = user.avatarUrl,
-                ),
-            onClose = { viewingUserCards = null },
-        )
-    }
-
     LeaderboardContent(
         uiState = uiState,
         activeDeltasByUser = activeDeltasByUser,
         onDeltaDismissed = { userId -> activeDeltasByUser = activeDeltasByUser - userId },
-        onUserClick = { user -> viewingUserCards = user },
+        onUserClick = onUserClick,
     )
 }
 
