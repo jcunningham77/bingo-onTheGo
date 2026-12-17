@@ -5,10 +5,7 @@ import androidx.compose.foundation.layout.ColumnScope
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.getValue
-import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
-import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.navigation3.runtime.entryProvider
@@ -83,12 +80,10 @@ fun App(
                         SubscriptionScreen(onClose = navigator::pop)
                     }
                     entry<ViewCardRoute>(metadata = DialogSceneStrategy.dialog(ViewCardDialogProperties)) { route ->
-                        // Creating a card switches the same dialog to the new card, as before, without a new entry.
-                        var mode by remember(route) { mutableStateOf(route.mode) }
                         ViewCardDialogContent(
-                            mode = mode,
+                            mode = route.mode,
                             onClose = navigator::pop,
-                            onCreateCardSuccess = { cardId -> mode = ViewCardMode.ViewOwn(cardId) },
+                            onCreateCardSuccess = { cardId -> navigator.replaceTop(ViewCardRoute(ViewCardMode.ViewOwn(cardId))) },
                             onNavigateToLeaderboard = navigator::goToLeaderboard,
                         )
                     }

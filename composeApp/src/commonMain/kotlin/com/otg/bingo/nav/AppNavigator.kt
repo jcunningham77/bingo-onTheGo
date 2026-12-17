@@ -79,6 +79,10 @@ class AppNavigator(
         if (backStack.size > 1) backStack.removeLastOrNull()
     }
 
+    fun replaceTop(route: Route) {
+        if (backStack.size > 1) backStack[backStack.lastIndex] = route
+    }
+
     // Tabs replace the stack rather than push, so switching tabs never builds back history.
     fun selectTab(tab: MainRoute) {
         tabBackStack.clear()
