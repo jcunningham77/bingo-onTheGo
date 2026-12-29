@@ -68,7 +68,6 @@ import org.koin.compose.koinInject
 fun ViewCardContent(
     mode: ViewCardMode,
     onCardStarted: (cardId: Int) -> Unit = {},
-    onOpenCard: (cardId: Int) -> Unit = {},
     onCardDeleted: () -> Unit = {},
     onBingoAchieved: () -> Unit = {},
     onTileClick: (index: Int) -> Unit = {},
@@ -91,7 +90,6 @@ fun ViewCardContent(
         viewCardViewModel.events.collect { event ->
             when (event) {
                 is ViewCardViewModel.ViewCardUiEvent.CardStarted -> onCardStarted(event.cardId)
-                is ViewCardViewModel.ViewCardUiEvent.OpenExistingCard -> onOpenCard(event.cardId)
                 is ViewCardViewModel.ViewCardUiEvent.ErrorMessage ->
                     if (!viewCardViewModel.isTileDialogOpen) snackbarHostState.showSnackbar(event.message)
                 is ViewCardViewModel.ViewCardUiEvent.BingoAchieved -> onBingoAchieved()

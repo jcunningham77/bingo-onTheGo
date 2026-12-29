@@ -18,6 +18,10 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberCoroutineScope
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.navigation3.runtime.entryProvider
 import androidx.navigation3.ui.NavDisplay
@@ -34,15 +38,20 @@ import com.otg.bingo.nav.ViewCardsRoute
 import com.otg.bingo.navigation.BrandingTopBarWithAvatar
 import com.otg.bingo.util.loggi
 import com.otg.bingo.viewcard.ViewCardMode
+import com.otg.bingo.viewcard.ViewCardViewModel
+import kotlinx.coroutines.launch
 import org.koin.compose.koinInject
 
 @Composable
 fun AppScaffold(
     navigator: AppNavigator = koinInject(),
     viewModel: AppScaffoldViewModel = koinInject(),
+    viewCardViewModel: ViewCardViewModel = koinInject(),
 ) {
     val currentUserProfile by viewModel.userProfile().collectAsState(null)
     val currentTab = navigator.currentTab
+    val scope = rememberCoroutineScope()
+    var openingTheme by remember { mutableStateOf(false) }
 
     Scaffold(
         modifier = Modifier.fillMaxSize(),
@@ -104,7 +113,13 @@ fun AppScaffold(
                             entry<MainRoute.CreateCard> {
                                 GameThemeScreen(
                                     onGameThemeSelected = { theme ->
-                                        navigator.push(ViewCardRoute(ViewCardMode.Create(theme)))
+                                        if (!openingTheme) {
+                                            openingTheme = true
+                                            scope.launch {
+                                                navigator.push(ViewCardRoute(viewCardViewModel.modeForTheme(theme)))
+                                                openingTheme = false
+                                            }
+                                        }
                                     },
                                 )
                             }

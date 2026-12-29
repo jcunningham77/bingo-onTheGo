@@ -91,7 +91,6 @@ fun App(
                             mode = route.mode,
                             onClose = navigator::pop,
                             onCardStarted = { cardId -> navigator.replace(route, ViewCardRoute(ViewCardMode.ViewOwn(cardId))) },
-                            onOpenCard = { cardId -> navigator.replace(route, ViewCardRoute(ViewCardMode.ViewOwn(cardId))) },
                             onCardDeleted = navigator::pop,
                             onTileClick = { index -> navigator.push(TileDetailRoute(route.mode, index)) },
                             onNavigateToLeaderboard = navigator::goToLeaderboard,

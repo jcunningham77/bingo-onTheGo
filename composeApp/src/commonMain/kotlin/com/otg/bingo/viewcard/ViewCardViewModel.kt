@@ -4,6 +4,7 @@ import androidx.compose.ui.geometry.Rect
 import com.otg.bingo.model.AppConfig
 import com.otg.bingo.model.CardOwnerInfo
 import com.otg.bingo.model.CardTile
+import com.otg.bingo.model.GameTheme
 import com.otg.bingo.repository.AuthRepository
 import com.otg.bingo.repository.BingoRepository
 import com.otg.bingo.repository.MediaRepository
@@ -143,6 +144,11 @@ class ViewCardViewModel(
     private val _gameThemeName = MutableStateFlow<String?>(null)
     val gameThemeName: StateFlow<String?> = _gameThemeName.asStateFlow()
 
+    // Resolved before the dialog opens, so a theme with an unfinished card never flashes a fresh card first.
+    suspend fun modeForTheme(theme: GameTheme): ViewCardMode =
+        repository.incompleteCardIdForTheme(theme.id).getOrNull()?.let { ViewCardMode.ViewOwn(it) }
+            ?: ViewCardMode.Create(theme)
+
     suspend fun load(mode: ViewCardMode) {
         // A card just saved from Create keeps its tiles and marks; only its nameplate needs loading.
         if (mode is ViewCardMode.ViewOwn && mode.cardId == savedCardId) {
@@ -162,11 +168,6 @@ class ViewCardViewModel(
         val tilesResult =
             when (mode) {
                 is ViewCardMode.Create -> {
-                    val existingId = repository.incompleteCardIdForTheme(mode.gameTheme.id).getOrNull()
-                    if (existingId != null) {
-                        _events.tryEmit(ViewCardUiEvent.OpenExistingCard(existingId))
-                        return
-                    }
                     _gameThemeName.value = mode.gameTheme.name
                     repository.getCardTilesForTheme(mode.gameTheme.id)
                 }
@@ -305,10 +306,6 @@ class ViewCardViewModel(
 
     sealed interface ViewCardUiEvent {
         data class CardStarted(
-            val cardId: Int,
-        ) : ViewCardUiEvent
-
-        data class OpenExistingCard(
             val cardId: Int,
         ) : ViewCardUiEvent
 

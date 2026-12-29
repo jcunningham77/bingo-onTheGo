@@ -44,7 +44,6 @@ fun ViewCardDialogContent(
     mode: ViewCardMode,
     onClose: () -> Unit,
     onCardStarted: (cardId: Int) -> Unit = {},
-    onOpenCard: (cardId: Int) -> Unit = {},
     onCardDeleted: () -> Unit = {},
     onTileClick: (index: Int) -> Unit = {},
     onNavigateToLeaderboard: () -> Unit = {},
@@ -69,7 +68,6 @@ fun ViewCardDialogContent(
                 ViewCardContent(
                     mode = mode,
                     onCardStarted = onCardStarted,
-                    onOpenCard = onOpenCard,
                     onCardDeleted = onCardDeleted,
                     onBingoAchieved = { showBingoCelebration = true },
                     onTileClick = onTileClick,
