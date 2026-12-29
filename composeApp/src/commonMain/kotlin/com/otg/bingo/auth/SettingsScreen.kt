@@ -1,5 +1,6 @@
 package com.otg.bingo.auth
 
+import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Box
@@ -8,12 +9,13 @@ import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.offset
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.ArrowBack
-import androidx.compose.material.icons.filled.Edit
+import androidx.compose.material.icons.filled.PhotoCamera
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
@@ -164,15 +166,23 @@ internal fun SettingsContent(
                     CircularProgressIndicator(modifier = Modifier.size(48.dp))
                 }
             }
-            Icon(
-                imageVector = Icons.Default.Edit,
-                contentDescription = "Edit profile picture",
+            Box(
                 modifier =
                     Modifier
-                        .size(24.dp)
+                        .size(28.dp)
+                        .offset(x = (-2).dp, y = (-2).dp)
                         .clip(CircleShape)
+                        .background(MaterialTheme.colorScheme.primary)
                         .clickable { onAvatarClick() },
-            )
+                contentAlignment = Alignment.Center,
+            ) {
+                Icon(
+                    imageVector = Icons.Filled.PhotoCamera,
+                    contentDescription = "Change profile picture",
+                    tint = MaterialTheme.colorScheme.onPrimary,
+                    modifier = Modifier.size(18.dp),
+                )
+            }
         }
 
         Spacer(Modifier.height(32.dp))
