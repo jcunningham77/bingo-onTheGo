@@ -12,6 +12,10 @@ A user signs in with Google or Facebook, browses available game themes (e.g. an 
 - View other players' cards read-only (`ViewCardMode.ViewOther`) from the leaderboard
 - Check the leaderboard, which ranks players by card count, completed cards, and average progress
 
+## Running locally
+
+This repo is a portfolio project rather than a library, and it isn't set up to build outside the author's machine: it needs private configuration (Supabase, Firebase, RevenueCat, AppLovin) that isn't checked in, and the `*.example` files show its shape. To see the UI without running it, browse the Paparazzi screenshots in [`composeApp/src/androidUnitTest/snapshots/images/`](composeApp/src/androidUnitTest/snapshots/images), which cover every widget and screen in light and dark.
+
 ## Technical Overview
 
 ### View (Compose)
@@ -85,19 +89,9 @@ Platform differences are isolated behind `expect`/`actual` declarations:
 
 The Google sign-in button art (`sign_in_w_google_light`) is a shared, non-`expect`/`actual` resource in `commonMain/composeResources/drawable/`, used directly from both platforms. Google sign-in itself is not yet wired up on iOS (see [Proposed Improvements](PROPOSED_IMPROVEMENTS.md)).
 
-#### Targets (Gradle tasks)
+#### Modules
 
-The project has two modules:
-
-- [`:shared`](shared) — business logic, models, repositories, networking; no UI
-- [`:composeApp`](composeApp) — Compose UI, depends on `:shared`
-
-Each targets `androidTarget()` plus `iosArm64()`/`iosSimulatorArm64()` (no Intel iOS simulator target). Common tasks:
-
-- `./gradlew :composeApp:assembleDebug` / `:installDebug` — build/install the Android app
-- `./gradlew test` or `:shared:testDebugUnitTest` — run tests
-- `./gradlew ktlintCheck` / `ktlintFormat` — check/fix style
-- `./gradlew :composeApp:podInstall`, then open `iosApp/OnTheGoBingo/OnTheGoBingo.xcworkspace` (not the `.xcodeproj`) in Xcode to build and run iOS. The shared `ComposeApp` framework is integrated as a CocoaPods pod (see [`iosApp/OnTheGoBingo/Podfile`](iosApp/OnTheGoBingo/Podfile)), which is also how Firebase and AppLovin get linked into the app; the pod's own build phase compiles the Kotlin framework, so there's no separate Gradle step. Use the Simulator for day-to-day testing: a free Personal Team can't provision this app for a physical device because it uses the Sign In with Apple capability. Physical-device builds go through TestFlight via `ios-release.yml`.
+[`:shared`](shared) (models, repositories, networking; no UI) and [`:composeApp`](composeApp) (Compose UI), each targeting Android, `iosArm64` and `iosSimulatorArm64`.
 
 ### Navigation
 

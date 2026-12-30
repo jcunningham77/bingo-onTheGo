@@ -32,7 +32,7 @@ For product context (what the app does, use cases) and a fuller technical overvi
 xcodebuild -workspace iosApp/OnTheGoBingo/OnTheGoBingo.xcworkspace -scheme OnTheGoBingo \
   -configuration Debug -destination 'platform=iOS Simulator,name=iPhone 17 Pro' build
 ```
-Building `OnTheGoBingo.xcodeproj` directly fails at link time (Firebase/AppLovin symbols missing). Local testing is Simulator-only; physical devices get builds via TestFlight.
+Building `OnTheGoBingo.xcodeproj` directly fails at link time (Firebase/AppLovin symbols missing). The shared `ComposeApp` framework is a CocoaPods pod (see `iosApp/OnTheGoBingo/Podfile`), which is also how Firebase and AppLovin get linked; the pod's build phase compiles the Kotlin framework, so there's no separate Gradle step. There's no Intel iOS simulator target. Local testing is Simulator-only: a free Personal Team can't provision the app for a physical device because it uses Sign In with Apple, so physical devices get builds via TestFlight (`ios-release.yml`).
 
 **Lint:**
 ```shell
