@@ -1,7 +1,10 @@
 package com.otg.bingo.viewcard
 
+import androidx.compose.foundation.layout.width
 import androidx.compose.material3.Surface
 import androidx.compose.runtime.Composable
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.unit.dp
 import com.otg.bingo.model.CardOwnerInfo
 import com.otg.bingo.model.CardTile
 import com.otg.bingo.model.GameTheme
@@ -10,9 +13,9 @@ import org.jetbrains.compose.ui.tooling.preview.Preview
 import kotlin.time.Clock
 import kotlin.time.Duration.Companion.hours
 
-// ViewCardContent itself needs Koin, so the whole card is previewed through its stateless ViewCardBody; CardTileGrid is covered there.
-
 private val samplePreviewTile = CardTile(tileName = "Saw a Rainbow")
+
+private val sampleTileSize = Modifier.width(64.dp)
 
 // region CardTileItem
 
@@ -20,7 +23,7 @@ private val samplePreviewTile = CardTile(tileName = "Saw a Rainbow")
 @Composable
 internal fun CardTileItemPreview_Default_Light() {
     BingoTheme(darkTheme = false) {
-        CardTileItem(tile = samplePreviewTile)
+        CardTileItem(tile = samplePreviewTile, modifier = sampleTileSize, showIcon = false)
     }
 }
 
@@ -28,7 +31,7 @@ internal fun CardTileItemPreview_Default_Light() {
 @Composable
 internal fun CardTileItemPreview_Default_Dark() {
     BingoTheme(darkTheme = true) {
-        CardTileItem(tile = samplePreviewTile)
+        CardTileItem(tile = samplePreviewTile, modifier = sampleTileSize, showIcon = false)
     }
 }
 
@@ -36,7 +39,7 @@ internal fun CardTileItemPreview_Default_Dark() {
 @Composable
 internal fun CardTileItemPreview_Selected_Light() {
     BingoTheme(darkTheme = false) {
-        CardTileItem(tile = samplePreviewTile, isSelected = true)
+        CardTileItem(tile = samplePreviewTile, modifier = sampleTileSize, showIcon = false, isSelected = true)
     }
 }
 
@@ -44,7 +47,7 @@ internal fun CardTileItemPreview_Selected_Light() {
 @Composable
 internal fun CardTileItemPreview_Selected_Dark() {
     BingoTheme(darkTheme = true) {
-        CardTileItem(tile = samplePreviewTile, isSelected = true)
+        CardTileItem(tile = samplePreviewTile, modifier = sampleTileSize, showIcon = false, isSelected = true)
     }
 }
 
@@ -52,7 +55,12 @@ internal fun CardTileItemPreview_Selected_Dark() {
 @Composable
 internal fun CardTileItemPreview_Uploading_Light() {
     BingoTheme(darkTheme = false) {
-        CardTileItem(tile = samplePreviewTile, uploadState = ViewCardViewModel.TileUploadState.Loading)
+        CardTileItem(
+            tile = samplePreviewTile,
+            modifier = sampleTileSize,
+            showIcon = false,
+            uploadState = ViewCardViewModel.TileUploadState.Loading,
+        )
     }
 }
 
@@ -60,7 +68,12 @@ internal fun CardTileItemPreview_Uploading_Light() {
 @Composable
 internal fun CardTileItemPreview_Uploading_Dark() {
     BingoTheme(darkTheme = true) {
-        CardTileItem(tile = samplePreviewTile, uploadState = ViewCardViewModel.TileUploadState.Loading)
+        CardTileItem(
+            tile = samplePreviewTile,
+            modifier = sampleTileSize,
+            showIcon = false,
+            uploadState = ViewCardViewModel.TileUploadState.Loading,
+        )
     }
 }
 
@@ -70,6 +83,8 @@ internal fun CardTileItemPreview_Done_Light() {
     BingoTheme(darkTheme = false) {
         CardTileItem(
             tile = samplePreviewTile,
+            modifier = sampleTileSize,
+            showIcon = false,
             uploadState = ViewCardViewModel.TileUploadState.Done(publicUrl = "https://example.com/photo.jpg"),
         )
     }
@@ -81,6 +96,8 @@ internal fun CardTileItemPreview_Done_Dark() {
     BingoTheme(darkTheme = true) {
         CardTileItem(
             tile = samplePreviewTile,
+            modifier = sampleTileSize,
+            showIcon = false,
             uploadState = ViewCardViewModel.TileUploadState.Done(publicUrl = "https://example.com/photo.jpg"),
         )
     }
@@ -94,7 +111,7 @@ internal fun CardTileItemPreview_Done_Dark() {
 @Composable
 internal fun FreeSpaceTilePreview_Light() {
     BingoTheme(darkTheme = false) {
-        FreeSpaceTile()
+        FreeSpaceTile(modifier = sampleTileSize, showIcon = false)
     }
 }
 
@@ -102,7 +119,7 @@ internal fun FreeSpaceTilePreview_Light() {
 @Composable
 internal fun FreeSpaceTilePreview_Dark() {
     BingoTheme(darkTheme = true) {
-        FreeSpaceTile()
+        FreeSpaceTile(modifier = sampleTileSize, showIcon = false)
     }
 }
 
@@ -114,7 +131,7 @@ internal fun FreeSpaceTilePreview_Dark() {
 @Composable
 internal fun CardTileShimmerPreview_Light() {
     BingoTheme(darkTheme = false) {
-        CardTileShimmer()
+        CardTileShimmer(modifier = sampleTileSize, showIcon = false)
     }
 }
 
@@ -122,7 +139,7 @@ internal fun CardTileShimmerPreview_Light() {
 @Composable
 internal fun CardTileShimmerPreview_Dark() {
     BingoTheme(darkTheme = true) {
-        CardTileShimmer()
+        CardTileShimmer(modifier = sampleTileSize, showIcon = false)
     }
 }
 
