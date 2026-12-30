@@ -40,3 +40,9 @@ iosApp/OnTheGoBingo/Pods/
 # Android release signing keystore — never committed, only its base64 lives in GitHub secrets
 *.jks
 *.keystore
+
+# Framed (ASO screenshot/video generator) — a per-project Claude Code skill, its own git repo
+.claude/skills/framed/
+
+# Framed's generated store assets — regenerate locally, don't commit
+marketing/
