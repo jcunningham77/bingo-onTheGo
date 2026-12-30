@@ -93,6 +93,7 @@ fun ViewCardContent(
                 is ViewCardViewModel.ViewCardUiEvent.CardStarted -> onCardStarted(event.cardId)
                 is ViewCardViewModel.ViewCardUiEvent.ErrorMessage ->
                     if (!viewCardViewModel.isTileDialogOpen) snackbarHostState.showSnackbar(event.message)
+
                 is ViewCardViewModel.ViewCardUiEvent.BingoAchieved -> onBingoAchieved()
                 is ViewCardViewModel.ViewCardUiEvent.CardDeleted -> onCardDeleted()
             }
@@ -161,13 +162,13 @@ fun ViewCardBody(
         )
     }
 
-    Box(modifier = modifier.fillMaxSize()) {
+    Box(modifier = modifier.fillMaxWidth().padding(bottom = 20.dp)) {
         if (loadError) {
             Box(Modifier.padding(32.dp)) {
                 Text("Error loading data...")
             }
         } else {
-            Column(modifier = Modifier.fillMaxWidth().verticalScroll(rememberScrollState())) {
+            Column(modifier = Modifier.fillMaxWidth().verticalScroll(rememberScrollState()).padding(bottom = 12.dp)) {
                 if (mode !is ViewCardMode.Create) {
                     if (cardOwnerInfo != null) {
                         BingoCardNameplate(
@@ -196,7 +197,7 @@ fun ViewCardBody(
                         modifier =
                             Modifier
                                 .align(Alignment.CenterHorizontally)
-                                .padding(horizontal = 24.dp, vertical = 4.dp),
+                                .padding(top = 15.dp, bottom = 5.dp),
                     )
                 }
                 if (mode is ViewCardMode.ViewOwn && tiles != null) {
@@ -406,6 +407,7 @@ fun CardTileItem(
                             .align(Alignment.Center),
                     strokeWidth = 4.dp,
                 )
+
             is ViewCardViewModel.TileUploadState.Done -> {
                 AsyncImage(
                     model = uploadState.publicUrl,
@@ -433,6 +435,7 @@ fun CardTileItem(
                     )
                 }
             }
+
             null -> Unit
         }
     }

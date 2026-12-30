@@ -3,7 +3,6 @@ package com.otg.bingo.viewcard
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
-import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
@@ -51,20 +50,18 @@ fun ViewCardDialogContent(
     val snackbarHostState = remember { SnackbarHostState() }
     val viewCardViewModel = koinInject<ViewCardViewModel>()
     val gameThemeName by viewCardViewModel.gameThemeName.collectAsState()
-    val appConfig by viewCardViewModel.appConfig.collectAsState()
     var showBingoCelebration by remember { mutableStateOf(false) }
 
     Box(modifier = Modifier.fillMaxSize()) {
         Surface(
             modifier =
                 Modifier
-                    .fillMaxHeight(if (appConfig.showTileIcons) 0.9f else 0.75f)
                     .width(340.dp)
                     .padding(horizontal = 10.dp)
                     .align(Alignment.Center),
             shape = MaterialTheme.shapes.large,
         ) {
-            Box(modifier = Modifier.fillMaxSize()) {
+            Box {
                 ViewCardContent(
                     mode = mode,
                     onCardStarted = onCardStarted,
