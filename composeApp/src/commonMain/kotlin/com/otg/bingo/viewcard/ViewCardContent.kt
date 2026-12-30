@@ -21,8 +21,10 @@ import androidx.compose.foundation.layout.aspectRatio
 import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.text.TextAutoSize
 import androidx.compose.foundation.verticalScroll
@@ -55,6 +57,7 @@ import androidx.compose.ui.layout.onGloballyPositioned
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
+import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import coil3.compose.AsyncImage
@@ -188,6 +191,12 @@ fun ViewCardBody(
                     onTileClick = onTileClick,
                     onTileBounds = onTileBounds,
                 )
+                if (tiles == null && mode !is ViewCardMode.ViewOther) {
+                    TextLineShimmer(
+                        width = 200.dp,
+                        modifier = Modifier.align(Alignment.CenterHorizontally).padding(top = 15.dp, bottom = 5.dp),
+                    )
+                }
                 if (tiles != null && mode !is ViewCardMode.ViewOther) {
                     Text(
                         text = if (mode is ViewCardMode.Create) "Tap a tile to start playing!" else "Tap a tile to mark it or add a photo",
@@ -199,6 +208,15 @@ fun ViewCardBody(
                                 .align(Alignment.CenterHorizontally)
                                 .padding(top = 15.dp, bottom = 5.dp),
                     )
+                }
+                if (mode is ViewCardMode.ViewOwn && tiles == null) {
+                    // Same 48dp as the Delete card button's touch target, so the card doesn't jump when it loads.
+                    Box(
+                        modifier = Modifier.align(Alignment.CenterHorizontally).height(48.dp),
+                        contentAlignment = Alignment.Center,
+                    ) {
+                        TextLineShimmer(width = 72.dp)
+                    }
                 }
                 if (mode is ViewCardMode.ViewOwn && tiles != null) {
                     TextButton(
@@ -295,6 +313,34 @@ fun FreeSpaceTile(
             )
         }
     }
+}
+
+@Composable
+fun TextLineShimmer(
+    width: Dp,
+    modifier: Modifier = Modifier,
+) {
+    val infiniteTransition = rememberInfiniteTransition(label = "text-shimmer")
+    val alpha by infiniteTransition.animateFloat(
+        initialValue = 0.15f,
+        targetValue = 0.35f,
+        animationSpec =
+            infiniteRepeatable(
+                animation = tween(800, easing = LinearEasing),
+                repeatMode = RepeatMode.Reverse,
+            ),
+        label = "text-shimmer-alpha",
+    )
+    Box(
+        modifier =
+            modifier
+                .width(width)
+                .height(14.dp)
+                .background(
+                    color = MaterialTheme.colorScheme.onSurface.copy(alpha = alpha),
+                    shape = MaterialTheme.shapes.small,
+                ),
+    )
 }
 
 @Composable

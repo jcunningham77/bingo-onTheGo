@@ -1,5 +1,6 @@
 package com.otg.bingo.viewcard
 
+import androidx.compose.animation.animateContentSize
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
@@ -58,7 +59,8 @@ fun ViewCardDialogContent(
                 Modifier
                     .width(340.dp)
                     .padding(horizontal = 10.dp)
-                    .align(Alignment.Center),
+                    .align(Alignment.Center)
+                    .animateContentSize(),
             shape = MaterialTheme.shapes.large,
         ) {
             Box {
