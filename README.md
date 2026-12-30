@@ -29,7 +29,12 @@ Theming is Material3 (`BingoTheme` in [`theme/Theme.kt`](composeApp/src/commonMa
 
 #### Previews & screenshot review
 
-Every screen and widget composable has `@Preview` functions in `commonMain` (Compose Multiplatform's unified preview annotation, not the Android-only one), covering light and dark mode plus each meaningful state (e.g. `CardTileItem`'s default/selected/uploading/done). Convention: one `<SourceFile>Preview.kt` file per source file, functions named `<Composable>Preview_<State>_<Light|Dark>`, every preview explicitly wrapped in `BingoTheme(darkTheme = ...)` — never call a composable raw under default Material3.
+Previews cover two levels, each in light and dark mode plus each meaningful state, as `@Preview` functions in `commonMain` (Compose Multiplatform's unified preview annotation, not the Android-only one):
+
+- **Widgets:** leaf composables such as buttons and tiles (e.g. `CardTileItem`'s default/selected/uploading/done).
+- **Screens:** the stateless body of each screen or dialog, showing everything together (e.g. `ViewCardBody` in create, own, other-player and loading states). A stateful wrapper that pulls a ViewModel from Koin can't render in a preview, so it gets split into a thin wrapper plus a stateless body, the way `ViewCardContent`/`ViewCardBody` and `TileDetailDialogContent`/`TileDetailContent` are.
+
+A composite that only arranges widgets (e.g. `CardTileGrid`) gets no previews of its own once a screen preview shows it. Convention: one `<SourceFile>Preview.kt` file per source file, functions named `<Composable>Preview_<State>_<Light|Dark>`, every preview explicitly wrapped in `BingoTheme(darkTheme = ...)` — never call a composable raw under default Material3.
 
 A [Paparazzi](https://github.com/cashapp/paparazzi) snapshot test (one per preview function, reusing the preview itself rather than any reflection/discovery) renders each of these to a PNG, and `./gradlew :composeApp:generatePreviewContactSheet` assembles all of them into one `index.html` at `composeApp/build/preview-contact-sheet/`, so every state can be reviewed side by side instead of bouncing between files in Android Studio:
 

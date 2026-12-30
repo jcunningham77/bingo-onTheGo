@@ -1,15 +1,16 @@
 package com.otg.bingo.viewcard
 
+import androidx.compose.material3.Surface
 import androidx.compose.runtime.Composable
+import com.otg.bingo.model.CardOwnerInfo
 import com.otg.bingo.model.CardTile
+import com.otg.bingo.model.GameTheme
 import com.otg.bingo.theme.BingoTheme
 import org.jetbrains.compose.ui.tooling.preview.Preview
+import kotlin.time.Clock
+import kotlin.time.Duration.Companion.hours
 
-// NOTE: the top-level ViewCardContent composable is not previewed here — its default
-// `viewCardViewModel: ViewCardViewModel = koinInject()` parameter pulls in 4 repository
-// dependencies that would need a full fake ViewModel to stub cheaply. Its meaningful
-// visual pieces (CardTileItem, CardTileGrid, FreeSpaceTile, CardTileShimmer) are covered
-// individually below.
+// ViewCardContent itself needs Koin, so the whole card is previewed through its stateless ViewCardBody; CardTileGrid is covered there.
 
 private val samplePreviewTile = CardTile(tileName = "Saw a Rainbow")
 
@@ -127,40 +128,112 @@ internal fun CardTileShimmerPreview_Dark() {
 
 // endregion
 
-// region CardTileGrid
+// region ViewCardBody
 
 private val samplePreviewTiles =
-    List(24) { index -> CardTile(tileName = "Tile ${index + 1}") }
+    List(25) { index -> CardTile(tileName = "Tile ${index + 1}") }
+
+private val sampleTheme = GameTheme(id = 1, name = "Carnival", imgUrl = "")
+
+private val sampleOwner = CardOwnerInfo(username = "brave-otter", avatarUrl = null, createdAt = Clock.System.now() - 3.hours)
 
 @Preview
 @Composable
-internal fun CardTileGridPreview_Light() {
+internal fun ViewCardBodyPreview_Create_Light() {
     BingoTheme(darkTheme = false) {
-        CardTileGrid(tiles = samplePreviewTiles, selectedIndices = setOf(2, 7))
+        Surface {
+            ViewCardBody(mode = ViewCardMode.Create(sampleTheme), tiles = samplePreviewTiles, completedIndices = setOf(12))
+        }
     }
 }
 
 @Preview
 @Composable
-internal fun CardTileGridPreview_Dark() {
+internal fun ViewCardBodyPreview_Create_Dark() {
     BingoTheme(darkTheme = true) {
-        CardTileGrid(tiles = samplePreviewTiles, selectedIndices = setOf(2, 7))
+        Surface {
+            ViewCardBody(mode = ViewCardMode.Create(sampleTheme), tiles = samplePreviewTiles, completedIndices = setOf(12))
+        }
     }
 }
 
 @Preview
 @Composable
-internal fun CardTileGridPreview_Loading_Light() {
+internal fun ViewCardBodyPreview_Own_Light() {
     BingoTheme(darkTheme = false) {
-        CardTileGrid(tiles = null)
+        Surface {
+            ViewCardBody(
+                mode = ViewCardMode.ViewOwn(1),
+                tiles = samplePreviewTiles,
+                completedIndices = setOf(2, 7, 12, 18),
+                cardOwnerInfo = sampleOwner,
+            )
+        }
     }
 }
 
 @Preview
 @Composable
-internal fun CardTileGridPreview_Loading_Dark() {
+internal fun ViewCardBodyPreview_Own_Dark() {
     BingoTheme(darkTheme = true) {
-        CardTileGrid(tiles = null)
+        Surface {
+            ViewCardBody(
+                mode = ViewCardMode.ViewOwn(1),
+                tiles = samplePreviewTiles,
+                completedIndices = setOf(2, 7, 12, 18),
+                cardOwnerInfo = sampleOwner,
+            )
+        }
+    }
+}
+
+@Preview
+@Composable
+internal fun ViewCardBodyPreview_Other_Light() {
+    BingoTheme(darkTheme = false) {
+        Surface {
+            ViewCardBody(
+                mode = ViewCardMode.ViewOther(1),
+                tiles = samplePreviewTiles,
+                completedIndices = setOf(0, 6, 12),
+                cardOwnerInfo = sampleOwner,
+            )
+        }
+    }
+}
+
+@Preview
+@Composable
+internal fun ViewCardBodyPreview_Other_Dark() {
+    BingoTheme(darkTheme = true) {
+        Surface {
+            ViewCardBody(
+                mode = ViewCardMode.ViewOther(1),
+                tiles = samplePreviewTiles,
+                completedIndices = setOf(0, 6, 12),
+                cardOwnerInfo = sampleOwner,
+            )
+        }
+    }
+}
+
+@Preview
+@Composable
+internal fun ViewCardBodyPreview_Loading_Light() {
+    BingoTheme(darkTheme = false) {
+        Surface {
+            ViewCardBody(mode = ViewCardMode.ViewOwn(1), tiles = null)
+        }
+    }
+}
+
+@Preview
+@Composable
+internal fun ViewCardBodyPreview_Loading_Dark() {
+    BingoTheme(darkTheme = true) {
+        Surface {
+            ViewCardBody(mode = ViewCardMode.ViewOwn(1), tiles = null)
+        }
     }
 }
 

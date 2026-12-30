@@ -60,10 +60,12 @@ import androidx.compose.ui.unit.sp
 import coil3.compose.AsyncImage
 import com.otg.bingo.icons.toIcon
 import com.otg.bingo.icons.toPainter
+import com.otg.bingo.model.CardOwnerInfo
 import com.otg.bingo.model.CardTile
 import kotlinx.coroutines.launch
 import org.koin.compose.koinInject
 
+// Wires the card body to ViewCardViewModel: loads the card for [mode] and routes its events.
 @Composable
 fun ViewCardContent(
     mode: ViewCardMode,
@@ -84,7 +86,6 @@ fun ViewCardContent(
     val isCardComplete by viewCardViewModel.isCardComplete.collectAsState()
     val isCardVerified by viewCardViewModel.isCardVerified.collectAsState()
     val appConfig by viewCardViewModel.appConfig.collectAsState()
-    var showDeleteConfirmation by remember { mutableStateOf(false) }
 
     LaunchedEffect(viewCardViewModel) {
         viewCardViewModel.events.collect { event ->
@@ -100,6 +101,43 @@ fun ViewCardContent(
 
     LaunchedEffect(mode) { viewCardViewModel.load(mode) }
 
+    ViewCardBody(
+        mode = mode,
+        tiles = tiles,
+        loadError = loadError,
+        completedIndices = completedIndices,
+        tileUploadState = tileUploadState,
+        cardOwnerInfo = cardOwnerInfo,
+        isCardComplete = isCardComplete,
+        isCardVerified = isCardVerified,
+        showTileIcons = appConfig.showTileIcons,
+        onTileClick = onTileClick,
+        onTileBounds = { index, bounds -> viewCardViewModel.tileBounds[index] = bounds },
+        onDeleteCard = {
+            if (mode is ViewCardMode.ViewOwn) scope.launch { viewCardViewModel.deleteCard(mode.cardId) }
+        },
+        modifier = modifier,
+    )
+}
+
+@Composable
+fun ViewCardBody(
+    mode: ViewCardMode,
+    tiles: List<CardTile>?,
+    modifier: Modifier = Modifier,
+    loadError: Boolean = false,
+    completedIndices: Set<Int> = emptySet(),
+    tileUploadState: Map<Int, ViewCardViewModel.TileUploadState> = emptyMap(),
+    cardOwnerInfo: CardOwnerInfo? = null,
+    isCardComplete: Boolean = false,
+    isCardVerified: Boolean = false,
+    showTileIcons: Boolean = false,
+    onTileClick: (index: Int) -> Unit = {},
+    onTileBounds: (index: Int, bounds: Rect) -> Unit = { _, _ -> },
+    onDeleteCard: () -> Unit = {},
+) {
+    var showDeleteConfirmation by remember { mutableStateOf(false) }
+
     if (showDeleteConfirmation) {
         AlertDialog(
             onDismissRequest = { showDeleteConfirmation = false },
@@ -109,9 +147,7 @@ fun ViewCardContent(
                 TextButton(
                     onClick = {
                         showDeleteConfirmation = false
-                        if (mode is ViewCardMode.ViewOwn) {
-                            scope.launch { viewCardViewModel.deleteCard(mode.cardId) }
-                        }
+                        onDeleteCard()
                     },
                 ) {
                     Text("Delete", color = MaterialTheme.colorScheme.error)
@@ -133,10 +169,9 @@ fun ViewCardContent(
         } else {
             Column(modifier = Modifier.fillMaxWidth().verticalScroll(rememberScrollState())) {
                 if (mode !is ViewCardMode.Create) {
-                    val info = cardOwnerInfo
-                    if (info != null) {
+                    if (cardOwnerInfo != null) {
                         BingoCardNameplate(
-                            ownerInfo = info,
+                            ownerInfo = cardOwnerInfo,
                             isComplete = isCardComplete,
                             isVerified = isCardVerified,
                         )
@@ -146,11 +181,11 @@ fun ViewCardContent(
                 }
                 CardTileGrid(
                     tiles = tiles,
-                    showIcon = appConfig.showTileIcons,
+                    showIcon = showTileIcons,
                     selectedIndices = completedIndices,
                     tileUploadState = tileUploadState,
                     onTileClick = onTileClick,
-                    onTileBounds = { index, bounds -> viewCardViewModel.tileBounds[index] = bounds },
+                    onTileBounds = onTileBounds,
                 )
                 if (tiles != null && mode !is ViewCardMode.ViewOther) {
                     Text(

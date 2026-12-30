@@ -41,14 +41,26 @@ class ViewCardContentSnapshotTest : BaseSnapshotTest() {
     fun cardTileShimmerDark() = paparazzi.snapshot { CardTileShimmerPreview_Dark() }
 
     @Test
-    fun cardTileGridLight() = paparazzi.snapshot { CardTileGridPreview_Light() }
+    fun viewCardBodyCreateLight() = paparazzi.snapshot { ViewCardBodyPreview_Create_Light() }
 
     @Test
-    fun cardTileGridDark() = paparazzi.snapshot { CardTileGridPreview_Dark() }
+    fun viewCardBodyCreateDark() = paparazzi.snapshot { ViewCardBodyPreview_Create_Dark() }
 
     @Test
-    fun cardTileGridLoadingLight() = paparazzi.snapshot { CardTileGridPreview_Loading_Light() }
+    fun viewCardBodyOwnLight() = paparazzi.snapshot { ViewCardBodyPreview_Own_Light() }
 
     @Test
-    fun cardTileGridLoadingDark() = paparazzi.snapshot { CardTileGridPreview_Loading_Dark() }
+    fun viewCardBodyOwnDark() = paparazzi.snapshot { ViewCardBodyPreview_Own_Dark() }
+
+    @Test
+    fun viewCardBodyOtherLight() = paparazzi.snapshot { ViewCardBodyPreview_Other_Light() }
+
+    @Test
+    fun viewCardBodyOtherDark() = paparazzi.snapshot { ViewCardBodyPreview_Other_Dark() }
+
+    @Test
+    fun viewCardBodyLoadingLight() = paparazzi.snapshot { ViewCardBodyPreview_Loading_Light() }
+
+    @Test
+    fun viewCardBodyLoadingDark() = paparazzi.snapshot { ViewCardBodyPreview_Loading_Dark() }
 }
