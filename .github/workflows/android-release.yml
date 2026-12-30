@@ -55,7 +55,15 @@ jobs:
         run: |
           ./gradlew :composeApp:bundleRelease
 
+      - name: Upload AAB as workflow artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: composeApp-release-aab
+          path: composeApp/build/outputs/bundle/release/composeApp-release.aab
+          retention-days: 30
+
       - name: Upload to Firebase App Distribution
+        continue-on-error: true
         uses: wzieba/Firebase-Distribution-Github-Action@v1
         with:
           appId: ${{ secrets.FIREBASE_APP_ID }}
