@@ -53,7 +53,6 @@ fun EmailSignInButton(
     modifier: Modifier = Modifier,
     onClick: () -> Unit = {},
 ) {
-    // Unlike the buttons above, no external branding spec applies — use the app's default shape.
     Button(
         onClick = onClick,
         modifier = modifier,
@@ -62,6 +61,7 @@ fun EmailSignInButton(
                 containerColor = MaterialTheme.colorScheme.secondary,
                 contentColor = MaterialTheme.colorScheme.onSecondary,
             ),
+        shape = RoundedCornerShape(4.dp),
     ) {
         Icon(Icons.Default.Mail, null)
         Spacer(Modifier.width(6.dp))
