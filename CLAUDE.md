@@ -2,7 +2,7 @@
 
 This file provides guidance to Claude Code (claude.ai/code) when working with code in this repository.
 
-For product context (what the app does, use cases) and a fuller technical overview (View/Repo/DI/KMP/Navigation/Supabase, plus known TODOs), read [README.md](./README.md) first. This file covers the operational specifics Claude Code needs day to day: build/test/lint commands and implementation details not spelled out in the README.
+For product context (what the app does, use cases) and a fuller technical overview (View/Repo/DI/KMP/Navigation/Supabase), read [README.md](./README.md) first; known gaps and deferred work are in [PROPOSED_IMPROVEMENTS.md](./PROPOSED_IMPROVEMENTS.md). This file covers the operational specifics Claude Code needs day to day: build/test/lint commands and implementation details not spelled out in the README.
 
 **Keeping README.md in sync:** Whenever a change in this session touches something README.md describes — DI, a repository, a Supabase table/column, a new feature area (e.g. ads, subscriptions, analytics), navigation, or anything else under its Technical Overview — check whether that section is still accurate and update it as part of the same piece of work, not as an afterthought. Don't wait to be asked.
 
