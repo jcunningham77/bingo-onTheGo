@@ -25,7 +25,10 @@ The UI is built entirely in Compose Multiplatform, living under [`composeApp/src
 - [`viewcard/`](composeApp/src/commonMain/kotlin/com/otg/bingo/viewcard)
 - [`media/`](composeApp/src/commonMain/kotlin/com/otg/bingo/media)
 
-Theming is Material3 (`BingoTheme` in [`theme/Theme.kt`](composeApp/src/commonMain/kotlin/com/otg/bingo/theme/Theme.kt), with custom light/dark color schemes and shapes, plus a `BingoTheme.extendedColors` object accessor — mirroring `MaterialTheme`'s own object-plus-function pattern — for semantic colors Material3's `ColorScheme` has no role for, e.g. `positive`). [`AppScaffold.kt`](composeApp/src/commonMain/kotlin/com/otg/bingo/AppScaffold.kt) hosts a bottom `NavigationBar` and the tab content. All navigation state (which tab, which screen or dialog is open) lives on `AppNavigator`, an Application-scoped Koin singleton, so it survives Activity recreation (e.g. rotation), which Composition-scoped state would not (see Navigation below). There's no dedicated state-management library beyond that.
+[`AppScaffold.kt`](composeApp/src/commonMain/kotlin/com/otg/bingo/AppScaffold.kt) hosts the bottom navigation bar and tab content, styled with Material3:
+
+- **Theme:** [`BingoTheme`](composeApp/src/commonMain/kotlin/com/otg/bingo/theme/Theme.kt) adds custom light/dark color schemes and shapes, plus `BingoTheme.extendedColors` for semantic colors Material3 lacks (e.g. `positive`).
+- **State:** navigation state lives on `AppNavigator`, an app-scoped Koin singleton, so it survives rotation without a state-management library (see Navigation).
 
 #### Previews & screenshot review
 
@@ -45,9 +48,6 @@ A [Paparazzi](https://github.com/cashapp/paparazzi) snapshot test (one per previ
 ```
 
 Golden images live under `composeApp/src/androidUnitTest/snapshots/` and are committed, the usual Paparazzi pattern. Paparazzi is pinned to `2.0.0-alpha05` (the stable 1.3.x line doesn't support `compileSdk 36`) and AGP to `8.13.2` (a same-minor-line patch bump from `8.13.0`, needed for a matching `aapt2` artifact) — see `gradle/libs.versions.toml`.
-
-`AppleSignInButton` has a `@Preview` but no Paparazzi test — its icon resource is a raw SVG, which Compose Multiplatform can't rasterize on Android at all (see Proposed Improvements), so it's also expected to fail to render in Android Studio's own preview, not just in this harness. `LeaderboardContent`'s delta-state variants are excluded from both previews and Paparazzi: they compose `AdMrecSlot`, which needs a running Koin DI graph that neither Android Studio's preview renderer nor this test harness provides.
-
 ### Repo (Kotlin Flow)
 
 Repositories live in [`shared/src/commonMain/kotlin/com/otg/bingo/repository/`](shared/src/commonMain/kotlin/com/otg/bingo/repository) and expose state as `Flow<Result<...>>`, generally backed by Supabase's realtime (websocket) API:
